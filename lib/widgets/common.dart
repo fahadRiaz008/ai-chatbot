@@ -11,6 +11,33 @@ IconData businessIcon(BusinessType type) => switch (type) {
       BusinessType.shop => Icons.storefront_rounded,
     };
 
+/// Rich per-type identity: gradient band + accent for business cards.
+LinearGradient businessGradient(BusinessType type) => switch (type) {
+      BusinessType.school => const LinearGradient(
+          colors: [Color(0xFF12A37E), Color(0xFF0B5D4E), Color(0xFF073F35)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight),
+      BusinessType.clinic => const LinearGradient(
+          colors: [Color(0xFF2BB3C0), Color(0xFF0E7C86), Color(0xFF083F4A)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight),
+      BusinessType.restaurant => const LinearGradient(
+          colors: [Color(0xFFF0A04B), Color(0xFFD96C33), Color(0xFF8A3B1E)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight),
+      BusinessType.shop => const LinearGradient(
+          colors: [Color(0xFF9B7EDE), Color(0xFF7C5CBF), Color(0xFF37265E)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight),
+    };
+
+Color businessAccent(BusinessType type) => switch (type) {
+      BusinessType.school => AppColors.emerald,
+      BusinessType.clinic => const Color(0xFF0E7C86),
+      BusinessType.restaurant => const Color(0xFFC65A2E),
+      BusinessType.shop => const Color(0xFF7C5CBF),
+    };
+
 Color categoryColor(String category) {
   const palette = [
     AppColors.emerald,

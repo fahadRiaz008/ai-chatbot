@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
+import '../data/models.dart';
 
 /// BotStudio motion: emerald glass depth, soft scroll reveal.
 
@@ -236,9 +237,21 @@ class _BotMarkState extends State<BotMark> with SingleTickerProviderStateMixin {
 
 /// Draws the mascot bubble itself (used inside [BotMark] tile and,
 /// larger, as the living hero character via [Mascot]).
+enum MascotAccessory { none, cap, cross, cloche, bag }
+
 class _MascotPainter extends CustomPainter {
-  _MascotPainter({this.t = 0});
+  _MascotPainter({
+    this.t = 0,
+    this.accessory = MascotAccessory.none,
+    this.bodyColors = const [
+      Color(0xFF17B98A),
+      Color(0xFF0B7A5C),
+      Color(0xFF075E47)
+    ],
+  });
   final double t;
+  final MascotAccessory accessory;
+  final List<Color> bodyColors;
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
@@ -289,8 +302,8 @@ class _MascotPainter extends CustomPainter {
     canvas.drawPath(
       body,
       Paint()
-        ..shader = const LinearGradient(
-          colors: [Color(0xFF17B98A), Color(0xFF0B7A5C), Color(0xFF075E47)],
+        ..shader = LinearGradient(
+          colors: bodyColors,
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
         ).createShader(Rect.fromLTWH(w * 0.16, h * 0.29, w * 0.68, h * 0.61)),
@@ -303,6 +316,7 @@ class _MascotPainter extends CustomPainter {
       Paint()..color = Colors.white.withValues(alpha: 0.16),
     );
     canvas.restore();
+    _drawAccessory(canvas, size);
     // Big shiny eyes that blink occasionally (alive feel).
     // Blink window: brief close near the end of each cycle.
     final phase = t % 1.0;
@@ -362,8 +376,249 @@ class _MascotPainter extends CustomPainter {
     );
   }
 
+  void _drawAccessory(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    switch (accessory) {
+      case MascotAccessory.none:
+        break;
+      case MascotAccessory.cap:
+        // Graduation cap, tilted, with amber tassel.
+        canvas.save();
+        canvas.translate(w * 0.50, h * 0.265);
+        canvas.rotate(-0.10);
+        final board = Path()
+          ..moveTo(-w * 0.34, 0)
+          ..lineTo(0, -h * 0.105)
+          ..lineTo(w * 0.34, 0)
+          ..lineTo(0, h * 0.105)
+          ..close();
+        canvas.drawPath(board, Paint()..color = const Color(0xFF1E2A38));
+        canvas.drawPath(
+          Path()
+            ..moveTo(-w * 0.17, h * 0.045)
+            ..quadraticBezierTo(0, h * 0.14, w * 0.17, h * 0.045)
+            ..lineTo(w * 0.17, h * 0.10)
+            ..quadraticBezierTo(0, h * 0.19, -w * 0.17, h * 0.10)
+            ..close(),
+          Paint()..color = const Color(0xFF2C3E50),
+        );
+        canvas.drawLine(
+          Offset(w * 0.30, h * 0.01),
+          Offset(w * 0.30, h * 0.16),
+          Paint()
+            ..color = AppColors.amberLight
+            ..strokeWidth = w * 0.028
+            ..strokeCap = StrokeCap.round,
+        );
+        canvas.drawCircle(Offset(w * 0.30, h * 0.185), w * 0.038,
+            Paint()..color = const Color(0xFFF59E0B));
+        canvas.restore();
+      case MascotAccessory.cross:
+        // Nurse cap band + cross badge.
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(w * 0.30, h * 0.205, w * 0.40, h * 0.115),
+            Radius.circular(w * 0.06),
+          ),
+          Paint()..color = Colors.white,
+        );
+        _cross(canvas, Offset(w * 0.50, h * 0.262), w * 0.045,
+            const Color(0xFFE5483B));
+        canvas.drawCircle(Offset(w * 0.795, h * 0.71), w * 0.115,
+            Paint()..color = Colors.white);
+        canvas.drawCircle(
+            Offset(w * 0.795, h * 0.71),
+            w * 0.115,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = w * 0.018
+              ..color = const Color(0xFF0E7C86).withValues(alpha: 0.35));
+        _cross(canvas, Offset(w * 0.795, h * 0.71), w * 0.062,
+            const Color(0xFFE5483B));
+      case MascotAccessory.cloche:
+        // Silver serving cloche perched on top.
+        final dome = Path()
+          ..moveTo(w * 0.24, h * 0.30)
+          ..quadraticBezierTo(w * 0.26, h * 0.13, w * 0.50, h * 0.125)
+          ..quadraticBezierTo(w * 0.74, h * 0.13, w * 0.76, h * 0.30)
+          ..close();
+        canvas.drawPath(
+          dome,
+          Paint()
+            ..shader = const LinearGradient(
+              colors: [Color(0xFFF4F6F7), Color(0xFFB9C6CC), Color(0xFF8FA3AB)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ).createShader(
+                Rect.fromLTWH(w * 0.24, h * 0.12, w * 0.52, h * 0.19)),
+        );
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(w * 0.20, h * 0.295, w * 0.60, h * 0.038),
+            Radius.circular(w * 0.02),
+          ),
+          Paint()..color = const Color(0xFF7E939C),
+        );
+        canvas.drawCircle(Offset(w * 0.50, h * 0.115), w * 0.040,
+            Paint()..color = const Color(0xFFF59E0B));
+        canvas.drawOval(
+          Rect.fromLTWH(w * 0.33, h * 0.16, w * 0.16, h * 0.07),
+          Paint()..color = Colors.white.withValues(alpha: 0.65),
+        );
+      case MascotAccessory.bag:
+        // Amber shopping bag tucked at the side.
+        canvas.drawArc(
+          Rect.fromLTWH(w * 0.665, h * 0.545, w * 0.17, h * 0.16),
+          math.pi,
+          math.pi,
+          false,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = w * 0.030
+            ..strokeCap = StrokeCap.round
+            ..color = const Color(0xFF8A5A12),
+        );
+        final bag = Path()
+          ..moveTo(w * 0.625, h * 0.615)
+          ..lineTo(w * 0.875, h * 0.615)
+          ..lineTo(w * 0.845, h * 0.845)
+          ..quadraticBezierTo(w * 0.75, h * 0.875, w * 0.655, h * 0.845)
+          ..close();
+        canvas.drawPath(
+          bag,
+          Paint()
+            ..shader = const LinearGradient(
+              colors: [Color(0xFFF0C56B), Color(0xFFE09A1F)],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+            ).createShader(
+                Rect.fromLTWH(w * 0.62, h * 0.61, w * 0.26, h * 0.27)),
+        );
+        canvas.drawCircle(Offset(w * 0.75, h * 0.73), w * 0.045,
+            Paint()..color = Colors.white.withValues(alpha: 0.9));
+        canvas.drawCircle(Offset(w * 0.75, h * 0.73), w * 0.022,
+            Paint()..color = const Color(0xFF7C5CBF));
+    }
+  }
+
+  void _cross(Canvas canvas, Offset c, double r, Color color) {
+    final paint = Paint()..color = color;
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromCenter(center: c, width: r * 0.72, height: r * 2),
+            Radius.circular(r * 0.18)),
+        paint);
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromCenter(center: c, width: r * 2, height: r * 0.72),
+            Radius.circular(r * 0.18)),
+        paint);
+  }
+
   @override
-  bool shouldRepaint(_MascotPainter old) => old.t != t;
+  bool shouldRepaint(_MascotPainter old) =>
+      old.t != t || old.accessory != accessory || old.bodyColors != bodyColors;
+}
+
+/// Unique cute mascot per business type — school cap, clinic cross,
+/// restaurant cloche, shop bag — same sweet face, own colours.
+/// Never a generic flat icon (and never blank).
+class BusinessBotMark extends StatefulWidget {
+  const BusinessBotMark(
+      {super.key, required this.type, this.size = 56, this.still = false});
+  final BusinessType type;
+  final double size;
+  final bool still;
+  @override
+  State<BusinessBotMark> createState() => _BusinessBotMarkState();
+}
+
+class _BusinessBotMarkState extends State<BusinessBotMark>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 3000));
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.still) _c.repeat();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  (MascotAccessory, List<Color>, List<Color>) get _style =>
+      switch (widget.type) {
+        BusinessType.school => (
+            MascotAccessory.cap,
+            const [Color(0xFF17B98A), Color(0xFF0B7A5C), Color(0xFF075E47)],
+            const [Color(0xFF0A4A3E), Color(0xFF06332B)],
+          ),
+        BusinessType.clinic => (
+            MascotAccessory.cross,
+            const [Color(0xFF2BB3C0), Color(0xFF0E7C86), Color(0xFF0A5A66)],
+            const [Color(0xFF083F4A), Color(0xFF052E38)],
+          ),
+        BusinessType.restaurant => (
+            MascotAccessory.cloche,
+            const [Color(0xFFF08A4B), Color(0xFFD96C33), Color(0xFFB4502E)],
+            const [Color(0xFF5C2A16), Color(0xFF3F1D0F)],
+          ),
+        BusinessType.shop => (
+            MascotAccessory.bag,
+            const [Color(0xFF9B7EDE), Color(0xFF7C5CBF), Color(0xFF5B4396)],
+            const [Color(0xFF37265E), Color(0xFF261A45)],
+          ),
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final size = widget.size;
+    final (accessory, body, tile) = _style;
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, child) {
+        final t = widget.still ? 0.0 : _c.value;
+        return Transform.translate(
+          offset: Offset(0, math.sin(t * math.pi * 2) * size * 0.03),
+          child: Transform.rotate(
+              angle: math.sin(t * math.pi * 2 + 0.6) * 0.04, child: child),
+        );
+      },
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+              colors: tile,
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight),
+          borderRadius: BorderRadius.circular(size * 0.30),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+          boxShadow: [
+            BoxShadow(
+              color: tile.last.withValues(alpha: 0.45),
+              blurRadius: 14,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (context, _) => CustomPaint(
+            size: Size(size, size),
+            painter: _MascotPainter(
+              t: widget.still ? 0.25 : _c.value,
+              accessory: accessory,
+              bodyColors: body,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// The living mascot, large: bobbing, tilting, antenna glowing,

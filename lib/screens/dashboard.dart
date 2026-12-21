@@ -52,7 +52,9 @@ class DashboardScreen extends StatelessWidget {
             title: 'Choose your business',
             subtitle: 'Pick a ready bot, then make it your own in My Shop.',
             child: LayoutBuilder(builder: (context, constraints) {
-              final columns = constraints.maxWidth >= 760 ? 3 : 1;
+              final columns = constraints.maxWidth >= 980
+                  ? 3
+                  : (constraints.maxWidth >= 560 ? 2 : 1);
               final itemWidth =
                   (constraints.maxWidth - (columns - 1) * 12) / columns;
               return Wrap(
@@ -545,74 +547,218 @@ class DashboardScreen extends StatelessWidget {
   Widget _businessCard(BuildContext context, Business business) {
     final selected = business.id == store.activeBusinessId;
     final count = store.knowledgeFor(business.id).length;
-    return PressScale(
-      scale: 0.98,
-      child: InkWell(
-        onTap: () => store.selectBusiness(business.id),
-        borderRadius: BorderRadius.circular(18),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 260),
-          curve: Curves.easeOutCubic,
-          padding: const EdgeInsets.all(16),
+    final stats = store.analyticsFor(business.id);
+    final accent = businessAccent(business.type);
+    Widget chip(IconData icon, String label) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
           decoration: BoxDecoration(
-            color: selected ? AppColors.emeraldSoft : AppColors.card,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: selected ? AppColors.emerald : AppColors.stroke,
-              width: selected ? 1.6 : 1,
-            ),
-            boxShadow: selected
-                ? [
-                    BoxShadow(
-                      color: AppColors.emerald.withValues(alpha: 0.22),
-                      blurRadius: 20,
-                      offset: const Offset(0, 8),
-                    ),
-                  ]
-                : null,
+            color: accent.withValues(alpha: 0.10),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: accent.withValues(alpha: 0.22)),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 13, color: accent),
+            const SizedBox(width: 4),
+            Text(label,
+                style: TextStyle(
+                    color: accent,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700)),
+          ]),
+        );
+    return HoverLift(
+      child: PressScale(
+        scale: 0.98,
+        child: InkWell(
+          onTap: () => store.selectBusiness(business.id),
+          borderRadius: BorderRadius.circular(22),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 320),
+            curve: Curves.easeOutCubic,
+            decoration: BoxDecoration(
+              color: AppColors.card,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(
+                color: selected ? accent : AppColors.stroke,
+                width: selected ? 2.2 : 1,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: accent.withValues(alpha: selected ? 0.35 : 0.14),
+                  blurRadius: selected ? 26 : 16,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Gradient header band with soft pattern + mascot.
                   Container(
-                    padding: const EdgeInsets.all(10),
+                    height: 92,
                     decoration: BoxDecoration(
-                      gradient: selected ? AppColors.heroGradient : null,
-                      color: selected ? null : AppColors.emeraldSoft,
-                      borderRadius: BorderRadius.circular(13),
-                    ),
-                    child: Icon(businessIcon(business.type),
-                        color: selected ? Colors.white : AppColors.emerald,
-                        size: 22),
+                        gradient: businessGradient(business.type)),
+                    child: Stack(children: [
+                      Positioned(
+                          right: -26, top: -34, child: _bandCircle(96, 0.16)),
+                      Positioned(
+                          right: 58, bottom: -42, child: _bandCircle(76, 0.12)),
+                      Positioned(
+                          left: 92, top: -20, child: _bandCircle(44, 0.14)),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            BusinessBotMark(type: business.type, size: 64),
+                            const Spacer(),
+                            if (selected)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(999),
+                                  boxShadow: [
+                                    BoxShadow(
+                                        color: Colors.black
+                                            .withValues(alpha: 0.18),
+                                        blurRadius: 10,
+                                        offset: const Offset(0, 4))
+                                  ],
+                                ),
+                                child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const LiveDot(size: 8),
+                                      const SizedBox(width: 6),
+                                      Text('Live',
+                                          style: TextStyle(
+                                              color: accent,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w800)),
+                                    ]),
+                              )
+                            else
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.22),
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(
+                                      color:
+                                          Colors.white.withValues(alpha: 0.45)),
+                                ),
+                                child: Text(business.type.label,
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700)),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ]),
                   ),
-                  const Spacer(),
-                  if (selected)
-                    const Pill(
-                        label: 'Live',
-                        color: AppColors.mint,
-                        icon: Icons.bolt_rounded),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(children: [
+                          Expanded(
+                            child: Text(business.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppColors.heading(size: 16.5)),
+                          ),
+                          AnimatedScale(
+                            scale: selected ? 1 : 0,
+                            duration: const Duration(milliseconds: 320),
+                            curve: Curves.easeOutBack,
+                            child: Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: BoxDecoration(
+                                  gradient: businessGradient(business.type),
+                                  shape: BoxShape.circle),
+                              child: const Icon(Icons.check_rounded,
+                                  color: Colors.white, size: 15),
+                            ),
+                          ),
+                        ]),
+                        const SizedBox(height: 3),
+                        Text(
+                          '${business.type.label} · Bot "${business.botName}" is awake',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              color: accent,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(business.tagline,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                color: AppColors.muted,
+                                fontSize: 12.5,
+                                height: 1.35)),
+                        const SizedBox(height: 12),
+                        Wrap(spacing: 7, runSpacing: 7, children: [
+                          chip(Icons.menu_book_rounded, '$count answers'),
+                          chip(Icons.chat_bubble_rounded,
+                              '${stats.totalConversations} chats'),
+                          chip(Icons.bolt_rounded,
+                              '${stats.answeredPercent.round()}% answered'),
+                        ]),
+                        const SizedBox(height: 14),
+                        Row(children: [
+                          Text(
+                              selected
+                                  ? 'Selected — bot is live'
+                                  : 'Open this bot',
+                              style: TextStyle(
+                                  color: selected ? accent : AppColors.muted,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w800)),
+                          const SizedBox(width: 6),
+                          AnimatedSlide(
+                            offset: selected ? Offset.zero : const Offset(0, 0),
+                            duration: const Duration(milliseconds: 250),
+                            child: Icon(
+                                selected
+                                    ? Icons.favorite_rounded
+                                    : Icons.arrow_forward_rounded,
+                                size: 16,
+                                color: accent),
+                          ),
+                        ]),
+                      ],
+                    ),
+                  ),
                 ],
               ),
-              const SizedBox(height: 13),
-              Text(business.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppColors.heading(size: 15.5)),
-              const SizedBox(height: 3),
-              Text(
-                '${business.type.label} · Bot "${business.botName}" · $count answers',
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: AppColors.muted, fontSize: 12.5),
-              ),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
+
+  Widget _bandCircle(double size, double alpha) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white.withValues(alpha: alpha),
+          border:
+              Border.all(color: Colors.white.withValues(alpha: alpha + 0.08)),
+        ),
+      );
 }
 
 /// Live activity feed: new customer moments appear one by one,
