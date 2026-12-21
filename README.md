@@ -11,9 +11,10 @@ series of detailed Flutter web systems.
 ## Signature design — BotStudio (premium)
 
 Mature SaaS look for business owners: deep emerald and warm amber on
-soft ivory, refined serif display type (Fraunces) with Inter body,
-an emerald glass hero ("Your AI is live") with a floating amber
-glass chat bubble, Chats Answered / New Leads stat cards, and big
+soft ivory, Plus Jakarta Sans app headings with Inter body,
+a living sweet mascot (blinking, bobbing, live-pulse rings) in an
+emerald aurora hero ("Your AI is live"), staggered card entrances,
+soft scroll reveal, hover lift and press-scale feedback, Chats Answered / New Leads stat cards, and big
 quick-action tiles — My Answers, Try My Bot, Customers, Reports.
 Plain labels and large tap targets keep it easy for non-technical
 owners. No cartoon/clay, no generic purple-AI theme.

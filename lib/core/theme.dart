@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// "BotStudio" identity: premium, mature SaaS for business owners.
-/// Deep emerald + warm amber on soft ivory, glass depth, refined type.
-/// No cartoon/clay, no generic purple-AI clichés.
+/// "BotStudio" identity: alive premium SaaS for business owners.
+/// Deep emerald + warm amber on soft ivory, glass depth.
+/// Type: Plus Jakarta Sans (rounded, friendly app headings) + Inter
+/// body — modern app typography, never serif/resume-like.
 abstract final class AppColors {
   static const emerald = Color(0xFF0B5D4E);
   static const emeraldDeep = Color(0xFF073F35);
@@ -66,18 +67,32 @@ abstract final class AppColors {
     ),
   ];
 
-  /// Refined serif display for greetings and hero headlines.
+  /// Modern app display: Plus Jakarta Sans ExtraBold, tight tracking.
+  /// Greetings, hero headlines, big numbers.
   static TextStyle display({double size = 30, Color color = ink}) =>
-      GoogleFonts.fraunces(
+      GoogleFonts.plusJakartaSans(
         fontSize: size,
-        fontWeight: FontWeight.w600,
-        height: 1.12,
+        fontWeight: FontWeight.w800,
+        height: 1.14,
+        letterSpacing: -0.6,
+        color: color,
+      );
+
+  /// Section / card headings in the same friendly app font.
+  static TextStyle heading(
+          {double size = 16.5,
+          Color color = ink,
+          FontWeight weight = FontWeight.w700}) =>
+      GoogleFonts.plusJakartaSans(
+        fontSize: size,
+        fontWeight: weight,
+        height: 1.25,
         letterSpacing: -0.3,
         color: color,
       );
 
   static TextStyle plateLabel({double size = 13, Color color = ink}) =>
-      GoogleFonts.inter(
+      GoogleFonts.plusJakartaSans(
         fontSize: size,
         fontWeight: FontWeight.w700,
         letterSpacing: 0.2,
@@ -88,6 +103,21 @@ abstract final class AppColors {
 ThemeData buildTheme() {
   final base = ThemeData.light(useMaterial3: true);
   final body = GoogleFonts.interTextTheme(base.textTheme);
+  // Headings/display in Plus Jakarta Sans, body in Inter.
+  TextStyle jakarta(TextStyle? s, FontWeight w) => GoogleFonts.plusJakartaSans(
+      textStyle: s, fontWeight: w, letterSpacing: -0.4);
+  final textTheme = body.copyWith(
+    displayLarge: jakarta(body.displayLarge, FontWeight.w800),
+    displayMedium: jakarta(body.displayMedium, FontWeight.w800),
+    displaySmall: jakarta(body.displaySmall, FontWeight.w800),
+    headlineLarge: jakarta(body.headlineLarge, FontWeight.w800),
+    headlineMedium: jakarta(body.headlineMedium, FontWeight.w700),
+    headlineSmall: jakarta(body.headlineSmall, FontWeight.w700),
+    titleLarge: jakarta(body.titleLarge, FontWeight.w700),
+    titleMedium: jakarta(body.titleMedium, FontWeight.w700),
+    titleSmall: jakarta(body.titleSmall, FontWeight.w700),
+    labelLarge: jakarta(body.labelLarge, FontWeight.w700),
+  );
   return base.copyWith(
     scaffoldBackgroundColor: AppColors.bg,
     colorScheme: base.colorScheme.copyWith(
@@ -96,8 +126,28 @@ ThemeData buildTheme() {
       surface: AppColors.card,
       onSurface: AppColors.text,
     ),
-    textTheme:
-        body.apply(bodyColor: AppColors.text, displayColor: AppColors.text),
+    textTheme: textTheme.apply(
+        bodyColor: AppColors.text, displayColor: AppColors.text),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        textStyle: GoogleFonts.plusJakartaSans(
+            fontWeight: FontWeight.w700, fontSize: 14.5),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        textStyle: GoogleFonts.plusJakartaSans(
+            fontWeight: FontWeight.w700, fontSize: 14.5),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        textStyle: GoogleFonts.plusJakartaSans(
+            fontWeight: FontWeight.w700, fontSize: 14),
+      ),
+    ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: AppColors.card,
@@ -124,7 +174,8 @@ ThemeData buildTheme() {
     chipTheme: base.chipTheme.copyWith(
       backgroundColor: AppColors.card,
       side: const BorderSide(color: AppColors.stroke),
-      labelStyle: const TextStyle(color: AppColors.text, fontSize: 13),
+      labelStyle: GoogleFonts.plusJakartaSans(
+          color: AppColors.text, fontSize: 13, fontWeight: FontWeight.w600),
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(

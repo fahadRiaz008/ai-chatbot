@@ -40,99 +40,102 @@ class ConversationsScreen extends StatelessWidget {
             ),
           )
         else
-          for (final conversation in conversations)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: HoverLift(
-                child: InkWell(
-                  onTap: () => _showTranscript(context, conversation),
-                  borderRadius: BorderRadius.circular(20),
-                  child: Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: AppColors.card,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.stroke),
-                      boxShadow: AppColors.softShadow,
-                    ),
-                    child: Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 23,
-                          backgroundColor: AppColors.emeraldSoft,
-                          child: Text(
-                            conversation.customerName.characters.first,
-                            style: const TextStyle(
-                                color: AppColors.emerald,
-                                fontWeight: FontWeight.w800),
+          for (var ci = 0; ci < conversations.length; ci++)
+            Builder(builder: (context) {
+              final conversation = conversations[ci];
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: HoverLift(
+                  delay: Duration(milliseconds: (ci % 6) * 70),
+                  child: InkWell(
+                    onTap: () => _showTranscript(context, conversation),
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppColors.card,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: AppColors.stroke),
+                        boxShadow: AppColors.softShadow,
+                      ),
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 23,
+                            backgroundColor: AppColors.emeraldSoft,
+                            child: Text(
+                              conversation.customerName.characters.first,
+                              style: const TextStyle(
+                                  color: AppColors.emerald,
+                                  fontWeight: FontWeight.w800),
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 13),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(conversation.customerName,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
+                          const SizedBox(width: 13),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(conversation.customerName,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: AppColors.heading(size: 15)),
+                                    ),
+                                    Text(timeLabel(conversation.startedAt),
                                         style: const TextStyle(
-                                            fontWeight: FontWeight.w700,
-                                            fontSize: 15)),
-                                  ),
-                                  Text(timeLabel(conversation.startedAt),
-                                      style: const TextStyle(
-                                          color: AppColors.faint,
-                                          fontSize: 12)),
-                                ],
-                              ),
-                              const SizedBox(height: 3),
-                              Text(conversation.preview,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                      color: AppColors.muted, fontSize: 13)),
-                              const SizedBox(height: 9),
-                              Wrap(
-                                spacing: 6,
-                                runSpacing: 6,
-                                children: [
-                                  Pill(
-                                      label: conversation.channel,
-                                      color: AppColors.amber,
-                                      icon: Icons.public_rounded),
-                                  Pill(
-                                      label:
-                                          '${conversation.userTurns} questions',
-                                      color: AppColors.emerald,
-                                      icon: Icons.chat_bubble_outline_rounded),
-                                  Pill(
-                                    label: conversation.answeredTurns ==
-                                            conversation.botTurns
-                                        ? 'Fully answered'
-                                        : '${conversation.botTurns - conversation.answeredTurns} unanswered',
-                                    color: conversation.answeredTurns ==
-                                            conversation.botTurns
-                                        ? AppColors.mint
-                                        : AppColors.rose,
-                                    icon: conversation.answeredTurns ==
-                                            conversation.botTurns
-                                        ? Icons.check_circle_rounded
-                                        : Icons.help_outline_rounded,
-                                  ),
-                                ],
-                              ),
-                            ],
+                                            color: AppColors.faint,
+                                            fontSize: 12)),
+                                  ],
+                                ),
+                                const SizedBox(height: 3),
+                                Text(conversation.preview,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                        color: AppColors.muted, fontSize: 13)),
+                                const SizedBox(height: 9),
+                                Wrap(
+                                  spacing: 6,
+                                  runSpacing: 6,
+                                  children: [
+                                    Pill(
+                                        label: conversation.channel,
+                                        color: AppColors.amber,
+                                        icon: Icons.public_rounded),
+                                    Pill(
+                                        label:
+                                            '${conversation.userTurns} questions',
+                                        color: AppColors.emerald,
+                                        icon:
+                                            Icons.chat_bubble_outline_rounded),
+                                    Pill(
+                                      label: conversation.answeredTurns ==
+                                              conversation.botTurns
+                                          ? 'Fully answered'
+                                          : '${conversation.botTurns - conversation.answeredTurns} unanswered',
+                                      color: conversation.answeredTurns ==
+                                              conversation.botTurns
+                                          ? AppColors.mint
+                                          : AppColors.rose,
+                                      icon: conversation.answeredTurns ==
+                                              conversation.botTurns
+                                          ? Icons.check_circle_rounded
+                                          : Icons.help_outline_rounded,
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
+              );
+            }),
       ],
     );
   }

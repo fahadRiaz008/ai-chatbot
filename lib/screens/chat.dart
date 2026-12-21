@@ -204,8 +204,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 Text('${business.name} · ${business.botName}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontSize: 15.5, fontWeight: FontWeight.w700)),
+                    style: AppColors.heading(size: 15.5)),
                 Text(
                   _typing
                       ? '${business.botName} is typing…'
@@ -431,10 +430,10 @@ class _ChatScreenState extends State<ChatScreen> {
                       _typing
                           ? 'Matching intent…'
                           : 'Last intent: ${lastBot.intent ?? '—'}',
-                      style: const TextStyle(
+                      style: AppColors.heading(
+                          size: 18,
                           color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800),
+                          weight: FontWeight.w800),
                     ),
                     const SizedBox(height: 4),
                     Text(

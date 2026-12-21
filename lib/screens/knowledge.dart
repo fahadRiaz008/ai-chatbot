@@ -44,7 +44,8 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
     return ListView(
       padding: EdgeInsets.fromLTRB(isWide ? 28 : 16, 20, isWide ? 28 : 16, 110),
       children: [
-        Row(
+        FadeSlideIn(
+            child: Row(
           children: [
             Expanded(
               child: Column(
@@ -68,7 +69,7 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
               onPressed: () => showKnowledgeDialog(context, store: store),
             ),
           ],
-        ),
+        )),
         const SizedBox(height: 18),
         TextField(
           onChanged: (value) => setState(() => _query = value),
@@ -124,8 +125,11 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
               spacing: 14,
               runSpacing: 14,
               children: [
-                for (final entry in entries)
-                  SizedBox(width: itemWidth, child: _entryCard(entry)),
+                for (var i = 0; i < entries.length; i++)
+                  SizedBox(
+                      width: itemWidth,
+                      child: _entryCard(entries[i],
+                          delay: Duration(milliseconds: (i % 6) * 70))),
               ],
             );
           }),
@@ -133,9 +137,10 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
     );
   }
 
-  Widget _entryCard(KnowledgeEntry entry) {
+  Widget _entryCard(KnowledgeEntry entry, {Duration delay = Duration.zero}) {
     final color = categoryColor(entry.category);
     return HoverLift(
+      delay: delay,
       child: Container(
         padding: const EdgeInsets.all(17),
         decoration: BoxDecoration(
@@ -193,9 +198,7 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
               ],
             ),
             const SizedBox(height: 10),
-            Text(entry.question,
-                style: const TextStyle(
-                    fontSize: 15.5, fontWeight: FontWeight.w700, height: 1.3)),
+            Text(entry.question, style: AppColors.heading(size: 15.5)),
             const SizedBox(height: 7),
             Text(entry.answer,
                 maxLines: 4,

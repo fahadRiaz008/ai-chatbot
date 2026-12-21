@@ -33,17 +33,17 @@ class DashboardScreen extends StatelessWidget {
       children: [
         _greeting(context, business),
         const SizedBox(height: 18),
-        _statRow(analytics),
+        FadeSlideIn(
+            delay: const Duration(milliseconds: 90),
+            child: _statRow(analytics)),
         const SizedBox(height: 16),
-        _hero(context, business),
+        FadeSlideIn(
+            delay: const Duration(milliseconds: 180),
+            child: _hero(context, business)),
         const SizedBox(height: 20),
         ScrollReveal(child: _LiveActivity(business: business)),
         const SizedBox(height: 22),
-        const Text('Quick actions',
-            style: TextStyle(
-                fontSize: 16.5,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.2)),
+        ScrollReveal(child: Text('Quick actions', style: AppColors.heading())),
         const SizedBox(height: 12),
         _bigTiles(context, business, analytics),
         const SizedBox(height: 20),
@@ -225,42 +225,47 @@ class DashboardScreen extends StatelessWidget {
       final cols = c.maxWidth >= 760 ? 4 : 2;
       final w = (c.maxWidth - (cols - 1) * 12) / cols;
       return Wrap(spacing: 12, runSpacing: 12, children: [
-        for (final (icon, label, sub, color, index) in items)
-          SizedBox(
+        for (var ti = 0; ti < items.length; ti++)
+          Builder(builder: (context) {
+            final (icon, label, sub, color, index) = items[ti];
+            return SizedBox(
               width: w,
               child: ScrollReveal(
-                  child: InkWell(
-                onTap: () => onNavigate(index),
-                borderRadius: BorderRadius.circular(22),
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: 122),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                      color: AppColors.card,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.stroke),
-                      boxShadow: AppColors.softShadow),
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                            padding: const EdgeInsets.all(11),
-                            decoration: BoxDecoration(
-                                color: color.withValues(alpha: 0.16),
-                                borderRadius: BorderRadius.circular(16)),
-                            child: Icon(icon, color: color, size: 28)),
-                        const SizedBox(height: 10),
-                        Text(label,
-                            style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: -0.2)),
-                        Text(sub,
-                            style: const TextStyle(
-                                color: AppColors.muted, fontSize: 12.5)),
-                      ]),
-                ),
-              ))),
+                  delay: Duration(milliseconds: ti * 80),
+                  child: PressScale(
+                      scale: 0.97,
+                      child: InkWell(
+                        onTap: () => onNavigate(index),
+                        borderRadius: BorderRadius.circular(22),
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 122),
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                              color: AppColors.card,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: AppColors.stroke),
+                              boxShadow: AppColors.softShadow),
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                    padding: const EdgeInsets.all(11),
+                                    decoration: BoxDecoration(
+                                        color: color.withValues(alpha: 0.16),
+                                        borderRadius:
+                                            BorderRadius.circular(16)),
+                                    child: Icon(icon, color: color, size: 28)),
+                                const SizedBox(height: 10),
+                                Text(label, style: AppColors.heading(size: 16)),
+                                Text(sub,
+                                    style: const TextStyle(
+                                        color: AppColors.muted,
+                                        fontSize: 12.5)),
+                              ]),
+                        ),
+                      ))),
+            );
+          }),
       ]);
     });
   }
@@ -306,7 +311,9 @@ class DashboardScreen extends StatelessWidget {
     final leads = analytics.totalConversations as int;
     Widget card({
       required String label,
-      required String value,
+      required double value,
+      required String Function(double) format,
+      required int delayMs,
       required String caption,
       required Widget footer,
     }) {
@@ -328,7 +335,12 @@ class DashboardScreen extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.1)),
             const SizedBox(height: 8),
-            Text(value, style: AppColors.display(size: 34)),
+            AnimatedCount(
+              value: value,
+              format: format,
+              delay: Duration(milliseconds: delayMs),
+              style: AppColors.display(size: 34),
+            ),
             const SizedBox(height: 4),
             Text(caption,
                 style: const TextStyle(color: AppColors.faint, fontSize: 12)),
@@ -344,7 +356,9 @@ class DashboardScreen extends StatelessWidget {
       final cards = [
         card(
           label: 'Chats answered',
-          value: '$answered%',
+          value: answered.toDouble(),
+          format: (v) => '${v.round()}%',
+          delayMs: 150,
           caption:
               '${analytics.totalBotTurns} bot replies · without human help',
           footer: SizedBox(
@@ -355,7 +369,9 @@ class DashboardScreen extends StatelessWidget {
         ),
         card(
           label: 'New leads',
-          value: '$leads',
+          value: leads.toDouble(),
+          format: (v) => '${v.round()}',
+          delayMs: 280,
           caption: 'from AI conversations',
           footer: Row(
             children: [
@@ -397,6 +413,7 @@ class DashboardScreen extends StatelessWidget {
   Widget _hero(BuildContext context, Business business) {
     final isWide = MediaQuery.sizeOf(context).width >= 700;
     return FadeSlideIn(
+      delay: const Duration(milliseconds: 60),
       child: Container(
         decoration: BoxDecoration(
           gradient: AppColors.heroGradient,
@@ -470,33 +487,38 @@ class DashboardScreen extends StatelessWidget {
                       spacing: 10,
                       runSpacing: 10,
                       children: [
-                        FilledButton.icon(
-                          onPressed: () => onNavigate(1),
-                          icon: const Icon(Icons.chat_bubble_rounded, size: 18),
-                          label: const Text('Try My Bot'),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: AppColors.amber,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 18, vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
+                        PressScale(
+                          child: FilledButton.icon(
+                            onPressed: () => onNavigate(1),
+                            icon:
+                                const Icon(Icons.chat_bubble_rounded, size: 18),
+                            label: const Text('Try My Bot'),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.amber,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 18, vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
                             ),
                           ),
                         ),
-                        OutlinedButton.icon(
-                          onPressed: () => onNavigate(4),
-                          icon:
-                              const Icon(Icons.arrow_forward_rounded, size: 18),
-                          label: const Text('View activity'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.white,
-                            side: BorderSide(
-                                color: Colors.white.withValues(alpha: 0.55)),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 18, vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
+                        PressScale(
+                          child: OutlinedButton.icon(
+                            onPressed: () => onNavigate(4),
+                            icon: const Icon(Icons.arrow_forward_rounded,
+                                size: 18),
+                            label: const Text('View activity'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              side: BorderSide(
+                                  color: Colors.white.withValues(alpha: 0.55)),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 18, vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
                             ),
                           ),
                         ),
@@ -523,68 +545,70 @@ class DashboardScreen extends StatelessWidget {
   Widget _businessCard(BuildContext context, Business business) {
     final selected = business.id == store.activeBusinessId;
     final count = store.knowledgeFor(business.id).length;
-    return InkWell(
-      onTap: () => store.selectBusiness(business.id),
-      borderRadius: BorderRadius.circular(18),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 260),
-        curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.emeraldSoft : AppColors.card,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: selected ? AppColors.emerald : AppColors.stroke,
-            width: selected ? 1.6 : 1,
+    return PressScale(
+      scale: 0.98,
+      child: InkWell(
+        onTap: () => store.selectBusiness(business.id),
+        borderRadius: BorderRadius.circular(18),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.emeraldSoft : AppColors.card,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: selected ? AppColors.emerald : AppColors.stroke,
+              width: selected ? 1.6 : 1,
+            ),
+            boxShadow: selected
+                ? [
+                    BoxShadow(
+                      color: AppColors.emerald.withValues(alpha: 0.22),
+                      blurRadius: 20,
+                      offset: const Offset(0, 8),
+                    ),
+                  ]
+                : null,
           ),
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: AppColors.emerald.withValues(alpha: 0.22),
-                    blurRadius: 20,
-                    offset: const Offset(0, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      gradient: selected ? AppColors.heroGradient : null,
+                      color: selected ? null : AppColors.emeraldSoft,
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: Icon(businessIcon(business.type),
+                        color: selected ? Colors.white : AppColors.emerald,
+                        size: 22),
                   ),
-                ]
-              : null,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    gradient: selected ? AppColors.heroGradient : null,
-                    color: selected ? null : AppColors.emeraldSoft,
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                  child: Icon(businessIcon(business.type),
-                      color: selected ? Colors.white : AppColors.emerald,
-                      size: 22),
-                ),
-                const Spacer(),
-                if (selected)
-                  const Pill(
-                      label: 'Live',
-                      color: AppColors.mint,
-                      icon: Icons.bolt_rounded),
-              ],
-            ),
-            const SizedBox(height: 13),
-            Text(business.name,
-                maxLines: 1,
+                  const Spacer(),
+                  if (selected)
+                    const Pill(
+                        label: 'Live',
+                        color: AppColors.mint,
+                        icon: Icons.bolt_rounded),
+                ],
+              ),
+              const SizedBox(height: 13),
+              Text(business.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppColors.heading(size: 15.5)),
+              const SizedBox(height: 3),
+              Text(
+                '${business.type.label} · Bot "${business.botName}" · $count answers',
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    fontSize: 15.5, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 3),
-            Text(
-              '${business.type.label} · Bot "${business.botName}" · $count answers',
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: AppColors.muted, fontSize: 12.5),
-            ),
-          ],
+                style: const TextStyle(color: AppColors.muted, fontSize: 12.5),
+              ),
+            ],
+          ),
         ),
       ),
     );

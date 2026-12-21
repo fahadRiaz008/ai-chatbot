@@ -11,10 +11,15 @@ import '../core/theme.dart';
 /// same soft scroll animation as Fahad's portfolio. Standing rule:
 /// every web app in this series uses this on cards and sections.
 class ScrollReveal extends StatefulWidget {
-  const ScrollReveal({super.key, required this.child, this.rise = 56});
+  const ScrollReveal(
+      {super.key,
+      required this.child,
+      this.rise = 56,
+      this.delay = Duration.zero});
 
   final Widget child;
   final double rise;
+  final Duration delay;
 
   @override
   State<ScrollReveal> createState() => _ScrollRevealState();
@@ -53,7 +58,13 @@ class _ScrollRevealState extends State<ScrollReveal>
     final viewport = MediaQuery.sizeOf(context).height;
     if (top < viewport * 0.94) {
       _revealed = true;
-      _controller.forward();
+      if (widget.delay == Duration.zero) {
+        _controller.forward();
+      } else {
+        Future.delayed(widget.delay, () {
+          if (mounted) _controller.forward();
+        });
+      }
     }
   }
 
@@ -143,7 +154,7 @@ class _FadeSlideInState extends State<FadeSlideIn>
               widget.offset.dx * (1 - t),
               widget.offset.dy * (1 - t),
             ),
-            child: child,
+            child: Transform.scale(scale: 0.97 + 0.03 * t, child: child),
           ),
         );
       },
@@ -811,7 +822,7 @@ class _GlassPainter extends CustomPainter {
   bool shouldRepaint(_GlassPainter old) => old.t != t || old.drift != drift;
 }
 
-/// Premium ring gauge (0..1): emerald arc, amber tip, serif value.
+/// Premium ring gauge (0..1): emerald arc, amber tip, Jakarta value.
 class RingGauge extends StatelessWidget {
   const RingGauge(
       {super.key, required this.value, required this.label, this.size = 118});
@@ -1005,10 +1016,15 @@ class MessageMorph extends StatelessWidget {
 
 /// Lifts with an emerald glow on hover (web), wrapped in ScrollReveal.
 class HoverLift extends StatefulWidget {
-  const HoverLift({super.key, required this.child, this.borderRadius = 20});
+  const HoverLift(
+      {super.key,
+      required this.child,
+      this.borderRadius = 20,
+      this.delay = Duration.zero});
 
   final Widget child;
   final double borderRadius;
+  final Duration delay;
 
   @override
   State<HoverLift> createState() => _HoverLiftState();
@@ -1016,55 +1032,145 @@ class HoverLift extends StatefulWidget {
 
 class _HoverLiftState extends State<HoverLift> {
   bool _hovering = false;
+  bool _pressed = false;
 
   @override
   Widget build(BuildContext context) {
     return ScrollReveal(
+      delay: widget.delay,
       child: MouseRegion(
         onEnter: (_) => setState(() => _hovering = true),
-        onExit: (_) => setState(() => _hovering = false),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOut,
-          transform: Matrix4.translationValues(0, _hovering ? -5 : 0, 0),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(widget.borderRadius),
-            boxShadow: [
-              BoxShadow(
-                color:
-                    AppColors.emerald.withValues(alpha: _hovering ? 0.28 : 0.0),
-                blurRadius: 28,
-                offset: const Offset(0, 14),
-              ),
-            ],
+        onExit: (_) => setState(() {
+          _hovering = false;
+          _pressed = false;
+        }),
+        child: Listener(
+          onPointerDown: (_) => setState(() => _pressed = true),
+          onPointerUp: (_) => setState(() => _pressed = false),
+          onPointerCancel: (_) => setState(() => _pressed = false),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOut,
+            transform: Matrix4.translationValues(
+                0, _hovering && !_pressed ? -5 : 0, 0),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(widget.borderRadius),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.emerald
+                      .withValues(alpha: _hovering ? 0.28 : 0.0),
+                  blurRadius: 28,
+                  offset: const Offset(0, 14),
+                ),
+              ],
+            ),
+            child: AnimatedScale(
+              scale: _pressed ? 0.98 : 1.0,
+              duration: const Duration(milliseconds: 160),
+              curve: Curves.easeOutBack,
+              child: widget.child,
+            ),
           ),
-          child: widget.child,
         ),
       ),
     );
   }
 }
 
-/// Counts a number up with easeOutCubic when it appears/changes.
-class AnimatedCount extends StatelessWidget {
+/// Press feedback: child gently squashes while tapped, springs back.
+/// Wrap buttons/tiles so every tap feels alive and premium.
+class PressScale extends StatefulWidget {
+  const PressScale({super.key, required this.child, this.scale = 0.96});
+  final Widget child;
+  final double scale;
+  @override
+  State<PressScale> createState() => _PressScaleState();
+}
+
+class _PressScaleState extends State<PressScale> {
+  bool _pressed = false;
+  @override
+  Widget build(BuildContext context) {
+    return Listener(
+      onPointerDown: (_) => setState(() => _pressed = true),
+      onPointerUp: (_) => setState(() => _pressed = false),
+      onPointerCancel: (_) => setState(() => _pressed = false),
+      child: AnimatedScale(
+        scale: _pressed ? widget.scale : 1.0,
+        duration: const Duration(milliseconds: 160),
+        curve: Curves.easeOutBack,
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+/// Counts a number up once on entrance (easeOutCubic), then only
+/// glides briefly if the value itself changes. Never loops.
+class AnimatedCount extends StatefulWidget {
   const AnimatedCount({
     super.key,
     required this.value,
     required this.format,
     this.style,
+    this.delay = Duration.zero,
   });
 
   final double value;
   final String Function(double) format;
   final TextStyle? style;
+  final Duration delay;
+
+  @override
+  State<AnimatedCount> createState() => _AnimatedCountState();
+}
+
+class _AnimatedCountState extends State<AnimatedCount>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 1000));
+  double _from = 0;
+  late double _to = widget.value;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.delay == Duration.zero) {
+      _c.forward();
+    } else {
+      Future.delayed(widget.delay, () {
+        if (mounted) _c.forward();
+      });
+    }
+  }
+
+  @override
+  void didUpdateWidget(AnimatedCount old) {
+    super.didUpdateWidget(old);
+    if (old.value != widget.value) {
+      _from = _displayed;
+      _to = widget.value;
+      _c
+        ..duration = const Duration(milliseconds: 500)
+        ..forward(from: 0);
+    }
+  }
+
+  double get _displayed =>
+      _from + (_to - _from) * Curves.easeOutCubic.transform(_c.value);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: value),
-      duration: const Duration(milliseconds: 900),
-      curve: Curves.easeOutCubic,
-      builder: (context, animated, _) => Text(format(animated), style: style),
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) =>
+          Text(widget.format(_displayed), style: widget.style),
     );
   }
 }

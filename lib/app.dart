@@ -76,8 +76,43 @@ class _StudioShellState extends State<StudioShell> {
           AnalyticsScreen(store: _store),
           SettingsScreen(store: _store),
         ];
+        // Soft page transition (fade + gentle rise/scale) while every
+        // page keeps its state and scroll position.
         final body = AuroraBackground(
-            child: IndexedStack(index: _index, children: pages));
+          child: Stack(
+            children: [
+              for (var i = 0; i < pages.length; i++)
+                Positioned.fill(
+                  child: Visibility(
+                    visible: i == _index,
+                    maintainState: true,
+                    maintainAnimation: true,
+                    child: IgnorePointer(
+                      ignoring: i != _index,
+                      child: AnimatedOpacity(
+                        opacity: i == _index ? 1 : 0,
+                        duration: const Duration(milliseconds: 340),
+                        curve: Curves.easeOutCubic,
+                        child: AnimatedSlide(
+                          offset: i == _index
+                              ? Offset.zero
+                              : const Offset(0, 0.025),
+                          duration: const Duration(milliseconds: 340),
+                          curve: Curves.easeOutCubic,
+                          child: AnimatedScale(
+                            scale: i == _index ? 1 : 0.985,
+                            duration: const Duration(milliseconds: 340),
+                            curve: Curves.easeOutCubic,
+                            child: pages[i],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
 
         if (isWide) {
           return Scaffold(
@@ -133,14 +168,12 @@ class _StudioShellState extends State<StudioShell> {
                 children: [
                   _logo(),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('BotStudio',
-                            style: TextStyle(
-                                fontSize: 17, fontWeight: FontWeight.w800)),
-                        Text('BUSINESS AI',
+                        Text('BotStudio', style: AppColors.display(size: 17)),
+                        const Text('BUSINESS AI',
                             style: TextStyle(
                                 color: AppColors.muted, fontSize: 12.5)),
                       ],
@@ -213,35 +246,38 @@ class _StudioShellState extends State<StudioShell> {
   Widget _sidebarItem(int i) {
     final selected = _index == i;
     final item = _navItems[i];
-    return InkWell(
-      onTap: () => _go(i),
-      borderRadius: BorderRadius.circular(14),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 240),
-        curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.emeraldSoft : Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
-          border: selected
-              ? Border.all(color: AppColors.emerald.withValues(alpha: 0.25))
-              : null,
-        ),
-        child: Row(
-          children: [
-            Icon(item.icon,
-                size: 20,
-                color: selected ? AppColors.emerald : AppColors.muted),
-            const SizedBox(width: 12),
-            Text(
-              item.label,
-              style: TextStyle(
-                color: selected ? AppColors.ink : AppColors.muted,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                fontSize: 14.5,
+    return PressScale(
+      scale: 0.97,
+      child: InkWell(
+        onTap: () => _go(i),
+        borderRadius: BorderRadius.circular(14),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 240),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.emeraldSoft : Colors.transparent,
+            borderRadius: BorderRadius.circular(14),
+            border: selected
+                ? Border.all(color: AppColors.emerald.withValues(alpha: 0.25))
+                : null,
+          ),
+          child: Row(
+            children: [
+              Icon(item.icon,
+                  size: 20,
+                  color: selected ? AppColors.emerald : AppColors.muted),
+              const SizedBox(width: 12),
+              Text(
+                item.label,
+                style: TextStyle(
+                  color: selected ? AppColors.ink : AppColors.muted,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                  fontSize: 14.5,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -260,9 +296,22 @@ class _StudioShellState extends State<StudioShell> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(_navItems[_index].label,
-                    style: const TextStyle(
-                        fontSize: 19, fontWeight: FontWeight.w800)),
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 280),
+                  transitionBuilder: (child, anim) => FadeTransition(
+                    opacity: anim,
+                    child: SlideTransition(
+                      position:
+                          Tween(begin: const Offset(0, 0.35), end: Offset.zero)
+                              .animate(CurvedAnimation(
+                                  parent: anim, curve: Curves.easeOutCubic)),
+                      child: child,
+                    ),
+                  ),
+                  child: Text(_navItems[_index].label,
+                      key: ValueKey(_index),
+                      style: AppColors.display(size: 19)),
+                ),
                 Text(
                   '${business.name} · bot "${business.botName}" · demo mode',
                   maxLines: 1,
@@ -310,11 +359,10 @@ class _StudioShellState extends State<StudioShell> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('BotStudio',
+                Text('BotStudio',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style:
-                        TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                    style: AppColors.display(size: 16)),
                 Text(
                   '${business.name} · ${business.botName} is awake',
                   maxLines: 1,
@@ -398,40 +446,43 @@ class _StudioShellState extends State<StudioShell> {
     final item = _navItems[i];
     // Short labels keep 360px clean.
     const shortLabels = ['Home', 'Try', 'Answers', 'People', 'Report', 'Shop'];
-    return InkWell(
-      onTap: () => _go(i),
-      borderRadius: BorderRadius.circular(999),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 280),
-        curve: Curves.easeOutCubic,
-        padding:
-            EdgeInsets.symmetric(horizontal: selected ? 13 : 9, vertical: 9),
-        decoration: BoxDecoration(
-          gradient: selected ? AppColors.heroGradient : null,
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(item.icon,
-                size: 20, color: selected ? Colors.white : AppColors.faint),
-            AnimatedSize(
-              duration: const Duration(milliseconds: 280),
-              curve: Curves.easeOutCubic,
-              child: selected
-                  ? Padding(
-                      padding: const EdgeInsets.only(left: 6),
-                      child: Text(
-                        shortLabels[i],
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 12.5),
-                      ),
-                    )
-                  : const SizedBox.shrink(),
-            ),
-          ],
+    return PressScale(
+      scale: 0.92,
+      child: InkWell(
+        onTap: () => _go(i),
+        borderRadius: BorderRadius.circular(999),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 280),
+          curve: Curves.easeOutCubic,
+          padding:
+              EdgeInsets.symmetric(horizontal: selected ? 13 : 9, vertical: 9),
+          decoration: BoxDecoration(
+            gradient: selected ? AppColors.heroGradient : null,
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(item.icon,
+                  size: 20, color: selected ? Colors.white : AppColors.faint),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 280),
+                curve: Curves.easeOutCubic,
+                child: selected
+                    ? Padding(
+                        padding: const EdgeInsets.only(left: 6),
+                        child: Text(
+                          shortLabels[i],
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12.5),
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ),
         ),
       ),
     );
