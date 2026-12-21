@@ -16,7 +16,7 @@ class AiChatbotApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'AI Chatbot for Business',
+      title: 'BotStudio — AI Chatbot for Business',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       home: const StudioShell(),
@@ -35,7 +35,7 @@ const _navItems = [
   _NavItem('Try My Bot', Icons.chat_bubble_rounded),
   _NavItem('My Answers', Icons.menu_book_rounded),
   _NavItem('Customers', Icons.people_rounded),
-  _NavItem('This Week', Icons.insights_rounded),
+  _NavItem('Reports', Icons.bar_chart_rounded),
   _NavItem('My Shop', Icons.storefront_rounded),
 ];
 
@@ -111,25 +111,7 @@ class _StudioShellState extends State<StudioShell> {
     );
   }
 
-  Widget _logo({double size = 42}) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        gradient: AppColors.accentGradient,
-        borderRadius: BorderRadius.circular(size * 0.32),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.violet.withValues(alpha: 0.55),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Icon(Icons.storefront_rounded,
-          color: Colors.white, size: size * 0.55),
-    );
-  }
+  Widget _logo({double size = 42}) => BotMark(size: size);
 
   Widget _sidebar() {
     final business = _store.activeBusiness;
@@ -137,7 +119,7 @@ class _StudioShellState extends State<StudioShell> {
     return Container(
       width: 264,
       decoration: const BoxDecoration(
-        color: Colors.white,
+        color: Color(0xFFFBF8F0),
         border: Border(right: BorderSide(color: AppColors.stroke)),
       ),
       child: SafeArea(
@@ -154,10 +136,10 @@ class _StudioShellState extends State<StudioShell> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Mera Counter',
+                        Text('BotStudio',
                             style: TextStyle(
                                 fontSize: 17, fontWeight: FontWeight.w800)),
-                        Text('AI Chatbot for Business',
+                        Text('BUSINESS AI',
                             style: TextStyle(
                                 color: AppColors.muted, fontSize: 12.5)),
                       ],
@@ -166,10 +148,7 @@ class _StudioShellState extends State<StudioShell> {
                 ],
               ),
             ),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12),
-              child: CounterScene(height: 110),
-            ),
+            const SizedBox(height: 14),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -189,6 +168,7 @@ class _StudioShellState extends State<StudioShell> {
                 decoration: BoxDecoration(
                   gradient: AppColors.heroGradient,
                   borderRadius: BorderRadius.circular(17),
+                  boxShadow: AppColors.softShadow,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -196,15 +176,15 @@ class _StudioShellState extends State<StudioShell> {
                     Row(
                       children: [
                         Icon(businessIcon(business.type),
-                            color: AppColors.primary, size: 19),
+                            color: AppColors.amberLight, size: 19),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(business.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                  color: AppColors.ink,
-                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
                                   fontSize: 13.5)),
                         ),
                       ],
@@ -215,7 +195,7 @@ class _StudioShellState extends State<StudioShell> {
                       '${analytics.knowledgeCount} facts · '
                       '${analytics.unansweredQuestions.length} to teach',
                       style: TextStyle(
-                        color: AppColors.muted,
+                        color: Colors.white.withValues(alpha: 0.8),
                         fontSize: 12,
                       ),
                     ),
@@ -240,28 +220,22 @@ class _StudioShellState extends State<StudioShell> {
         curve: Curves.easeOutCubic,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          gradient: selected ? AppColors.accentGradient : null,
-          color: selected ? null : Colors.transparent,
+          color: selected ? AppColors.emeraldSoft : Colors.transparent,
           borderRadius: BorderRadius.circular(14),
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: AppColors.violet.withValues(alpha: 0.45),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
-                  ),
-                ]
+          border: selected
+              ? Border.all(color: AppColors.emerald.withValues(alpha: 0.25))
               : null,
         ),
         child: Row(
           children: [
             Icon(item.icon,
-                size: 20, color: selected ? Colors.white : AppColors.muted),
+                size: 20,
+                color: selected ? AppColors.emerald : AppColors.muted),
             const SizedBox(width: 12),
             Text(
               item.label,
               style: TextStyle(
-                color: selected ? Colors.white : AppColors.muted,
+                color: selected ? AppColors.ink : AppColors.muted,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                 fontSize: 14.5,
               ),
@@ -309,7 +283,7 @@ class _StudioShellState extends State<StudioShell> {
                           b.id == business.id ? Colors.white : AppColors.muted),
                   label: Text(b.type.label),
                   selected: b.id == business.id,
-                  selectedColor: AppColors.violet,
+                  selectedColor: AppColors.emerald,
                   labelStyle: TextStyle(
                     color: b.id == business.id ? Colors.white : AppColors.text,
                     fontWeight: FontWeight.w600,
@@ -335,7 +309,7 @@ class _StudioShellState extends State<StudioShell> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Mera Counter',
+                const Text('BotStudio',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style:
@@ -360,7 +334,7 @@ class _StudioShellState extends State<StudioShell> {
                 border: Border.all(color: AppColors.stroke),
               ),
               child: Icon(businessIcon(business.type),
-                  color: AppColors.cyan, size: 19),
+                  color: AppColors.emerald, size: 19),
             ),
             onSelected: _store.selectBusiness,
             itemBuilder: (context) => [
@@ -396,7 +370,7 @@ class _StudioShellState extends State<StudioShell> {
         child: Container(
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.card,
             borderRadius: BorderRadius.circular(999),
             border: Border.all(color: AppColors.stroke),
             boxShadow: [
@@ -422,7 +396,7 @@ class _StudioShellState extends State<StudioShell> {
     final selected = _index == i;
     final item = _navItems[i];
     // Short labels keep 360px clean.
-    const shortLabels = ['Home', 'Try', 'Answers', 'People', 'Week', 'Shop'];
+    const shortLabels = ['Home', 'Try', 'Answers', 'People', 'Report', 'Shop'];
     return InkWell(
       onTap: () => _go(i),
       borderRadius: BorderRadius.circular(999),
@@ -432,7 +406,7 @@ class _StudioShellState extends State<StudioShell> {
         padding:
             EdgeInsets.symmetric(horizontal: selected ? 13 : 9, vertical: 9),
         decoration: BoxDecoration(
-          gradient: selected ? AppColors.accentGradient : null,
+          gradient: selected ? AppColors.heroGradient : null,
           borderRadius: BorderRadius.circular(999),
         ),
         child: Row(

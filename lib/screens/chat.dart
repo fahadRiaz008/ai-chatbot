@@ -65,7 +65,7 @@ class _ChatScreenState extends State<ChatScreen> {
       _typing = true;
     });
     _scrollToBottom();
-    // Cable-glow "connecting" beat before the answer lands.
+    // Brief typing beat before the answer lands.
     _timer = Timer(const Duration(milliseconds: 850), () {
       if (!mounted) return;
       store.sendMessage(_conversation, text);
@@ -101,6 +101,7 @@ class _ChatScreenState extends State<ChatScreen> {
         color: AppColors.card,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: AppColors.stroke),
+        boxShadow: AppColors.softShadow,
       ),
       child: Column(
         children: [
@@ -141,7 +142,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       child: ActionChip(
                         label: Text(reply),
                         avatar: const Icon(Icons.bolt_rounded,
-                            size: 15, color: AppColors.cyan),
+                            size: 15, color: AppColors.amber),
                         onPressed: () => _send(reply),
                       ),
                     ),
@@ -179,16 +180,7 @@ class _ChatScreenState extends State<ChatScreen> {
         children: [
           Stack(
             children: [
-              Container(
-                width: 46,
-                height: 46,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: AppColors.accentGradient,
-                ),
-                child: const Icon(Icons.phone_in_talk_rounded,
-                    color: Colors.white, size: 24),
-              ),
+              const BotMark(size: 46),
               Positioned(
                 right: 0,
                 bottom: 0,
@@ -209,17 +201,17 @@ class _ChatScreenState extends State<ChatScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${business.botName} · ${business.name}',
+                Text('${business.name} · ${business.botName}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                         fontSize: 15.5, fontWeight: FontWeight.w700)),
                 Text(
                   _typing
-                      ? 'Connecting the line…'
+                      ? '${business.botName} is typing…'
                       : 'Online · replies instantly',
                   style: TextStyle(
-                    color: _typing ? AppColors.cyan : AppColors.mint,
+                    color: _typing ? AppColors.amber : AppColors.mint,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
                   ),
@@ -248,7 +240,7 @@ class _ChatScreenState extends State<ChatScreen> {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           if (isBot) ...[
-            const BrassJack(size: 30),
+            const BotMark(size: 30),
             const SizedBox(width: 8),
           ],
           Flexible(
@@ -260,21 +252,19 @@ class _ChatScreenState extends State<ChatScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
                   decoration: BoxDecoration(
-                    gradient: isBot ? null : AppColors.accentGradient,
-                    color: isBot ? AppColors.ivory : null,
+                    gradient: isBot ? AppColors.accentGradient : null,
+                    color: isBot ? null : Colors.white,
                     borderRadius: BorderRadius.only(
                       topLeft: const Radius.circular(18),
                       topRight: const Radius.circular(18),
                       bottomLeft: Radius.circular(isBot ? 5 : 18),
                       bottomRight: Radius.circular(isBot ? 18 : 5),
                     ),
-                    border: isBot
-                        ? Border.all(color: AppColors.brass, width: 1.4)
-                        : null,
+                    border: isBot ? null : Border.all(color: AppColors.stroke),
                     boxShadow: [
                       BoxShadow(
-                        color: (isBot ? Colors.black : AppColors.violet)
-                            .withValues(alpha: 0.28),
+                        color: (isBot ? AppColors.emeraldDeep : Colors.black)
+                            .withValues(alpha: isBot ? 0.30 : 0.08),
                         blurRadius: 12,
                         offset: const Offset(0, 5),
                       ),
@@ -285,8 +275,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     children: [
                       Text(message.text,
                           style: TextStyle(
-                            color:
-                                isBot ? AppColors.bakelite : AppColors.bakelite,
+                            color: isBot ? Colors.white : AppColors.ink,
                             fontSize: 14,
                             height: 1.45,
                           )),
@@ -302,7 +291,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                   ? categoryColor(message.intent!)
                                   : AppColors.rose,
                               icon: message.answered
-                                  ? Icons.cable_rounded
+                                  ? Icons.check_circle_rounded
                                   : Icons.help_outline_rounded,
                             ),
                             if (message.confidence != null)
@@ -335,21 +324,12 @@ class _ChatScreenState extends State<ChatScreen> {
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         children: [
-          Container(
-            width: 30,
-            height: 30,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: AppColors.accentGradient,
-            ),
-            child: const Icon(Icons.phone_in_talk_rounded,
-                color: Colors.white, size: 16),
-          ),
+          const BotMark(size: 30),
           const SizedBox(width: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
-              color: AppColors.cardSoft,
+              color: AppColors.emeraldSoft,
               borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(18),
                 topRight: Radius.circular(18),
@@ -387,7 +367,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(999),
                   borderSide:
-                      const BorderSide(color: AppColors.cyan, width: 1.4),
+                      const BorderSide(color: AppColors.emerald, width: 1.4),
                 ),
                 contentPadding:
                     const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
@@ -401,7 +381,7 @@ class _ChatScreenState extends State<ChatScreen> {
               gradient: AppColors.accentGradient,
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.violet.withValues(alpha: 0.5),
+                  color: AppColors.emerald.withValues(alpha: 0.4),
                   blurRadius: 14,
                   offset: const Offset(0, 5),
                 ),
@@ -410,7 +390,7 @@ class _ChatScreenState extends State<ChatScreen> {
             child: IconButton(
               tooltip: 'Send',
               onPressed: () => _send(_input.text),
-              icon: const Icon(Icons.send_rounded, color: Colors.white),
+              icon: const Icon(Icons.arrow_upward_rounded, color: Colors.white),
             ),
           ),
         ],
@@ -423,55 +403,53 @@ class _ChatScreenState extends State<ChatScreen> {
     final analytics = store.analyticsFor(business.id);
     return ListView(
       children: [
-        HandsetPanel(
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: AppColors.heroGradient,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
-                    child:
-                        CounterScene(height: 190, intensity: _typing ? 2.6 : 1),
-                  ),
+        Container(
+          decoration: BoxDecoration(
+            gradient: AppColors.heroGradient,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: AppColors.softShadow,
+          ),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: GlassScene(height: 190, intensity: _typing ? 2.2 : 1),
                 ),
-                Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Pill(
-                          label: 'Bot details',
+              ),
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Pill(
+                        label: 'Bot details',
+                        color: Colors.white,
+                        icon: Icons.psychology_rounded),
+                    const SizedBox(height: 70),
+                    Text(
+                      _typing
+                          ? 'Matching intent…'
+                          : 'Last intent: ${lastBot.intent ?? '—'}',
+                      style: const TextStyle(
                           color: Colors.white,
-                          icon: Icons.psychology_rounded),
-                      const SizedBox(height: 70),
-                      Text(
-                        _typing
-                            ? 'Matching intent…'
-                            : 'Last intent: ${lastBot.intent ?? '—'}',
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        _typing
-                            ? 'Scoring keywords against the knowledge base'
-                            : 'Confidence ${((lastBot.confidence ?? 0) * 100).round()}% · '
-                                '${lastBot.answered ? 'answered from knowledge base' : 'sent to Needs Teaching'}',
-                        style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.85),
-                            fontSize: 13),
-                      ),
-                    ],
-                  ),
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _typing
+                          ? 'Scoring keywords against the knowledge base'
+                          : 'Confidence ${((lastBot.confidence ?? 0) * 100).round()}% · '
+                              '${lastBot.answered ? 'answered from knowledge base' : 'sent to Needs Teaching'}',
+                      style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.85),
+                          fontSize: 13),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 16),

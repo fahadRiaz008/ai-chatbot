@@ -71,7 +71,7 @@ class ChatbotStore extends ChangeNotifier {
           ..tagline = m['tagline'] ?? b.tagline
           ..greeting = m['greeting'] ?? b.greeting
           ..ownerName = m['ownerName'] ?? b.ownerName
-          ..colorValue = m['colorValue'] ?? b.colorValue
+          ..colorValue = _premiumColor(m['colorValue'] ?? b.colorValue)
           ..type = BusinessType.values
               .firstWhere((t) => t.name == m['type'], orElse: () => b.type);
       }
@@ -140,6 +140,18 @@ class ChatbotStore extends ChangeNotifier {
   }
 
   void _persist() => _save();
+
+  /// Saved colours from the old bright theme map to premium tones,
+  /// so a returning owner's bot matches the new design.
+  static int _premiumColor(int value) => switch (value) {
+        0xFFF59E0B => 0xFF0B5D4E,
+        0xFF178A55 => 0xFF0E6E63,
+        0xFFE5483B => 0xFFB45309,
+        0xFF0284C7 => 0xFF14532D,
+        0xFF7C3AED => 0xFF073F35,
+        0xFFDB2777 => 0xFFC98A1B,
+        _ => value,
+      };
 
   // ---- Knowledge base CRUD -------------------------------------------
 
@@ -348,7 +360,7 @@ class ChatbotStore extends ChangeNotifier {
         name: 'Bright Future School',
         tagline: 'Admissions, fees and campus life — answered instantly.',
         botName: 'Nova',
-        colorValue: 0xFFF59E0B,
+        colorValue: 0xFF0B5D4E,
         greeting: 'Assalam-o-Alaikum! I am Nova, the Bright Future School '
             'assistant. Ask me about admissions, fees, timings or transport.',
         suggestedQuestions: const [
@@ -364,7 +376,7 @@ class ChatbotStore extends ChangeNotifier {
         name: 'CarePoint Clinic',
         tagline: 'Appointments, doctors and services — answered instantly.',
         botName: 'Cura',
-        colorValue: 0xFF178A55,
+        colorValue: 0xFF0E6E63,
         greeting:
             'Assalam o alaikum! I am Cura from CarePoint Clinic. I can help you '
             'book an appointment, check doctor timings or lab services.',
@@ -381,7 +393,7 @@ class ChatbotStore extends ChangeNotifier {
         name: 'Zaiqa House Restaurant',
         tagline: 'Menu, reservations and delivery — answered instantly.',
         botName: 'Zaiqa',
-        colorValue: 0xFFE5483B,
+        colorValue: 0xFFB45309,
         greeting:
             'Assalam o alaikum! Welcome to Zaiqa House! I am Zaiqa, your host. Ask me '
             'about our menu, table booking or home delivery.',
@@ -398,7 +410,7 @@ class ChatbotStore extends ChangeNotifier {
         name: 'City Mobile Shop',
         tagline: 'Prices, stock and orders — answered instantly.',
         botName: 'Shop Dost',
-        colorValue: 0xFF0284C7,
+        colorValue: 0xFF14532D,
         greeting: 'Assalam o alaikum! I am Shop Dost from City Mobile '
             'Shop. Ask me about prices, stock or home delivery.',
         suggestedQuestions: const [
@@ -667,10 +679,34 @@ class ChatbotStore extends ChangeNotifier {
         'Today there is Rs 1,000 off on selected phones. Visit the shop for details.',
         ['discount', 'offer', 'sale'],
         7);
-    kb('shop','Timings','What are shop timings?','Shop is open 10 AM to 10 PM, Monday to Saturday.',['timing','open','hours'],10);
-    kb('shop','Warranty','Is there warranty?','Yes, one year official warranty on new phones.',['warranty','guarantee'],8);
-    kb('shop','Payment','Can I pay in installments?','Yes, easy installments are available on selected phones. Visit the shop with your CNIC.',['installment','qist','pay'],6);
-    kb('shop','Repair','Do you repair phones?','Yes, screen and battery repair is available. Most repairs are done the same day.',['repair','screen','battery'],5);
+    kb(
+        'shop',
+        'Timings',
+        'What are shop timings?',
+        'Shop is open 10 AM to 10 PM, Monday to Saturday.',
+        ['timing', 'open', 'hours'],
+        10);
+    kb(
+        'shop',
+        'Warranty',
+        'Is there warranty?',
+        'Yes, one year official warranty on new phones.',
+        ['warranty', 'guarantee'],
+        8);
+    kb(
+        'shop',
+        'Payment',
+        'Can I pay in installments?',
+        'Yes, easy installments are available on selected phones. Visit the shop with your CNIC.',
+        ['installment', 'qist', 'pay'],
+        6);
+    kb(
+        'shop',
+        'Repair',
+        'Do you repair phones?',
+        'Yes, screen and battery repair is available. Most repairs are done the same day.',
+        ['repair', 'screen', 'battery'],
+        5);
     _seedConversations();
   }
 

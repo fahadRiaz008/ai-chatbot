@@ -13,12 +13,12 @@ IconData businessIcon(BusinessType type) => switch (type) {
 
 Color categoryColor(String category) {
   const palette = [
-    AppColors.cyan,
-    AppColors.violetSoft,
-    AppColors.mint,
+    AppColors.emerald,
     AppColors.amber,
-    AppColors.rose,
-    Color(0xFF60A5FA),
+    Color(0xFF0E6E63),
+    Color(0xFF8A6D1F),
+    AppColors.rust,
+    AppColors.slate,
   ];
   var hash = 0;
   for (final unit in category.codeUnits) {
@@ -49,6 +49,7 @@ class SectionCard extends StatelessWidget {
         color: AppColors.card,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.stroke),
+        boxShadow: AppColors.softShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -61,7 +62,9 @@ class SectionCard extends StatelessWidget {
                   children: [
                     Text(title,
                         style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w700)),
+                            fontSize: 16.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.2)),
                     if (subtitle != null) ...[
                       const SizedBox(height: 2),
                       Text(subtitle!,
@@ -109,6 +112,7 @@ class StatCard extends StatelessWidget {
           color: AppColors.card,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: AppColors.stroke),
+          boxShadow: AppColors.softShadow,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -125,8 +129,7 @@ class StatCard extends StatelessWidget {
             AnimatedCount(
               value: value,
               format: format,
-              style: const TextStyle(
-                  fontSize: 24, fontWeight: FontWeight.w800, height: 1.1),
+              style: AppColors.display(size: 27),
             ),
             const SizedBox(height: 3),
             Text(label,
@@ -211,7 +214,7 @@ class EmptyState extends StatelessWidget {
                 gradient: AppColors.accentGradient,
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.violet.withValues(alpha: 0.45),
+                    color: AppColors.emerald.withValues(alpha: 0.35),
                     blurRadius: 24,
                     offset: const Offset(0, 8),
                   ),
@@ -255,7 +258,7 @@ class GradientButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-            color: AppColors.violet.withValues(alpha: 0.4),
+            color: AppColors.emerald.withValues(alpha: 0.35),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -267,7 +270,7 @@ class GradientButton extends StatelessWidget {
           onTap: onPressed,
           borderRadius: BorderRadius.circular(14),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

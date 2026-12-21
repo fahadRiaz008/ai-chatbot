@@ -22,7 +22,7 @@ class Business {
     required this.botName,
     required this.suggestedQuestions,
     this.ownerName = 'Fahad',
-    this.colorValue = 0xFFF59E0B,
+    this.colorValue = 0xFF0B5D4E,
   });
 
   final String id;

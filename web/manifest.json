@@ -1,11 +1,11 @@
 {
-  "name": "Mera Counter - AI Chatbot for Business",
-  "short_name": "Mera Counter",
+  "name": "BotStudio \u2014 AI Chatbot for Business",
+  "short_name": "BotStudio",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#DDF1FF",
-  "theme_color": "#F59E0B",
-  "description": "Apna business bot banao - My Answers, Try My Bot, Customers.",
+  "background_color": "#F7F3EA",
+  "theme_color": "#0B5D4E",
+  "description": "Premium AI chatbot studio for business owners \u2014 My Answers, Try My Bot, Customers, Reports.",
   "orientation": "portrait-primary",
   "prefer_related_applications": false,
   "icons": [

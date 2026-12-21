@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 
-/// Mera Counter motion: friendly clay scene, soft scroll reveal.
+/// BotStudio motion: emerald glass depth, soft scroll reveal.
 
 /// Portfolio-style soft scroll reveal: hidden until it scrolls into
 /// view, then glides up with a fade (56px rise, easeOutCubic) — the
@@ -152,39 +152,66 @@ class _FadeSlideInState extends State<FadeSlideIn>
   }
 }
 
-/// A brass jack socket with a radial sheen and a dark centre hole.
-class BrassJack extends StatelessWidget {
-  const BrassJack({super.key, this.size = 34, this.live = true});
+/// BotStudio mark: emerald rounded square with an amber glass
+/// chat bubble — the app icon, drawn in Flutter.
+class BotMark extends StatelessWidget {
+  const BotMark({super.key, this.size = 42});
   final double size;
-  final bool live;
   @override
   Widget build(BuildContext context) {
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: const RadialGradient(
-          center: Alignment(-0.4, -0.4),
-          colors: [AppColors.brassLight, AppColors.brass, Color(0xFF7A5C22)],
-        ),
+        gradient: AppColors.heroGradient,
+        borderRadius: BorderRadius.circular(size * 0.30),
         boxShadow: [
           BoxShadow(
-              color: Colors.black.withValues(alpha: 0.45),
-              blurRadius: 6,
-              offset: const Offset(0, 3)),
-          if (live)
-            BoxShadow(
-                color: AppColors.lamp.withValues(alpha: 0.35), blurRadius: 12),
+            color: AppColors.emerald.withValues(alpha: 0.35),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
         ],
       ),
       child: Center(
         child: Container(
-          width: size * 0.42,
-          height: size * 0.42,
-          decoration: const BoxDecoration(
-            shape: BoxShape.circle,
-            color: AppColors.bakelite,
+          width: size * 0.58,
+          height: size * 0.46,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [AppColors.amberLight, AppColors.amber],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(size * 0.23),
+              topRight: Radius.circular(size * 0.23),
+              bottomLeft: Radius.circular(size * 0.23),
+              bottomRight: Radius.circular(size * 0.06),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.25),
+                blurRadius: 6,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < 3; i++) ...[
+                if (i > 0) SizedBox(width: size * 0.07),
+                Container(
+                  width: size * 0.075,
+                  height: size * 0.075,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Color(0xFFFFF6E0),
+                  ),
+                ),
+              ],
+            ],
           ),
         ),
       ),
@@ -192,19 +219,18 @@ class BrassJack extends StatelessWidget {
   }
 }
 
-/// Amber signal lamp; [alarm] turns it signal-red and blinking.
-class SignalLamp extends StatefulWidget {
-  const SignalLamp({super.key, this.size = 13, this.alarm = false});
+/// Live status dot; [alarm] turns it rust and gently pulsing.
+class LiveDot extends StatefulWidget {
+  const LiveDot({super.key, this.size = 11, this.alarm = false});
   final double size;
   final bool alarm;
   @override
-  State<SignalLamp> createState() => _SignalLampState();
+  State<LiveDot> createState() => _LiveDotState();
 }
 
-class _SignalLampState extends State<SignalLamp>
-    with SingleTickerProviderStateMixin {
+class _LiveDotState extends State<LiveDot> with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 900))
+      vsync: this, duration: const Duration(milliseconds: 1100))
     ..repeat(reverse: true);
   @override
   void dispose() {
@@ -214,20 +240,22 @@ class _SignalLampState extends State<SignalLamp>
 
   @override
   Widget build(BuildContext context) {
-    final color = widget.alarm ? AppColors.signalRed : AppColors.lamp;
+    final color = widget.alarm ? AppColors.rust : AppColors.mint;
     return AnimatedBuilder(
       animation: _c,
       builder: (context, _) {
-        final glow = widget.alarm ? 0.25 + 0.75 * _c.value : 0.85;
+        final glow = widget.alarm ? 0.35 + 0.65 * _c.value : 0.8;
         return Container(
           width: widget.size,
           height: widget.size,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: color.withValues(alpha: 0.35 + 0.65 * glow),
+            color: color,
             boxShadow: [
               BoxShadow(
-                  color: color.withValues(alpha: 0.8 * glow), blurRadius: 12)
+                  color: color.withValues(alpha: 0.55 * glow),
+                  blurRadius: 10,
+                  spreadRadius: 2),
             ],
           ),
         );
@@ -236,22 +264,22 @@ class _SignalLampState extends State<SignalLamp>
   }
 }
 
-/// The switchboard itself: rows of brass jacks and lamps with sagging
-/// signal-red cables swaying between them. [intensity] > 1 makes the
-/// cables glow and sway faster — an answer travelling down the line.
-class CounterScene extends StatefulWidget {
-  const CounterScene({super.key, this.height = 170, this.intensity = 1});
+/// Signature glass scene: layered emerald/amber glass rings and a
+/// floating amber chat bubble with Matrix4 tilt and slow drift.
+/// [intensity] > 1 speeds the drift (bot is typing/thinking).
+class GlassScene extends StatefulWidget {
+  const GlassScene({super.key, this.height = 190, this.intensity = 1});
   final double height;
   final double intensity;
   @override
-  State<CounterScene> createState() => _CounterSceneState();
+  State<GlassScene> createState() => _GlassSceneState();
 }
 
-class _CounterSceneState extends State<CounterScene>
+class _GlassSceneState extends State<GlassScene>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(seconds: 5),
+    duration: const Duration(seconds: 7),
   )..repeat();
   @override
   void dispose() {
@@ -266,120 +294,155 @@ class _CounterSceneState extends State<CounterScene>
       width: double.infinity,
       child: AnimatedBuilder(
         animation: _controller,
-        builder: (context, _) => CustomPaint(
-          painter:
-              _BoardPainter(t: _controller.value, intensity: widget.intensity),
-        ),
+        builder: (context, _) {
+          final t = _controller.value;
+          final drift = math.sin(t * math.pi * 2) * 5 * widget.intensity;
+          return Transform(
+            alignment: Alignment.center,
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, 0.0008)
+              ..rotateX(-0.05)
+              ..rotateY(0.06 + math.sin(t * math.pi * 2) * 0.02),
+            child: CustomPaint(
+              painter: _GlassPainter(t: t, drift: drift),
+              size: Size.infinite,
+            ),
+          );
+        },
       ),
     );
   }
 }
 
-class _BoardPainter extends CustomPainter {
-  _BoardPainter({required this.t, required this.intensity});
+class _GlassPainter extends CustomPainter {
+  _GlassPainter({required this.t, required this.drift});
   final double t;
-  final double intensity;
+  final double drift;
+
   @override
   void paint(Canvas canvas, Size size) {
-    final bob = math.sin(t * math.pi * 2) * 3 * intensity;
-    // sun + cloud
-    canvas.drawCircle(Offset(size.width * 0.86, 34 + bob), 20,
-        Paint()..color = AppColors.mango);
-    final cloud = Paint()..color = Colors.white;
-    canvas.drawCircle(Offset(size.width * 0.12, 36 - bob), 18, cloud);
-    canvas.drawCircle(Offset(size.width * 0.17, 30 - bob), 24, cloud);
-    canvas.drawCircle(Offset(size.width * 0.22, 38 - bob), 16, cloud);
-    // building
-    final bx = size.width * 0.30,
-        bw = size.width * 0.40,
-        by = size.height * 0.30,
-        bh = size.height * 0.42;
-    canvas.drawRRect(
-        RRect.fromRectAndRadius(
-            Rect.fromLTWH(bx, by, bw, bh), const Radius.circular(14)),
-        Paint()..color = const Color(0xFFFFE8C2));
-    final roof = Path()
-      ..moveTo(bx - 12, by + 4)
-      ..lineTo(bx + bw / 2, by - size.height * 0.20)
-      ..lineTo(bx + bw + 12, by + 4)
-      ..close();
-    canvas.drawPath(roof, Paint()..color = AppColors.tomato);
-    for (var i = 0; i < 3; i++) {
-      canvas.drawRRect(
-          RRect.fromRectAndRadius(
-              Rect.fromLTWH(bx + 16 + i * (bw - 44) / 2, by + 18, 24, 26),
-              const Radius.circular(6)),
-          Paint()..color = AppColors.skyDeep.withValues(alpha: 0.75));
-    }
-    canvas.drawRRect(
-        RRect.fromRectAndRadius(
-            Rect.fromLTWH(bx + bw / 2 - 15, by + bh - 42, 30, 42),
-            const Radius.circular(10)),
-        Paint()..color = AppColors.leaf);
-    // counter
-    final cy = size.height * 0.78;
-    canvas.drawRRect(
-        RRect.fromRectAndRadius(
-            Rect.fromLTWH(size.width * 0.18, cy, size.width * 0.64, 16),
-            const Radius.circular(8)),
-        Paint()..color = AppColors.mango);
-    canvas.drawRRect(
-        RRect.fromRectAndRadius(
-            Rect.fromLTWH(size.width * 0.22, cy + 16, size.width * 0.56,
-                size.height * 0.14),
-            const Radius.circular(10)),
-        Paint()..color = Colors.white);
-    canvas.drawCircle(Offset(size.width * 0.5, cy - 6 + bob), 9,
-        Paint()..color = AppColors.tomato);
-    // plants
-    for (final x in [0.14, 0.86]) {
-      canvas.drawCircle(
-          Offset(size.width * x, cy + 8), 14, Paint()..color = AppColors.leaf);
-      canvas.drawRRect(
-          RRect.fromRectAndRadius(
-              Rect.fromLTWH(size.width * x - 10, cy + 16, 20, 18),
-              const Radius.circular(5)),
-          Paint()..color = AppColors.tomato);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_BoardPainter old) =>
-      old.t != t || old.intensity != intensity;
-}
-
-class HandsetPanel extends StatelessWidget {
-  const HandsetPanel({super.key, required this.child});
-  final Widget child;
-  @override
-  Widget build(BuildContext context) {
-    return Transform(
-      alignment: Alignment.center,
-      transform: Matrix4.identity()
-        ..setEntry(3, 2, 0.0009)
-        ..rotateX(-0.045)
-        ..rotateY(0.03),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.stroke, width: 1.5),
-          boxShadow: [
-            BoxShadow(
-                color: Colors.black.withValues(alpha: 0.45),
-                blurRadius: 24,
-                offset: const Offset(0, 14)),
-          ],
-        ),
-        child: child,
-      ),
+    final w = size.width, h = size.height;
+    // Soft ivory light pool, top right.
+    canvas.drawCircle(
+      Offset(w * 0.82, h * 0.10),
+      h * 0.55,
+      Paint()
+        ..shader = RadialGradient(colors: [
+          Colors.white.withValues(alpha: 0.20),
+          Colors.white.withValues(alpha: 0),
+        ]).createShader(Rect.fromCircle(
+            center: Offset(w * 0.82, h * 0.10), radius: h * 0.55)),
     );
+    // Glass rings (emerald / amber strokes, translucent fill).
+    void ring(Offset c, double r, Color color, double width) {
+      canvas.drawCircle(c, r, Paint()..color = color.withValues(alpha: 0.10));
+      canvas.drawCircle(
+        c,
+        r,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = width
+          ..color = color.withValues(alpha: 0.55),
+      );
+      // Specular arc.
+      canvas.drawArc(
+        Rect.fromCircle(center: c, radius: r),
+        -2.4,
+        1.1,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = width
+          ..strokeCap = StrokeCap.round
+          ..color = Colors.white.withValues(alpha: 0.75),
+      );
+    }
+
+    ring(Offset(w * 0.70, h * 0.52 + drift), h * 0.34, AppColors.amberLight, 7);
+    ring(Offset(w * 0.86, h * 0.30 - drift), h * 0.17, Colors.white, 5);
+    ring(Offset(w * 0.55, h * 0.78 - drift * 0.6), h * 0.13,
+        AppColors.amberLight, 4);
+
+    // Floating amber glass chat bubble.
+    final bw = math.min(w * 0.34, 190.0);
+    final bh = bw * 0.68;
+    final bx = w * 0.70 - bw / 2;
+    final by = h * 0.52 - bh / 2 + drift;
+    final bubble = RRect.fromRectAndCorners(
+      Rect.fromLTWH(bx, by, bw, bh),
+      topLeft: Radius.circular(bh * 0.5),
+      topRight: Radius.circular(bh * 0.5),
+      bottomLeft: Radius.circular(bh * 0.5),
+      bottomRight: Radius.circular(bh * 0.14),
+    );
+    canvas.drawRRect(
+      bubble.shift(const Offset(0, 12)),
+      Paint()
+        ..color = Colors.black.withValues(alpha: 0.28)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
+    );
+    canvas.drawRRect(
+      bubble,
+      Paint()
+        ..shader = const LinearGradient(
+          colors: [Color(0xFFF6D48A), AppColors.amberLight, AppColors.amber],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ).createShader(Rect.fromLTWH(bx, by, bw, bh)),
+    );
+    // Glass sheen.
+    canvas.save();
+    canvas.clipRRect(bubble);
+    canvas.drawOval(
+      Rect.fromLTWH(bx - bw * 0.1, by - bh * 0.55, bw * 0.95, bh * 0.75),
+      Paint()..color = Colors.white.withValues(alpha: 0.38),
+    );
+    canvas.restore();
+    canvas.drawRRect(
+      bubble,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6
+        ..color = Colors.white.withValues(alpha: 0.65),
+    );
+    // Typing dots.
+    for (var i = 0; i < 3; i++) {
+      final lift = math.sin(t * math.pi * 2 - i * 0.9) * 2.5;
+      canvas.drawCircle(
+        Offset(bx + bw * (0.36 + i * 0.14), by + bh * 0.52 + lift),
+        bh * 0.055,
+        Paint()..color = const Color(0xFFFFF6E0),
+      );
+    }
+    // Small glass orbs.
+    for (final (x, y, r) in [
+      (0.48, 0.24, 0.045),
+      (0.92, 0.68, 0.06),
+      (0.60, 0.14, 0.03),
+    ]) {
+      final c = Offset(w * x, h * y - drift * 0.7);
+      canvas.drawCircle(
+        c,
+        h * r,
+        Paint()
+          ..shader = RadialGradient(
+            center: const Alignment(-0.4, -0.4),
+            colors: [
+              Colors.white.withValues(alpha: 0.9),
+              AppColors.amberLight.withValues(alpha: 0.35),
+            ],
+          ).createShader(Rect.fromCircle(center: c, radius: h * r)),
+      );
+    }
   }
+
+  @override
+  bool shouldRepaint(_GlassPainter old) => old.t != t || old.drift != drift;
 }
 
-/// Needle gauge (0..1) with brass rim — analytics the exchange way.
-class NeedleGauge extends StatelessWidget {
-  const NeedleGauge(
+/// Premium ring gauge (0..1): emerald arc, amber tip, serif value.
+class RingGauge extends StatelessWidget {
+  const RingGauge(
       {super.key, required this.value, required this.label, this.size = 118});
   final double value;
   final String label;
@@ -389,112 +452,89 @@ class NeedleGauge extends StatelessWidget {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: value.clamp(0.0, 1.0)),
       duration: const Duration(milliseconds: 1100),
-      curve: Curves.easeOutBack,
+      curve: Curves.easeOutCubic,
       builder: (context, v, _) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CustomPaint(size: Size(size, size * 0.62), painter: _GaugePainter(v)),
-          Text('${(v * 100).round()}%', style: AppColors.plateLabel(size: 20)),
+          SizedBox(
+            width: size,
+            height: size,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                CustomPaint(size: Size(size, size), painter: _RingPainter(v)),
+                Text('${(v * 100).round()}%',
+                    style: AppColors.display(size: size * 0.24)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 6),
           Text(label,
-              style: const TextStyle(color: AppColors.muted, fontSize: 11.5)),
+              style: const TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600)),
         ],
       ),
     );
   }
 }
 
-class _GaugePainter extends CustomPainter {
-  _GaugePainter(this.v);
+class _RingPainter extends CustomPainter {
+  _RingPainter(this.v);
   final double v;
   @override
   void paint(Canvas canvas, Size size) {
-    final centre = Offset(size.width / 2, size.height * 0.92);
-    final radius = size.width * 0.46;
+    final centre = Offset(size.width / 2, size.height / 2);
+    final radius = size.width * 0.42;
     final rect = Rect.fromCircle(center: centre, radius: radius);
     canvas.drawArc(
         rect,
-        math.pi,
-        math.pi,
+        0,
+        math.pi * 2,
         false,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 9
-          ..color = AppColors.bakelite);
+          ..strokeWidth = 10
+          ..color = AppColors.emeraldSoft);
     canvas.drawArc(
         rect,
-        math.pi,
-        math.pi * v,
+        -math.pi / 2,
+        math.pi * 2 * v,
         false,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 9
+          ..strokeWidth = 10
           ..strokeCap = StrokeCap.round
-          ..color = AppColors.brass);
-    for (var i = 0; i <= 4; i++) {
-      final ang = math.pi + math.pi * i / 4;
-      final p1 = centre + Offset(math.cos(ang), math.sin(ang)) * (radius - 12);
-      final p2 = centre + Offset(math.cos(ang), math.sin(ang)) * (radius - 20);
-      canvas.drawLine(
-          p1,
-          p2,
-          Paint()
-            ..color = AppColors.ivory.withValues(alpha: 0.7)
-            ..strokeWidth = 2);
-    }
-    final ang = math.pi + math.pi * v;
-    canvas.drawLine(
-        centre,
-        centre + Offset(math.cos(ang), math.sin(ang)) * (radius - 16),
-        Paint()
-          ..color = AppColors.signalRed
-          ..strokeWidth = 3.5
-          ..strokeCap = StrokeCap.round);
-    canvas.drawCircle(centre, 7, Paint()..color = AppColors.brass);
-    canvas.drawCircle(centre, 3, Paint()..color = AppColors.bakelite);
+          ..shader = const SweepGradient(
+            colors: [AppColors.emerald, AppColors.amber],
+          ).createShader(rect));
   }
 
   @override
-  bool shouldRepaint(_GaugePainter old) => old.v != v;
+  bool shouldRepaint(_RingPainter old) => old.v != v;
 }
 
-/// Punched brass-edged ticket — leads and waiting questions drop as these.
-class PunchedTicket extends StatelessWidget {
-  const PunchedTicket({super.key, required this.child});
+/// Clean teach-the-bot card: ivory surface, amber edge, soft shadow.
+class TeachCard extends StatelessWidget {
+  const TeachCard({super.key, required this.child});
   final Widget child;
   @override
   Widget build(BuildContext context) {
     return Container(
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.brass, width: 1.6),
-        boxShadow: [
-          BoxShadow(
-              color: Colors.black.withValues(alpha: 0.35),
-              blurRadius: 10,
-              offset: const Offset(0, 5)),
-        ],
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.stroke),
+        boxShadow: AppColors.softShadow,
       ),
-      child: Stack(
-        children: [
-          Padding(padding: const EdgeInsets.all(14), child: child),
-          const Positioned(
-              left: -7,
-              top: 22,
-              child:
-                  CircleAvatar(radius: 7, backgroundColor: AppColors.enamel)),
-          const Positioned(
-              right: -7,
-              top: 22,
-              child:
-                  CircleAvatar(radius: 7, backgroundColor: AppColors.enamel)),
-        ],
-      ),
+      child: child,
     );
   }
 }
 
-/// Three dots rippling like a signal wave — the bot typing indicator.
+/// Three dots rippling — the bot typing indicator.
 class TypingWave extends StatefulWidget {
   const TypingWave({super.key});
 
@@ -537,13 +577,13 @@ class _TypingWaveState extends State<TypingWave>
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: Color.lerp(
-                        AppColors.brass,
-                        AppColors.lamp,
+                        AppColors.emerald,
+                        AppColors.amber,
                         lift,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.lamp.withValues(alpha: 0.45 * lift),
+                          color: AppColors.amber.withValues(alpha: 0.45 * lift),
                           blurRadius: 8,
                         ),
                       ],
@@ -592,7 +632,7 @@ class MessageMorph extends StatelessWidget {
   }
 }
 
-/// Lifts with a brass glow on hover (web), wrapped in ScrollReveal.
+/// Lifts with an emerald glow on hover (web), wrapped in ScrollReveal.
 class HoverLift extends StatefulWidget {
   const HoverLift({super.key, required this.child, this.borderRadius = 20});
 
@@ -620,7 +660,8 @@ class _HoverLiftState extends State<HoverLift> {
             borderRadius: BorderRadius.circular(widget.borderRadius),
             boxShadow: [
               BoxShadow(
-                color: AppColors.brass.withValues(alpha: _hovering ? 0.4 : 0.0),
+                color:
+                    AppColors.emerald.withValues(alpha: _hovering ? 0.28 : 0.0),
                 blurRadius: 28,
                 offset: const Offset(0, 14),
               ),
@@ -690,7 +731,7 @@ class AnimatedGradientBar extends StatelessWidget {
                 borderRadius: BorderRadius.circular(999),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.lamp.withValues(alpha: 0.4),
+                    color: AppColors.amber.withValues(alpha: 0.35),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),

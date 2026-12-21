@@ -23,8 +23,7 @@ class ConversationsScreen extends StatelessWidget {
     return ListView(
       padding: EdgeInsets.fromLTRB(isWide ? 28 : 16, 20, isWide ? 28 : 16, 110),
       children: [
-        const Text('Conversations',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+        Text('Customers', style: AppColors.display(size: 28)),
         const SizedBox(height: 3),
         Text(
           'Every chat ${business.botName} has handled for ${business.name}.',
@@ -33,7 +32,7 @@ class ConversationsScreen extends StatelessWidget {
         const SizedBox(height: 18),
         if (conversations.isEmpty)
           const SectionCard(
-            title: 'No conversations yet',
+            title: 'No customers yet',
             child: EmptyState(
               icon: Icons.forum_rounded,
               title: 'Quiet so far',
@@ -54,16 +53,17 @@ class ConversationsScreen extends StatelessWidget {
                       color: AppColors.card,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: AppColors.stroke),
+                      boxShadow: AppColors.softShadow,
                     ),
                     child: Row(
                       children: [
                         CircleAvatar(
                           radius: 23,
-                          backgroundColor: AppColors.cardSoft,
+                          backgroundColor: AppColors.emeraldSoft,
                           child: Text(
                             conversation.customerName.characters.first,
                             style: const TextStyle(
-                                color: AppColors.cyan,
+                                color: AppColors.emerald,
                                 fontWeight: FontWeight.w800),
                           ),
                         ),
@@ -101,12 +101,12 @@ class ConversationsScreen extends StatelessWidget {
                                 children: [
                                   Pill(
                                       label: conversation.channel,
-                                      color: AppColors.violetSoft,
+                                      color: AppColors.amber,
                                       icon: Icons.public_rounded),
                                   Pill(
                                       label:
                                           '${conversation.userTurns} questions',
-                                      color: AppColors.cyan,
+                                      color: AppColors.emerald,
                                       icon: Icons.chat_bubble_outline_rounded),
                                   Pill(
                                     label: conversation.answeredTurns ==
@@ -165,14 +165,13 @@ class ConversationsScreen extends StatelessWidget {
                           horizontal: 13, vertical: 10),
                       constraints: const BoxConstraints(maxWidth: 400),
                       decoration: BoxDecoration(
-                        gradient: message.sender == Sender.user
+                        gradient: message.sender == Sender.bot
                             ? AppColors.accentGradient
                             : null,
-                        color: message.sender == Sender.bot
-                            ? AppColors.cardSoft
-                            : null,
+                        color:
+                            message.sender == Sender.user ? Colors.white : null,
                         borderRadius: BorderRadius.circular(15),
-                        border: message.sender == Sender.bot
+                        border: message.sender == Sender.user
                             ? Border.all(color: AppColors.stroke)
                             : null,
                       ),
@@ -181,7 +180,7 @@ class ConversationsScreen extends StatelessWidget {
                         children: [
                           Text(message.text,
                               style: TextStyle(
-                                color: message.sender == Sender.user
+                                color: message.sender == Sender.bot
                                     ? Colors.white
                                     : AppColors.text,
                                 fontSize: 13.5,
@@ -232,8 +231,7 @@ class AnalyticsScreen extends StatelessWidget {
     return ListView(
       padding: EdgeInsets.fromLTRB(isWide ? 28 : 16, 20, isWide ? 28 : 16, 110),
       children: [
-        const Text('This Week',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+        Text('Reports', style: AppColors.display(size: 28)),
         const SizedBox(height: 3),
         Text(
           'How well ${business.botName} is serving ${business.name} customers.',
@@ -250,14 +248,14 @@ class AnalyticsScreen extends StatelessWidget {
               label: 'Conversations',
               value: analytics.totalConversations.toDouble(),
               format: (v) => v.round().toString(),
-              color: AppColors.cyan,
+              color: AppColors.emerald,
             ),
             StatCard(
               icon: Icons.reply_rounded,
               label: 'Bot replies',
               value: analytics.totalBotTurns.toDouble(),
               format: (v) => v.round().toString(),
-              color: AppColors.violetSoft,
+              color: AppColors.amber,
             ),
             StatCard(
               icon: Icons.check_circle_rounded,
@@ -320,22 +318,22 @@ class AnalyticsScreen extends StatelessWidget {
                   runSpacing: 10,
                   alignment: WrapAlignment.center,
                   children: [
-                    NeedleGauge(
+                    RingGauge(
                         value: analytics.answeredPercent / 100,
                         label: 'Answered'),
-                    NeedleGauge(
+                    RingGauge(
                         value: analytics.averageConfidence,
                         label: 'Confidence'),
                     Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        SignalLamp(
-                            size: 20,
+                        LiveDot(
+                            size: 18,
                             alarm: analytics.unansweredQuestions.isNotEmpty),
                         const SizedBox(height: 8),
                         Text(
                             analytics.unansweredQuestions.isEmpty
-                                ? 'All lines clear'
+                                ? 'All caught up'
                                 : '${analytics.unansweredQuestions.length} waiting',
                             style: const TextStyle(
                                 color: AppColors.muted, fontSize: 11.5)),
@@ -433,7 +431,7 @@ class AnalyticsScreen extends StatelessWidget {
                         for (final question in analytics.unansweredQuestions)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 11),
-                            child: PunchedTicket(
+                            child: TeachCard(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -445,7 +443,7 @@ class AnalyticsScreen extends StatelessWidget {
                                       Expanded(
                                         child: Text(question,
                                             style: const TextStyle(
-                                                color: AppColors.bakelite,
+                                                color: AppColors.ink,
                                                 fontSize: 14,
                                                 fontWeight: FontWeight.w600)),
                                       ),
@@ -531,8 +529,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return ListView(
       padding: EdgeInsets.fromLTRB(isWide ? 28 : 16, 20, isWide ? 28 : 16, 110),
       children: [
-        const Text('My Shop',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+        Text('My Shop', style: AppColors.display(size: 28)),
         const SizedBox(height: 3),
         const Text(
           'Apna business likho — naam, rang aur jawab sab tumhara. Jo yahan badlo ge, bot mein wahi dikhega aur save bhi rahega.',
@@ -558,7 +555,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 : AppColors.muted),
                         label: Text(b.type.label),
                         selected: b.id == business.id,
-                        selectedColor: AppColors.violet,
+                        selectedColor: AppColors.emerald,
                         labelStyle: TextStyle(
                           color: b.id == business.id
                               ? Colors.white
@@ -647,14 +644,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const SizedBox(height: 8),
                 Wrap(spacing: 10, runSpacing: 10, children: [
                   for (final c in const [
-                    0xFFF59E0B,
-                    0xFF178A55,
-                    0xFFE5483B,
-                    0xFF0284C7,
-                    0xFF7C3AED,
-                    0xFFDB2777,
-                    0xFF0F766E,
-                    0xFF111827
+                    0xFF0B5D4E,
+                    0xFF073F35,
+                    0xFFC98A1B,
+                    0xFFB45309,
+                    0xFF0E6E63,
+                    0xFF14532D,
+                    0xFF4A5A55,
+                    0xFF14201C
                   ])
                     InkWell(
                         onTap: () => setState(() => _color = c),
@@ -686,7 +683,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                        color: AppColors.sky.withValues(alpha: 0.55),
+                        color: AppColors.emeraldSoft,
                         borderRadius: BorderRadius.circular(20)),
                     child: Row(children: [
                       CircleAvatar(
@@ -767,7 +764,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             subtitle: 'How answers are generated',
             trailing: Pill(
               label: AiApiConfig.isConfigured ? 'Remote API' : 'Demo brain',
-              color: AiApiConfig.isConfigured ? AppColors.mint : AppColors.cyan,
+              color:
+                  AiApiConfig.isConfigured ? AppColors.mint : AppColors.emerald,
               icon: Icons.memory_rounded,
             ),
             child: Column(
@@ -801,7 +799,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       fontFamily: 'monospace',
                       fontSize: 12.5,
                       height: 1.6,
-                      color: AppColors.cyan,
+                      color: AppColors.emerald,
                     ),
                   ),
                 ),

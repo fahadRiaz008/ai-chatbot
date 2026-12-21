@@ -29,60 +29,19 @@ class DashboardScreen extends StatelessWidget {
     return ListView(
       padding: EdgeInsets.fromLTRB(isWide ? 28 : 16, 20, isWide ? 28 : 16, 110),
       children: [
-        _hero(context, business),
+        _greeting(context, business),
+        const SizedBox(height: 18),
+        _statRow(analytics),
         const SizedBox(height: 16),
+        _hero(context, business),
+        const SizedBox(height: 22),
+        const Text('Quick actions',
+            style: TextStyle(
+                fontSize: 16.5,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.2)),
+        const SizedBox(height: 12),
         _bigTiles(context, business, analytics),
-        const SizedBox(height: 20),
-        LayoutBuilder(builder: (context, constraints) {
-          final columns = constraints.maxWidth >= 900
-              ? 4
-              : constraints.maxWidth >= 560
-                  ? 4
-                  : 2;
-          final itemWidth =
-              (constraints.maxWidth - (columns - 1) * 12) / columns;
-          final cards = [
-            StatCard(
-              icon: Icons.forum_rounded,
-              label: 'Conversations',
-              value: analytics.totalConversations.toDouble(),
-              format: (v) => v.round().toString(),
-              color: AppColors.cyan,
-              caption: 'across all channels',
-            ),
-            StatCard(
-              icon: Icons.check_circle_rounded,
-              label: 'Answered by bot',
-              value: analytics.answeredPercent,
-              format: (v) => '${v.round()}%',
-              color: AppColors.mint,
-              caption: 'without human help',
-            ),
-            StatCard(
-              icon: Icons.psychology_rounded,
-              label: 'Avg. confidence',
-              value: analytics.averageConfidence * 100,
-              format: (v) => '${v.round()}%',
-              color: AppColors.violetSoft,
-              caption: 'intent match score',
-            ),
-            StatCard(
-              icon: Icons.menu_book_rounded,
-              label: 'Knowledge entries',
-              value: analytics.knowledgeCount.toDouble(),
-              format: (v) => v.round().toString(),
-              color: AppColors.amber,
-              caption: 'facts the bot knows',
-            ),
-          ];
-          return Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              for (final card in cards) SizedBox(width: itemWidth, child: card),
-            ],
-          );
-        }),
         const SizedBox(height: 20),
         ScrollReveal(
           child: SectionCard(
@@ -115,7 +74,7 @@ class DashboardScreen extends StatelessWidget {
               subtitle: 'What customers ask ${business.botName} most',
               trailing: TextButton(
                 onPressed: () => onNavigate(4),
-                child: const Text('This Week'),
+                child: const Text('Reports'),
               ),
               child: analytics.topTopics.isEmpty
                   ? const EmptyState(
@@ -233,28 +192,28 @@ class DashboardScreen extends StatelessWidget {
         Icons.chat_bubble_rounded,
         'My Answers',
         '${analytics.knowledgeCount} saved replies',
-        AppColors.mango,
+        AppColors.emerald,
         2
       ),
       (
         Icons.play_circle_fill_rounded,
         'Try My Bot',
         'Test your replies',
-        AppColors.skyDeep,
+        AppColors.amber,
         1
       ),
       (
         Icons.people_rounded,
         'Customers',
         '${analytics.totalConversations} chats',
-        AppColors.leaf,
+        const Color(0xFF0E6E63),
         3
       ),
       (
-        Icons.calendar_month_rounded,
-        'This Week',
+        Icons.bar_chart_rounded,
+        'Reports',
         '${analytics.answeredPercent.round()}% answered',
-        AppColors.tomato,
+        AppColors.rust,
         4
       ),
     ];
@@ -270,17 +229,13 @@ class DashboardScreen extends StatelessWidget {
                 onTap: () => onNavigate(index),
                 borderRadius: BorderRadius.circular(22),
                 child: Container(
-                  constraints: const BoxConstraints(minHeight: 118),
+                  constraints: const BoxConstraints(minHeight: 122),
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(22),
-                      boxShadow: [
-                        BoxShadow(
-                            color: color.withValues(alpha: 0.18),
-                            blurRadius: 18,
-                            offset: const Offset(0, 8))
-                      ]),
+                      color: AppColors.card,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: AppColors.stroke),
+                      boxShadow: AppColors.softShadow),
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -293,7 +248,9 @@ class DashboardScreen extends StatelessWidget {
                         const SizedBox(height: 10),
                         Text(label,
                             style: const TextStyle(
-                                fontSize: 16, fontWeight: FontWeight.w800)),
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.2)),
                         Text(sub,
                             style: const TextStyle(
                                 color: AppColors.muted, fontSize: 12.5)),
@@ -304,106 +261,256 @@ class DashboardScreen extends StatelessWidget {
     });
   }
 
+  Widget _greeting(BuildContext context, Business business) {
+    final isWide = MediaQuery.sizeOf(context).width >= 700;
+    return FadeSlideIn(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Assalam o alaikum,',
+            style: AppColors.display(size: isWide ? 34 : 28),
+          ),
+          Text(
+            business.ownerName,
+            style: AppColors.display(
+                size: isWide ? 34 : 28, color: AppColors.emerald),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            "Here's how ${business.botName} handled ${business.name} today.",
+            style: const TextStyle(color: AppColors.muted, fontSize: 14.5),
+          ),
+          const SizedBox(height: 10),
+          Container(
+            width: 44,
+            height: 3,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                  colors: [AppColors.amber, AppColors.amberLight]),
+              borderRadius: BorderRadius.circular(999),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Mockup stat pair: Chats Answered % (with sparkline) + New Leads.
+  Widget _statRow(dynamic analytics) {
+    final answered = (analytics.answeredPercent as double).round();
+    final leads = analytics.totalConversations as int;
+    Widget card({
+      required String label,
+      required String value,
+      required String caption,
+      required Widget footer,
+    }) {
+      return Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: AppColors.card,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.stroke),
+          boxShadow: AppColors.softShadow,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label.toUpperCase(),
+                style: const TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.1)),
+            const SizedBox(height: 8),
+            Text(value, style: AppColors.display(size: 34)),
+            const SizedBox(height: 4),
+            Text(caption,
+                style: const TextStyle(color: AppColors.faint, fontSize: 12)),
+            const SizedBox(height: 10),
+            footer,
+          ],
+        ),
+      );
+    }
+
+    return LayoutBuilder(builder: (context, c) {
+      final sideBySide = c.maxWidth >= 520;
+      final cards = [
+        card(
+          label: 'Chats answered',
+          value: '$answered%',
+          caption:
+              '${analytics.totalBotTurns} bot replies · without human help',
+          footer: SizedBox(
+            height: 34,
+            width: double.infinity,
+            child: CustomPaint(painter: _SparkPainter(answered / 100)),
+          ),
+        ),
+        card(
+          label: 'New leads',
+          value: '$leads',
+          caption: 'from AI conversations',
+          footer: Row(
+            children: [
+              for (final initials in ['AK', 'SR', 'MT'])
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: CircleAvatar(
+                    radius: 14,
+                    backgroundColor: AppColors.emeraldSoft,
+                    child: Text(initials,
+                        style: const TextStyle(
+                            color: AppColors.emerald,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700)),
+                  ),
+                ),
+              const Text('Customers',
+                  style: TextStyle(color: AppColors.muted, fontSize: 12.5)),
+            ],
+          ),
+        ),
+      ];
+      if (!sideBySide) {
+        return Column(
+            children: [cards[0], const SizedBox(height: 12), cards[1]]);
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: cards[0]),
+          const SizedBox(width: 12),
+          Expanded(child: cards[1]),
+        ],
+      );
+    });
+  }
+
+  /// Emerald glass hero: "Your AI is live".
   Widget _hero(BuildContext context, Business business) {
     final isWide = MediaQuery.sizeOf(context).width >= 700;
     return FadeSlideIn(
       child: Container(
         decoration: BoxDecoration(
           gradient: AppColors.heroGradient,
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color: AppColors.skyDeep.withValues(alpha: 0.18),
+              color: AppColors.emeraldDeep.withValues(alpha: 0.35),
               blurRadius: 34,
               offset: const Offset(0, 16),
             ),
           ],
         ),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(26),
-                child: Opacity(
-                  opacity: 0.85,
-                  child: CounterScene(height: isWide ? 230 : 300),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: FractionallySizedBox(
+                    widthFactor: isWide ? 0.55 : 0.72,
+                    child: GlassScene(height: isWide ? 210 : 190),
+                  ),
                 ),
               ),
-            ),
-            Padding(
-              padding: EdgeInsets.all(isWide ? 28 : 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      const Pill(
-                        label: 'Bot Live',
-                        color: AppColors.leaf,
-                        icon: Icons.circle,
-                      ),
-                      Pill(
-                        label: AiApiConfig.modeLabel,
-                        color: AppColors.cyan,
-                        icon: Icons.smart_toy_rounded,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Assalam o alaikum, ${business.ownerName}!\n${business.name} ka bot live hai',
-                    style: TextStyle(
-                      fontSize: isWide ? 32 : 25,
-                      fontWeight: FontWeight.w800,
-                      height: 1.15,
-                      color: AppColors.ink,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 520),
-                    child: Text(
-                      business.tagline,
-                      style: TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 14.5,
-                        height: 1.45,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    children: [
-                      GradientButton(
-                        label: 'Try My Bot',
-                        icon: Icons.chat_bubble_rounded,
-                        onPressed: () => onNavigate(1),
-                      ),
-                      OutlinedButton.icon(
-                        onPressed: () => onNavigate(2),
-                        icon: const Icon(Icons.menu_book_rounded, size: 18),
-                        label: const Text('My Answers'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.ink,
-                          backgroundColor: Colors.white,
-                          side: const BorderSide(color: AppColors.stroke),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 13),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+              Padding(
+                padding: EdgeInsets.all(isWide ? 28 : 22),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const LiveDot(size: 9),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            '${business.name} · ${business.botName} live',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.85),
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.4,
+                            ),
                           ),
                         ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      'Your AI is live',
+                      style: AppColors.display(
+                          size: isWide ? 34 : 29, color: Colors.white),
+                    ),
+                    const SizedBox(height: 8),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 380),
+                      child: Text(
+                        'Answering customers 24/7. ${business.tagline}',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.82),
+                          fontSize: 14,
+                          height: 1.5,
+                        ),
                       ),
-                    ],
-                  ),
-                ],
+                    ),
+                    const SizedBox(height: 20),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: [
+                        FilledButton.icon(
+                          onPressed: () => onNavigate(1),
+                          icon: const Icon(Icons.chat_bubble_rounded, size: 18),
+                          label: const Text('Try My Bot'),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.amber,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 18, vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: () => onNavigate(4),
+                          icon:
+                              const Icon(Icons.arrow_forward_rounded, size: 18),
+                          label: const Text('View activity'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            side: BorderSide(
+                                color: Colors.white.withValues(alpha: 0.55)),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 18, vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      AiApiConfig.modeLabel,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.6),
+                        fontSize: 11.5,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -420,16 +527,16 @@ class DashboardScreen extends StatelessWidget {
         curve: Curves.easeOutCubic,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: selected ? AppColors.cardSoft : AppColors.bgDeep,
+          color: selected ? AppColors.emeraldSoft : AppColors.card,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: selected ? AppColors.cyan : AppColors.stroke,
+            color: selected ? AppColors.emerald : AppColors.stroke,
             width: selected ? 1.6 : 1,
           ),
           boxShadow: selected
               ? [
                   BoxShadow(
-                    color: AppColors.cyan.withValues(alpha: 0.25),
+                    color: AppColors.emerald.withValues(alpha: 0.22),
                     blurRadius: 20,
                     offset: const Offset(0, 8),
                   ),
@@ -444,12 +551,13 @@ class DashboardScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    gradient: selected ? AppColors.accentGradient : null,
-                    color: selected ? null : AppColors.cardSoft,
+                    gradient: selected ? AppColors.heroGradient : null,
+                    color: selected ? null : AppColors.emeraldSoft,
                     borderRadius: BorderRadius.circular(13),
                   ),
                   child: Icon(businessIcon(business.type),
-                      color: Colors.white, size: 22),
+                      color: selected ? Colors.white : AppColors.emerald,
+                      size: 22),
                 ),
                 const Spacer(),
                 if (selected)
@@ -477,4 +585,46 @@ class DashboardScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Tiny emerald sparkline under "Chats answered".
+class _SparkPainter extends CustomPainter {
+  _SparkPainter(this.level);
+  final double level;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pts = <Offset>[];
+    const shape = [0.35, 0.45, 0.38, 0.55, 0.5, 0.68, 0.62, 0.85, 1.0];
+    for (var i = 0; i < shape.length; i++) {
+      final x = size.width * i / (shape.length - 1);
+      final y = size.height * (1 - shape[i] * (0.35 + 0.65 * level));
+      pts.add(Offset(x, y));
+    }
+    final fill = Path()..moveTo(pts.first.dx, size.height);
+    for (final p in pts) {
+      fill.lineTo(p.dx, p.dy);
+    }
+    fill
+      ..lineTo(size.width, size.height)
+      ..close();
+    canvas.drawPath(
+        fill, Paint()..color = AppColors.emerald.withValues(alpha: 0.12));
+    final line = Path()..moveTo(pts.first.dx, pts.first.dy);
+    for (final p in pts.skip(1)) {
+      line.lineTo(p.dx, p.dy);
+    }
+    canvas.drawPath(
+      line,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.2
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..color = AppColors.emerald,
+    );
+    canvas.drawCircle(pts.last, 3.5, Paint()..color = AppColors.amber);
+  }
+
+  @override
+  bool shouldRepaint(_SparkPainter old) => old.level != level;
 }

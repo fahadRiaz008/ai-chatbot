@@ -50,13 +50,11 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('My Answers',
-                      style:
-                          TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+                  Text('My Answers', style: AppColors.display(size: 28)),
                   const SizedBox(height: 3),
                   Text(
-                    'Everything ${business.botName} knows about '
-                    '${business.name}. Edit a fact and the bot uses it instantly.',
+                    '${all.length} answers · used by ${business.botName} '
+                    'for ${business.name}. Edit one and the bot uses it instantly.',
                     style:
                         const TextStyle(color: AppColors.muted, fontSize: 13.5),
                   ),
@@ -65,7 +63,7 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
             ),
             const SizedBox(width: 12),
             GradientButton(
-              label: isWide ? 'Add knowledge' : 'Add',
+              label: isWide ? 'Add answer' : 'Add',
               icon: Icons.add_rounded,
               onPressed: () => showKnowledgeDialog(context, store: store),
             ),
@@ -75,7 +73,7 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
         TextField(
           onChanged: (value) => setState(() => _query = value),
           decoration: const InputDecoration(
-            hintText: 'Search questions, answers or keywords…',
+            hintText: 'Search answers…',
             prefixIcon: Icon(Icons.search_rounded, color: AppColors.faint),
           ),
         ),
@@ -91,7 +89,7 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
                   child: ChoiceChip(
                     label: Text(category),
                     selected: _category == category,
-                    selectedColor: AppColors.violet,
+                    selectedColor: AppColors.emerald,
                     labelStyle: TextStyle(
                       color:
                           _category == category ? Colors.white : AppColors.text,
@@ -150,12 +148,23 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
           children: [
             Row(
               children: [
-                const BrassJack(size: 26),
-                const SizedBox(width: 9),
-                Pill(label: entry.category, color: color),
+                Container(
+                  padding: const EdgeInsets.all(9),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(Icons.sell_rounded, color: color, size: 19),
+                ),
+                const SizedBox(width: 10),
+                Flexible(child: Pill(label: entry.category, color: color)),
+                const SizedBox(width: 6),
+                Pill(
+                  label: entry.enabled ? 'Active' : 'Paused',
+                  color: entry.enabled ? AppColors.mint : AppColors.rose,
+                  icon: Icons.circle,
+                ),
                 const Spacer(),
-                if (!entry.enabled)
-                  const Pill(label: 'Paused', color: AppColors.rose),
                 PopupMenuButton<String>(
                   color: AppColors.cardSoft,
                   icon: const Icon(Icons.more_horiz_rounded,
@@ -219,15 +228,30 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
                 const Icon(Icons.bolt_rounded,
                     size: 15, color: AppColors.amber),
                 const SizedBox(width: 4),
-                Text('Used ${entry.timesUsed} times',
+                Text('${entry.timesUsed} uses',
                     style: const TextStyle(
                         color: AppColors.faint,
                         fontSize: 12,
                         fontWeight: FontWeight.w600)),
                 const Spacer(),
+                OutlinedButton.icon(
+                  onPressed: () => showKnowledgeDialog(context,
+                      store: store, existing: entry),
+                  icon: const Icon(Icons.edit_rounded, size: 16),
+                  label: const Text('Edit'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.emerald,
+                    side: const BorderSide(color: AppColors.stroke),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 10),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
                 Switch(
                   value: entry.enabled,
-                  activeThumbColor: AppColors.cyan,
                   onChanged: (value) => store.toggleKnowledge(entry.id, value),
                 ),
               ],
@@ -242,7 +266,7 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete this knowledge?'),
+        title: const Text('Delete this answer?'),
         content: Text('The bot will stop answering "${entry.question}". '
             'This cannot be undone in demo mode.'),
         actions: [
@@ -283,10 +307,10 @@ Future<void> showKnowledgeDialog(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(existing != null
-          ? 'Edit knowledge'
+          ? 'Edit answer'
           : teachQuestion != null
               ? 'Teach the bot'
-              : 'Add knowledge'),
+              : 'Add answer'),
       content: SizedBox(
         width: 520,
         child: Form(
@@ -361,7 +385,7 @@ Future<void> showKnowledgeDialog(
           child: const Text('Cancel'),
         ),
         GradientButton(
-          label: teachQuestion != null ? 'Teach bot' : 'Save knowledge',
+          label: teachQuestion != null ? 'Teach bot' : 'Save answer',
           icon: Icons.school_rounded,
           onPressed: () {
             if (formKey.currentState!.validate()) {

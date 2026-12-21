@@ -1,90 +1,144 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// "Mera Counter" identity: bright, friendly, chunky 3D-clay feel.
+/// "BotStudio" identity: premium, mature SaaS for business owners.
+/// Deep emerald + warm amber on soft ivory, glass depth, refined type.
+/// No cartoon/clay, no generic purple-AI clichés.
 abstract final class AppColors {
-  static const sky = Color(0xFFDDF1FF);
-  static const skyDeep = Color(0xFF0284C7);
-  static const mango = Color(0xFFF59E0B);
-  static const leaf = Color(0xFF178A55);
-  static const tomato = Color(0xFFE5483B);
-  static const ink = Color(0xFF17263A);
-  static Color primary = mango;
-  static const brass = mango;
-  static const brassLight = Color(0xFFFFD98A);
-  static const bakelite = ink;
-  static const ivory = Colors.white;
-  static const signalRed = tomato;
-  static const lamp = mango;
-  static const enamel = skyDeep;
-  static const bg = Color(0xFFF2F9FF);
-  static const bgDeep = Color(0xFFEAF5FF);
-  static const card = Colors.white;
-  static const cardSoft = Color(0xFFF6FBFF);
-  static const stroke = Color(0xFFDCEBF7);
-  static Color get violet => primary;
-  static const violetSoft = Color(0xFFFFC53D);
-  static const indigo = skyDeep;
-  static const cyan = skyDeep;
-  static const mint = leaf;
-  static const amber = mango;
-  static const rose = tomato;
+  static const emerald = Color(0xFF0B5D4E);
+  static const emeraldDeep = Color(0xFF073F35);
+  static const emeraldSoft = Color(0xFFE3EFE9);
+  static const amber = Color(0xFFC98A1B);
+  static const amberLight = Color(0xFFF0C56B);
+  static const ivory = Color(0xFFF7F3EA);
+  static const ink = Color(0xFF14201C);
+  static const rust = Color(0xFFB4502E);
+  static const slate = Color(0xFF4A5A55);
+
+  /// Owner-chosen bot colour (My Shop). Defaults to deep emerald;
+  /// the studio chrome stays emerald/amber/ivory around it.
+  static Color primary = emerald;
+
+  // Semantic aliases used across screens.
+  static const bg = ivory;
+  static const bgDeep = Color(0xFFEFE8DA);
+  static const card = Color(0xFFFFFDF8);
+  static const cardSoft = Color(0xFFF3EEE2);
+  static const stroke = Color(0xFFE2DAC8);
   static const text = ink;
-  static const muted = Color(0xFF5B6B7F);
-  static const faint = Color(0xFF8CA0B5);
-  static LinearGradient get heroGradient => const LinearGradient(
-      colors: [sky, Color(0xFFF2F9FF)],
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight);
+  static const muted = Color(0xFF5C6B64);
+  static const faint = Color(0xFF93A29A);
+  static const mint = Color(0xFF178A63);
+  static const rose = rust;
+  static const cyan = Color(0xFF0E6E63);
+  static const violetSoft = amber;
+  static Color get violet => primary;
+  static const brass = amber;
+  static const brassLight = amberLight;
+  static const bakelite = ink;
+  static const signalRed = rust;
+  static const lamp = amberLight;
+  static const enamel = emeraldDeep;
+
+  /// Emerald glass hero (dashboard "Your AI is live", inspector).
+  static const LinearGradient heroGradient = LinearGradient(
+    colors: [Color(0xFF0E6B58), emerald, emeraldDeep],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  /// Owner colour, deepened toward emerald — buttons, bot bubbles.
   static LinearGradient get accentGradient => LinearGradient(
-      colors: [primary, Color.lerp(primary, tomato, 0.35)!],
-      begin: Alignment.centerLeft,
-      end: Alignment.centerRight);
+        colors: [
+          Color.lerp(primary, Colors.white, 0.10)!,
+          primary,
+          Color.lerp(primary, emeraldDeep, 0.35)!,
+        ],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      );
+
+  static const softShadow = [
+    BoxShadow(
+      color: Color(0x14073F35),
+      blurRadius: 24,
+      offset: Offset(0, 10),
+    ),
+  ];
+
+  /// Refined serif display for greetings and hero headlines.
+  static TextStyle display({double size = 30, Color color = ink}) =>
+      GoogleFonts.fraunces(
+        fontSize: size,
+        fontWeight: FontWeight.w600,
+        height: 1.12,
+        letterSpacing: -0.3,
+        color: color,
+      );
+
   static TextStyle plateLabel({double size = 13, Color color = ink}) =>
-      GoogleFonts.nunito(
-          fontSize: size,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 0.4,
-          color: color);
+      GoogleFonts.inter(
+        fontSize: size,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.2,
+        color: color,
+      );
 }
 
 ThemeData buildTheme() {
   final base = ThemeData.light(useMaterial3: true);
-  final body = GoogleFonts.nunitoTextTheme(base.textTheme);
+  final body = GoogleFonts.interTextTheme(base.textTheme);
   return base.copyWith(
     scaffoldBackgroundColor: AppColors.bg,
     colorScheme: base.colorScheme.copyWith(
-        primary: AppColors.primary,
-        secondary: AppColors.leaf,
-        surface: AppColors.card,
-        onSurface: AppColors.text),
+      primary: AppColors.emerald,
+      secondary: AppColors.amber,
+      surface: AppColors.card,
+      onSurface: AppColors.text,
+    ),
     textTheme:
         body.apply(bodyColor: AppColors.text, displayColor: AppColors.text),
     inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: Colors.white,
-        hintStyle: const TextStyle(color: AppColors.faint, fontSize: 15),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: AppColors.stroke)),
-        enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: AppColors.stroke)),
-        focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide(color: AppColors.primary, width: 2))),
+      filled: true,
+      fillColor: AppColors.card,
+      hintStyle: const TextStyle(color: AppColors.faint, fontSize: 15),
+      labelStyle: const TextStyle(color: AppColors.muted),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: AppColors.stroke),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: AppColors.stroke),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: AppColors.emerald, width: 1.8),
+      ),
+    ),
     dialogTheme: const DialogThemeData(
-        backgroundColor: Colors.white, surfaceTintColor: Colors.transparent),
+      backgroundColor: AppColors.card,
+      surfaceTintColor: Colors.transparent,
+    ),
     chipTheme: base.chipTheme.copyWith(
-        backgroundColor: Colors.white,
-        side: const BorderSide(color: AppColors.stroke),
-        labelStyle: const TextStyle(color: AppColors.text, fontSize: 13)),
+      backgroundColor: AppColors.card,
+      side: const BorderSide(color: AppColors.stroke),
+      labelStyle: const TextStyle(color: AppColors.text, fontSize: 13),
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? Colors.white : null,
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? AppColors.emerald : null,
+      ),
+    ),
     snackBarTheme: SnackBarThemeData(
-        backgroundColor: AppColors.ink,
-        contentTextStyle: const TextStyle(color: Colors.white),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+      backgroundColor: AppColors.emeraldDeep,
+      contentTextStyle: const TextStyle(color: Colors.white),
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    ),
   );
 }

@@ -33,9 +33,9 @@ void main() {
       expect(find.text('My Answers'), findsWidgets);
       expect(tester.takeException(), isNull);
 
-      await tester.tap(find.byIcon(Icons.insights_rounded).last);
+      await tester.tap(find.byIcon(Icons.bar_chart_rounded).last);
       await tester.pump(const Duration(milliseconds: 600));
-      expect(find.text('This Week'), findsWidgets);
+      expect(find.text('Reports'), findsWidgets);
       expect(tester.takeException(), isNull);
 
       await tester.tap(find.byIcon(Icons.storefront_rounded).last);
@@ -45,9 +45,9 @@ void main() {
     });
   }
 
-  testWidgets('desktop layout shows sidebar + line inspector', (tester) async {
+  testWidgets('desktop layout shows sidebar + bot inspector', (tester) async {
     await pumpAt(tester, const Size(1440, 900));
-    expect(find.text('Mera Counter'), findsWidgets);
+    expect(find.text('BotStudio'), findsWidgets);
     await tester.tap(find.text('Try My Bot').first);
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('Bot details'), findsOneWidget);
@@ -61,10 +61,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.enterText(find.widgetWithText(TextField, 'Ask Nova anything…'),
         'What is the monthly fee?');
-    await tester.tap(find.byIcon(Icons.send_rounded));
+    await tester.tap(find.byIcon(Icons.arrow_upward_rounded));
     await tester.pump(const Duration(milliseconds: 300));
-    // Typing wave is showing.
-    expect(find.textContaining('Connecting'), findsWidgets);
+    // Typing indicator is showing.
+    expect(find.textContaining('typing'), findsWidgets);
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }

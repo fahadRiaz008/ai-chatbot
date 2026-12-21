@@ -8,12 +8,15 @@ bot still needs to learn.
 Built by [Fahad Riaz](https://github.com/fahadRiaz008) as part of a
 series of detailed Flutter web systems.
 
-## Signature design — Mera Counter
+## Signature design — BotStudio (premium)
 
-Bright, friendly and easy for non-technical owners: sky blue, mango,
-leaf green and tomato, chunky 3D-clay counter scene, white rounded
-cards and big tiles — My Answers, Try My Bot, Customers, This Week.
-No generic AI theme.
+Mature SaaS look for business owners: deep emerald and warm amber on
+soft ivory, refined serif display type (Fraunces) with Inter body,
+an emerald glass hero ("Your AI is live") with a floating amber
+glass chat bubble, Chats Answered / New Leads stat cards, and big
+quick-action tiles — My Answers, Try My Bot, Customers, Reports.
+Plain labels and large tap targets keep it easy for non-technical
+owners. No cartoon/clay, no generic purple-AI theme.
 
 ## Make it yours (sellable)
 
@@ -42,10 +45,10 @@ persist in the browser, so each buyer gets their own bot.
 - **Knowledge base CRUD** — add/edit/pause/delete entries
   (topic, question, answer, keywords), search + category filters,
   usage counters. Edits apply to the bot instantly.
-- **Conversations** — history across channels (website widget,
+- **Customers** — history across channels (website widget,
   WhatsApp, Instagram DM) with full transcripts and answered/
   unanswered badges.
-- **Analytics** — conversations, bot replies, answered rate,
+- **Reports** — conversations, bot replies, answered rate,
   average confidence, top topics chart, and a **Teach the bot** list:
   every unanswered customer question can become a knowledge entry in
   one tap, which also fixes the stored conversation.
@@ -105,8 +108,7 @@ flutter build web --release --pwa-strategy=none
 
 ## Live demo
 
-Coming with the first Firebase deploy on a unique `web.app` link
-(planned name: `fahad-ai-chatbot.web.app`, if available).
+https://fahad-ai-chatbot.web.app
 
 ## Project structure
 
@@ -114,12 +116,12 @@ Coming with the first Firebase deploy on a unique `web.app` link
 lib/
   main.dart            entry point
   app.dart             studio shell (sidebar / mobile pill nav)
-  core/theme.dart      Switchboard enamel/brass theme
+  core/theme.dart      BotStudio emerald/amber/ivory theme
   brain/chat_brain.dart  intent engine + optional AI API hook
   data/models.dart     Business, KnowledgeEntry, Conversation, ...
   data/store.dart      demo store, seed data, analytics
   screens/             dashboard, chat, knowledge, insights
-  widgets/             Switchboard board/cables/gauges, shared UI
+  widgets/             glass scene, ring gauges, shared UI
 supabase/schema.sql    chatbot_* tables + RLS + seed
 docs/                  Firebase Hosting workflow (add via web UI)
 test/                  brain, CRUD/teach flow, 360/390px layout tests
