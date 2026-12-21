@@ -1,48 +1,70 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
-/// Deep violet / indigo + cyan glow — this system's own identity,
-/// deliberately distinct from Inventory's emerald Aurora Glass and
-/// Phintech's teal.
+/// Switchboard identity: a vintage telephone exchange.
+/// Enamel green board, brushed-brass jacks, bakelite black, ivory
+/// labels, signal-red cables and amber lamps. Deliberately NOT a
+/// generic AI theme: no purple gradients, no orb, no robot.
 abstract final class AppColors {
-  static const bg = Color(0xFF0A0E21);
-  static const bgDeep = Color(0xFF070A18);
-  static const card = Color(0xFF141A36);
-  static const cardSoft = Color(0xFF1A2145);
-  static const stroke = Color(0xFF262F5C);
-  static const violet = Color(0xFF7C3AED);
-  static const violetSoft = Color(0xFFA78BFA);
-  static const indigo = Color(0xFF4F46E5);
-  static const cyan = Color(0xFF22D3EE);
-  static const mint = Color(0xFF34D399);
-  static const amber = Color(0xFFFBBF24);
-  static const rose = Color(0xFFFB7185);
-  static const text = Color(0xFFF1F5FF);
-  static const muted = Color(0xFF9AA6CF);
-  static const faint = Color(0xFF64719C);
+  static const enamel = Color(0xFF2F4A45);
+  static const enamelDeep = Color(0xFF223832);
+  static const brass = Color(0xFFB8913F);
+  static const brassLight = Color(0xFFF2D38A);
+  static const bakelite = Color(0xFF1E2326);
+  static const ivory = Color(0xFFE9E6DA);
+  static const signalRed = Color(0xFFC8372D);
+  static const lamp = Color(0xFFF2B134);
+
+  // Semantic slots used across the app, mapped onto the board.
+  static const bg = Color(0xFF243B36);
+  static const bgDeep = bakelite;
+  static const card = Color(0xFF2F4A45);
+  static const cardSoft = Color(0xFF3A5A52);
+  static const stroke = Color(0xFF4A6B60);
+  static const violet = brass;
+  static const violetSoft = brassLight;
+  static const indigo = enamel;
+  static const cyan = lamp;
+  static const mint = Color(0xFF7FB069);
+  static const amber = lamp;
+  static const rose = signalRed;
+  static const text = ivory;
+  static const muted = Color(0xFFC9C4B2);
+  static const faint = Color(0xFF9AA79B);
 
   static const heroGradient = LinearGradient(
-    colors: [Color(0xFF4C1D95), Color(0xFF4F46E5), Color(0xFF0E7490)],
+    colors: [enamelDeep, enamel, Color(0xFF3E6055)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
   static const accentGradient = LinearGradient(
-    colors: [violet, cyan],
+    colors: [Color(0xFF8A6A2B), brass, brassLight],
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
   );
+
+  /// Condensed engraved-plate labels (Barlow Condensed).
+  static TextStyle plateLabel({double size = 13, Color color = ivory}) =>
+      GoogleFonts.barlowCondensed(
+        fontSize: size,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 1.6,
+        color: color,
+      );
 }
 
 ThemeData buildTheme() {
   final base = ThemeData.dark(useMaterial3: true);
+  final body = GoogleFonts.sourceSans3TextTheme(base.textTheme);
   return base.copyWith(
     scaffoldBackgroundColor: AppColors.bg,
     colorScheme: base.colorScheme.copyWith(
-      primary: AppColors.violet,
-      secondary: AppColors.cyan,
+      primary: AppColors.brass,
+      secondary: AppColors.lamp,
       surface: AppColors.card,
       onSurface: AppColors.text,
     ),
-    textTheme: base.textTheme.apply(
+    textTheme: body.apply(
       bodyColor: AppColors.text,
       displayColor: AppColors.text,
     ),
@@ -52,16 +74,16 @@ ThemeData buildTheme() {
       hintStyle: const TextStyle(color: AppColors.faint, fontSize: 14),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(10),
         borderSide: const BorderSide(color: AppColors.stroke),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(10),
         borderSide: const BorderSide(color: AppColors.stroke),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppColors.cyan, width: 1.4),
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: AppColors.brass, width: 1.6),
       ),
     ),
     dialogTheme: const DialogThemeData(

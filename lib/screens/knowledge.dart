@@ -150,6 +150,8 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
           children: [
             Row(
               children: [
+                const BrassJack(size: 26),
+                const SizedBox(width: 9),
                 Pill(label: entry.category, color: color),
                 const Spacer(),
                 if (!entry.enabled)

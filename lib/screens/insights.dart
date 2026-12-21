@@ -315,6 +315,35 @@ class AnalyticsScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 14),
+                Wrap(
+                  spacing: 18,
+                  runSpacing: 10,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    NeedleGauge(
+                        value: analytics.answeredPercent / 100,
+                        label: 'Answered'),
+                    NeedleGauge(
+                        value: analytics.averageConfidence,
+                        label: 'Confidence'),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SignalLamp(
+                            size: 20,
+                            alarm: analytics.unansweredQuestions.isNotEmpty),
+                        const SizedBox(height: 8),
+                        Text(
+                            analytics.unansweredQuestions.isEmpty
+                                ? 'All lines clear'
+                                : '${analytics.unansweredQuestions.length} waiting',
+                            style: const TextStyle(
+                                color: AppColors.muted, fontSize: 11.5)),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
                 AnimatedGradientBar(
                     value: analytics.answeredPercent / 100, height: 14),
               ],
@@ -404,13 +433,7 @@ class AnalyticsScreen extends StatelessWidget {
                         for (final question in analytics.unansweredQuestions)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 11),
-                            child: Container(
-                              padding: const EdgeInsets.all(14),
-                              decoration: BoxDecoration(
-                                color: AppColors.bgDeep,
-                                borderRadius: BorderRadius.circular(15),
-                                border: Border.all(color: AppColors.stroke),
-                              ),
+                            child: PunchedTicket(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -422,6 +445,7 @@ class AnalyticsScreen extends StatelessWidget {
                                       Expanded(
                                         child: Text(question,
                                             style: const TextStyle(
+                                                color: AppColors.bakelite,
                                                 fontSize: 14,
                                                 fontWeight: FontWeight.w600)),
                                       ),

@@ -65,7 +65,7 @@ class _ChatScreenState extends State<ChatScreen> {
       _typing = true;
     });
     _scrollToBottom();
-    // Neural Pulse "thinking" beat before the answer lands.
+    // Cable-glow "connecting" beat before the answer lands.
     _timer = Timer(const Duration(milliseconds: 850), () {
       if (!mounted) return;
       store.sendMessage(_conversation, text);
@@ -186,7 +186,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   shape: BoxShape.circle,
                   gradient: AppColors.accentGradient,
                 ),
-                child: const Icon(Icons.smart_toy_rounded,
+                child: const Icon(Icons.phone_in_talk_rounded,
                     color: Colors.white, size: 24),
               ),
               Positioned(
@@ -216,7 +216,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         fontSize: 15.5, fontWeight: FontWeight.w700)),
                 Text(
                   _typing
-                      ? 'Neural Pulse thinking…'
+                      ? 'Connecting the line…'
                       : 'Online · replies instantly',
                   style: TextStyle(
                     color: _typing ? AppColors.cyan : AppColors.mint,
@@ -248,16 +248,7 @@ class _ChatScreenState extends State<ChatScreen> {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           if (isBot) ...[
-            Container(
-              width: 30,
-              height: 30,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: AppColors.accentGradient,
-              ),
-              child: const Icon(Icons.smart_toy_rounded,
-                  color: Colors.white, size: 16),
-            ),
+            const BrassJack(size: 30),
             const SizedBox(width: 8),
           ],
           Flexible(
@@ -270,14 +261,16 @@ class _ChatScreenState extends State<ChatScreen> {
                       const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
                   decoration: BoxDecoration(
                     gradient: isBot ? null : AppColors.accentGradient,
-                    color: isBot ? AppColors.cardSoft : null,
+                    color: isBot ? AppColors.ivory : null,
                     borderRadius: BorderRadius.only(
                       topLeft: const Radius.circular(18),
                       topRight: const Radius.circular(18),
                       bottomLeft: Radius.circular(isBot ? 5 : 18),
                       bottomRight: Radius.circular(isBot ? 18 : 5),
                     ),
-                    border: isBot ? Border.all(color: AppColors.stroke) : null,
+                    border: isBot
+                        ? Border.all(color: AppColors.brass, width: 1.4)
+                        : null,
                     boxShadow: [
                       BoxShadow(
                         color: (isBot ? Colors.black : AppColors.violet)
@@ -292,7 +285,8 @@ class _ChatScreenState extends State<ChatScreen> {
                     children: [
                       Text(message.text,
                           style: TextStyle(
-                            color: isBot ? AppColors.text : Colors.white,
+                            color:
+                                isBot ? AppColors.bakelite : AppColors.bakelite,
                             fontSize: 14,
                             height: 1.45,
                           )),
@@ -308,7 +302,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                   ? categoryColor(message.intent!)
                                   : AppColors.rose,
                               icon: message.answered
-                                  ? Icons.hub_rounded
+                                  ? Icons.cable_rounded
                                   : Icons.help_outline_rounded,
                             ),
                             if (message.confidence != null)
@@ -348,7 +342,7 @@ class _ChatScreenState extends State<ChatScreen> {
               shape: BoxShape.circle,
               gradient: AppColors.accentGradient,
             ),
-            child: const Icon(Icons.smart_toy_rounded,
+            child: const Icon(Icons.phone_in_talk_rounded,
                 color: Colors.white, size: 16),
           ),
           const SizedBox(width: 8),
@@ -429,52 +423,55 @@ class _ChatScreenState extends State<ChatScreen> {
     final analytics = store.analyticsFor(business.id);
     return ListView(
       children: [
-        Container(
-          decoration: BoxDecoration(
-            gradient: AppColors.heroGradient,
-            borderRadius: BorderRadius.circular(24),
-          ),
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(24),
-                  child: NeuralPulse(height: 190, intensity: _typing ? 2.6 : 1),
+        HandsetPanel(
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: AppColors.heroGradient,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(24),
+                    child: SwitchboardBoard(
+                        height: 190, intensity: _typing ? 2.6 : 1),
+                  ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Pill(
-                        label: 'Brain inspector',
-                        color: Colors.white,
-                        icon: Icons.psychology_rounded),
-                    const SizedBox(height: 70),
-                    Text(
-                      _typing
-                          ? 'Matching intent…'
-                          : 'Last intent: ${lastBot.intent ?? '—'}',
-                      style: const TextStyle(
+                Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Pill(
+                          label: 'Line inspector',
                           color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      _typing
-                          ? 'Scoring keywords against the knowledge base'
-                          : 'Confidence ${((lastBot.confidence ?? 0) * 100).round()}% · '
-                              '${lastBot.answered ? 'answered from knowledge base' : 'sent to Needs Teaching'}',
-                      style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.85),
-                          fontSize: 13),
-                    ),
-                  ],
+                          icon: Icons.psychology_rounded),
+                      const SizedBox(height: 70),
+                      Text(
+                        _typing
+                            ? 'Matching intent…'
+                            : 'Last intent: ${lastBot.intent ?? '—'}',
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        _typing
+                            ? 'Scoring keywords against the knowledge base'
+                            : 'Confidence ${((lastBot.confidence ?? 0) * 100).round()}% · '
+                                '${lastBot.answered ? 'answered from knowledge base' : 'sent to Needs Teaching'}',
+                        style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.85),
+                            fontSize: 13),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 16),

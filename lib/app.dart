@@ -126,7 +126,7 @@ class _StudioShellState extends State<StudioShell> {
           ),
         ],
       ),
-      child: Icon(Icons.hub_rounded, color: Colors.white, size: size * 0.55),
+      child: Icon(Icons.cable_rounded, color: Colors.white, size: size * 0.55),
     );
   }
 
@@ -153,10 +153,10 @@ class _StudioShellState extends State<StudioShell> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('AI Chatbot',
+                        Text('Switchboard',
                             style: TextStyle(
                                 fontSize: 17, fontWeight: FontWeight.w800)),
-                        Text('for Business',
+                        Text('AI Chatbot for Business',
                             style: TextStyle(
                                 color: AppColors.muted, fontSize: 12.5)),
                       ],
@@ -167,7 +167,7 @@ class _StudioShellState extends State<StudioShell> {
             ),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 12),
-              child: NeuralPulse(height: 86),
+              child: SwitchboardBoard(height: 86),
             ),
             Expanded(
               child: ListView(

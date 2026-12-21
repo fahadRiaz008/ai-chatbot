@@ -248,7 +248,7 @@ class DashboardScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(26),
                 child: Opacity(
                   opacity: 0.85,
-                  child: NeuralPulse(height: isWide ? 230 : 300),
+                  child: SwitchboardBoard(height: isWide ? 230 : 300),
                 ),
               ),
             ),
@@ -262,9 +262,9 @@ class DashboardScreen extends StatelessWidget {
                     runSpacing: 8,
                     children: [
                       const Pill(
-                        label: 'Neural Pulse AI',
+                        label: 'Switchboard Exchange',
                         color: Colors.white,
-                        icon: Icons.hub_rounded,
+                        icon: Icons.cable_rounded,
                       ),
                       Pill(
                         label: AiApiConfig.modeLabel,
@@ -374,9 +374,13 @@ class DashboardScreen extends StatelessWidget {
                       color: Colors.white, size: 22),
                 ),
                 const Spacer(),
+                SignalLamp(alarm: !selected, size: 11),
+                const SizedBox(width: 8),
+                BrassJack(size: 30, live: selected),
+                const SizedBox(width: 8),
                 if (selected)
                   const Pill(
-                      label: 'Active',
+                      label: 'Line live',
                       color: AppColors.mint,
                       icon: Icons.bolt_rounded),
               ],

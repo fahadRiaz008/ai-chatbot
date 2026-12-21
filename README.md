@@ -8,17 +8,12 @@ bot still needs to learn.
 Built by [Fahad Riaz](https://github.com/fahadRiaz008) as part of a
 series of detailed Flutter web systems.
 
-## Signature animation — Neural Pulse
+## Signature design — Switchboard 3D
 
 Every system in the series has its own living identity. This one's is
-**Neural Pulse**: a small neural network that breathes behind the
-hero — glowing violet/cyan nodes fire bright pulses along their
-connections, the network speeds up while the bot is "thinking", chat
-bubbles morph in with a spring, and the typing indicator ripples like
-a signal wave. Cards also use the portfolio soft scroll reveal
-(fade + 56px rise glide, `easeOutCubic`) as they scroll into view.
+**Switchboard**: a vintage telephone exchange — each bot is a line with a brass jack and amber lamp, knowledge plugs in on sagging signal-red cables (CustomPainter + spring sway) that glow when an answer travels down the line, the live preview sits on a perspective-tilted ivory handset panel, leads drop as punched brass-edged tickets and analytics read on needle gauges.
 
-Theme: deep violet/indigo with cyan glow — deliberately distinct from
+Theme: enamel green, brass, bakelite and ivory — deliberately distinct from
 the emerald Inventory system and the teal Phintech LMS.
 
 ## Features
@@ -113,12 +108,12 @@ Coming with the first Firebase deploy on a unique `web.app` link
 lib/
   main.dart            entry point
   app.dart             studio shell (sidebar / mobile pill nav)
-  core/theme.dart      deep violet + cyan theme
+  core/theme.dart      Switchboard enamel/brass theme
   brain/chat_brain.dart  intent engine + optional AI API hook
   data/models.dart     Business, KnowledgeEntry, Conversation, ...
   data/store.dart      demo store, seed data, analytics
   screens/             dashboard, chat, knowledge, insights
-  widgets/             Neural Pulse animations, shared UI
+  widgets/             Switchboard board/cables/gauges, shared UI
 supabase/schema.sql    chatbot_* tables + RLS + seed
 docs/                  Firebase Hosting workflow (add via web UI)
 test/                  brain, CRUD/teach flow, 360/390px layout tests

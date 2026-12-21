@@ -4,14 +4,15 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 
-/// Signature "Neural Pulse" motion system for this app.
+/// Signature "Switchboard" motion system for this app.
 ///
-/// Every system in Fahad's series gets its own living identity.
-/// Inventory has emerald Aurora Glass; this chatbot studio has a
-/// neural network that breathes — glowing nodes fire pulses along
-/// their connections, chat bubbles morph in with a spring, and the
-/// typing wave ripples like a signal. Plus the portfolio soft scroll
-/// reveal (fade + 56px rise, easeOutCubic) on cards and sections.
+/// A vintage telephone exchange, not a generic AI theme: each bot is
+/// a line on an enamel board with a brass jack and amber lamp,
+/// knowledge plugs in on sagging signal-red cables that sway with
+/// spring physics and glow when an answer travels down the line,
+/// leads drop as punched tickets and analytics read on needle
+/// gauges. Plus the portfolio soft scroll reveal (fade + 56px rise,
+/// easeOutCubic) on cards and sections.
 
 /// Portfolio-style soft scroll reveal: hidden until it scrolls into
 /// view, then glides up with a fade (56px rise, easeOutCubic) — the
@@ -159,28 +160,107 @@ class _FadeSlideInState extends State<FadeSlideIn>
   }
 }
 
-/// The Neural Pulse itself: a small living neural network. Nodes glow
-/// and breathe, bright pulses travel along the connections, and the
-/// whole web slowly drifts — the bot "thinking", made visible.
-class NeuralPulse extends StatefulWidget {
-  const NeuralPulse({super.key, this.height = 170, this.intensity = 1});
-
-  final double height;
-
-  /// 1 = idle breathing; higher = faster/brighter (bot is thinking).
-  final double intensity;
-
+/// A brass jack socket with a radial sheen and a dark centre hole.
+class BrassJack extends StatelessWidget {
+  const BrassJack({super.key, this.size = 34, this.live = true});
+  final double size;
+  final bool live;
   @override
-  State<NeuralPulse> createState() => _NeuralPulseState();
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: const RadialGradient(
+          center: Alignment(-0.4, -0.4),
+          colors: [AppColors.brassLight, AppColors.brass, Color(0xFF7A5C22)],
+        ),
+        boxShadow: [
+          BoxShadow(
+              color: Colors.black.withValues(alpha: 0.45),
+              blurRadius: 6,
+              offset: const Offset(0, 3)),
+          if (live)
+            BoxShadow(
+                color: AppColors.lamp.withValues(alpha: 0.35), blurRadius: 12),
+        ],
+      ),
+      child: Center(
+        child: Container(
+          width: size * 0.42,
+          height: size * 0.42,
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            color: AppColors.bakelite,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
-class _NeuralPulseState extends State<NeuralPulse>
+/// Amber signal lamp; [alarm] turns it signal-red and blinking.
+class SignalLamp extends StatefulWidget {
+  const SignalLamp({super.key, this.size = 13, this.alarm = false});
+  final double size;
+  final bool alarm;
+  @override
+  State<SignalLamp> createState() => _SignalLampState();
+}
+
+class _SignalLampState extends State<SignalLamp>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 900))
+    ..repeat(reverse: true);
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = widget.alarm ? AppColors.signalRed : AppColors.lamp;
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) {
+        final glow = widget.alarm ? 0.25 + 0.75 * _c.value : 0.85;
+        return Container(
+          width: widget.size,
+          height: widget.size,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: color.withValues(alpha: 0.35 + 0.65 * glow),
+            boxShadow: [
+              BoxShadow(
+                  color: color.withValues(alpha: 0.8 * glow), blurRadius: 12)
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// The switchboard itself: rows of brass jacks and lamps with sagging
+/// signal-red cables swaying between them. [intensity] > 1 makes the
+/// cables glow and sway faster — an answer travelling down the line.
+class SwitchboardBoard extends StatefulWidget {
+  const SwitchboardBoard({super.key, this.height = 170, this.intensity = 1});
+  final double height;
+  final double intensity;
+  @override
+  State<SwitchboardBoard> createState() => _SwitchboardBoardState();
+}
+
+class _SwitchboardBoardState extends State<SwitchboardBoard>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(seconds: 6),
+    duration: const Duration(seconds: 5),
   )..repeat();
-
   @override
   void dispose() {
     _controller.dispose();
@@ -195,114 +275,263 @@ class _NeuralPulseState extends State<NeuralPulse>
       child: AnimatedBuilder(
         animation: _controller,
         builder: (context, _) => CustomPaint(
-          painter: _NeuralPainter(
-            t: _controller.value,
-            intensity: widget.intensity,
-          ),
+          painter:
+              _BoardPainter(t: _controller.value, intensity: widget.intensity),
         ),
       ),
     );
   }
 }
 
-class _NeuralPainter extends CustomPainter {
-  _NeuralPainter({required this.t, required this.intensity});
-
+class _BoardPainter extends CustomPainter {
+  _BoardPainter({required this.t, required this.intensity});
   final double t;
   final double intensity;
 
-  // Fixed node layout (fractions of size) so the web feels designed,
-  // not random: three loose "layers" like a real neural net.
-  static const _nodes = <Offset>[
-    Offset(0.06, 0.30),
-    Offset(0.08, 0.72),
-    Offset(0.30, 0.16),
-    Offset(0.33, 0.52),
-    Offset(0.29, 0.86),
-    Offset(0.56, 0.28),
-    Offset(0.58, 0.68),
-    Offset(0.80, 0.14),
-    Offset(0.83, 0.50),
-    Offset(0.79, 0.84),
-    Offset(0.96, 0.38),
+  // Jack grid: 5 columns x 2 rows (fractions of size).
+  static const _cols = [0.10, 0.30, 0.50, 0.70, 0.90];
+  static const _rows = [0.24, 0.72];
+  // Cable runs: (colA,rowA) -> (colB,rowB), knowledge into a line.
+  static const _cables = <(int, int, int, int)>[
+    (0, 0, 2, 1),
+    (1, 0, 3, 1),
+    (4, 0, 2, 1),
+    (0, 1, 3, 0),
   ];
-  static const _links = <(int, int)>[
-    (0, 2),
-    (0, 3),
-    (1, 3),
-    (1, 4),
-    (2, 5),
-    (3, 5),
-    (3, 6),
-    (4, 6),
-    (5, 7),
-    (5, 8),
-    (6, 8),
-    (6, 9),
-    (7, 10),
-    (8, 10),
-    (2, 3),
-    (5, 6),
-    (8, 9),
-  ];
+
+  Offset _jack(Size s, int c, int r) =>
+      Offset(_cols[c] * s.width, _rows[r] * s.height);
 
   @override
   void paint(Canvas canvas, Size size) {
-    final points = [
-      for (var i = 0; i < _nodes.length; i++)
-        Offset(
-          _nodes[i].dx * size.width + math.sin(t * math.pi * 2 + i * 1.7) * 5,
-          _nodes[i].dy * size.height + math.cos(t * math.pi * 2 + i * 2.3) * 5,
-        ),
-    ];
-
-    for (var i = 0; i < _links.length; i++) {
-      final (a, b) = _links[i];
-      final from = points[a], to = points[b];
-      canvas.drawLine(
-        from,
-        to,
+    // Cables first, under the jacks: quadratic sag + spring sway.
+    for (var i = 0; i < _cables.length; i++) {
+      final (ca, ra, cb, rb) = _cables[i];
+      final from = _jack(size, ca, ra);
+      final to = _jack(size, cb, rb);
+      final sway = math.sin(t * math.pi * 2 * intensity + i * 1.9) *
+          7 *
+          intensity.clamp(0.6, 2.0);
+      final sag = 26 + (to.dx - from.dx).abs() * 0.16;
+      final mid =
+          Offset((from.dx + to.dx) / 2 + sway, math.max(from.dy, to.dy) + sag);
+      final path = Path()
+        ..moveTo(from.dx, from.dy)
+        ..quadraticBezierTo(mid.dx, mid.dy, to.dx, to.dy);
+      final hot = intensity > 1.2;
+      canvas.drawPath(
+        path,
         Paint()
-          ..color = AppColors.cyan.withValues(alpha: 0.16)
-          ..strokeWidth = 1.2,
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = hot ? 6 : 4.5
+          ..strokeCap = StrokeCap.round
+          ..color = AppColors.signalRed.withValues(alpha: hot ? 0.95 : 0.8)
+          ..maskFilter =
+              hot ? const MaskFilter.blur(BlurStyle.normal, 5) : null,
       );
-      // A bright pulse travelling along the connection.
-      final phase = (t * intensity + i * 0.37) % 1.0;
-      final pulse = Offset.lerp(from, to, phase)!;
-      final fade = math.sin(phase * math.pi);
-      canvas.drawCircle(
-        pulse,
-        2.6,
-        Paint()
-          ..color = AppColors.cyan.withValues(alpha: 0.85 * fade)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-      );
+      // A bright pulse travelling down the cable when answering.
+      if (hot) {
+        final phase = (t * 2.2 + i * 0.3) % 1.0;
+        final metric = path.computeMetrics().first;
+        final pos = metric.getTangentForOffset(metric.length * phase)?.position;
+        if (pos != null) {
+          canvas.drawCircle(
+              pos,
+              4.5,
+              Paint()
+                ..color = AppColors.lamp
+                ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
+        }
+      }
     }
-
-    for (var i = 0; i < points.length; i++) {
-      final breathe =
-          0.5 + 0.5 * math.sin(t * math.pi * 2 * intensity + i * 1.3);
-      final radius = 3.2 + breathe * 2.4;
-      final color = i.isEven ? AppColors.violetSoft : AppColors.cyan;
-      canvas.drawCircle(
-        points[i],
-        radius * 2.6,
-        Paint()
-          ..color = color.withValues(alpha: 0.16 + breathe * 0.14)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
-      );
-      canvas.drawCircle(points[i], radius, Paint()..color = color);
-      canvas.drawCircle(
-        points[i],
-        radius * 0.45,
-        Paint()..color = Colors.white.withValues(alpha: 0.9),
-      );
+    // Jacks + lamps.
+    for (var r = 0; r < _rows.length; r++) {
+      for (var c = 0; c < _cols.length; c++) {
+        final centre = _jack(size, c, r);
+        final radius = math.min(size.width, size.height) * 0.075 + 7;
+        final jackPaint = Paint()
+          ..shader = RadialGradient(
+            center: const Alignment(-0.4, -0.4),
+            colors: const [
+              AppColors.brassLight,
+              AppColors.brass,
+              Color(0xFF7A5C22)
+            ],
+          ).createShader(Rect.fromCircle(center: centre, radius: radius));
+        canvas.drawCircle(
+            centre + const Offset(0, 3),
+            radius,
+            Paint()
+              ..color = Colors.black.withValues(alpha: 0.4)
+              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5));
+        canvas.drawCircle(centre, radius, jackPaint);
+        canvas.drawCircle(
+            centre, radius * 0.42, Paint()..color = AppColors.bakelite);
+        // Lamp above each jack, breathing amber.
+        final breathe =
+            0.55 + 0.45 * math.sin(t * math.pi * 2 + (c + r * 5) * 1.4);
+        final lampCentre = centre + Offset(0, -radius - 11);
+        canvas.drawCircle(
+            lampCentre,
+            5.5,
+            Paint()
+              ..color = AppColors.lamp.withValues(alpha: breathe)
+              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7));
+        canvas.drawCircle(lampCentre, 3.2, Paint()..color = AppColors.lamp);
+      }
     }
   }
 
   @override
-  bool shouldRepaint(_NeuralPainter old) =>
+  bool shouldRepaint(_BoardPainter old) =>
       old.t != t || old.intensity != intensity;
+}
+
+/// Ivory handset panel: perspective-tilted plate for the live preview.
+class HandsetPanel extends StatelessWidget {
+  const HandsetPanel({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    return Transform(
+      alignment: Alignment.center,
+      transform: Matrix4.identity()
+        ..setEntry(3, 2, 0.0009)
+        ..rotateX(-0.045)
+        ..rotateY(0.03),
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.ivory,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.brass, width: 2),
+          boxShadow: [
+            BoxShadow(
+                color: Colors.black.withValues(alpha: 0.45),
+                blurRadius: 24,
+                offset: const Offset(0, 14)),
+          ],
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// Needle gauge (0..1) with brass rim — analytics the exchange way.
+class NeedleGauge extends StatelessWidget {
+  const NeedleGauge(
+      {super.key, required this.value, required this.label, this.size = 118});
+  final double value;
+  final String label;
+  final double size;
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: value.clamp(0.0, 1.0)),
+      duration: const Duration(milliseconds: 1100),
+      curve: Curves.easeOutBack,
+      builder: (context, v, _) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CustomPaint(size: Size(size, size * 0.62), painter: _GaugePainter(v)),
+          Text('${(v * 100).round()}%', style: AppColors.plateLabel(size: 20)),
+          Text(label,
+              style: const TextStyle(color: AppColors.muted, fontSize: 11.5)),
+        ],
+      ),
+    );
+  }
+}
+
+class _GaugePainter extends CustomPainter {
+  _GaugePainter(this.v);
+  final double v;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final centre = Offset(size.width / 2, size.height * 0.92);
+    final radius = size.width * 0.46;
+    final rect = Rect.fromCircle(center: centre, radius: radius);
+    canvas.drawArc(
+        rect,
+        math.pi,
+        math.pi,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 9
+          ..color = AppColors.bakelite);
+    canvas.drawArc(
+        rect,
+        math.pi,
+        math.pi * v,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 9
+          ..strokeCap = StrokeCap.round
+          ..color = AppColors.brass);
+    for (var i = 0; i <= 4; i++) {
+      final ang = math.pi + math.pi * i / 4;
+      final p1 = centre + Offset(math.cos(ang), math.sin(ang)) * (radius - 12);
+      final p2 = centre + Offset(math.cos(ang), math.sin(ang)) * (radius - 20);
+      canvas.drawLine(
+          p1,
+          p2,
+          Paint()
+            ..color = AppColors.ivory.withValues(alpha: 0.7)
+            ..strokeWidth = 2);
+    }
+    final ang = math.pi + math.pi * v;
+    canvas.drawLine(
+        centre,
+        centre + Offset(math.cos(ang), math.sin(ang)) * (radius - 16),
+        Paint()
+          ..color = AppColors.signalRed
+          ..strokeWidth = 3.5
+          ..strokeCap = StrokeCap.round);
+    canvas.drawCircle(centre, 7, Paint()..color = AppColors.brass);
+    canvas.drawCircle(centre, 3, Paint()..color = AppColors.bakelite);
+  }
+
+  @override
+  bool shouldRepaint(_GaugePainter old) => old.v != v;
+}
+
+/// Punched brass-edged ticket — leads and waiting questions drop as these.
+class PunchedTicket extends StatelessWidget {
+  const PunchedTicket({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.ivory,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.brass, width: 1.6),
+        boxShadow: [
+          BoxShadow(
+              color: Colors.black.withValues(alpha: 0.35),
+              blurRadius: 10,
+              offset: const Offset(0, 5)),
+        ],
+      ),
+      child: Stack(
+        children: [
+          Padding(padding: const EdgeInsets.all(14), child: child),
+          const Positioned(
+              left: -7,
+              top: 22,
+              child:
+                  CircleAvatar(radius: 7, backgroundColor: AppColors.enamel)),
+          const Positioned(
+              right: -7,
+              top: 22,
+              child:
+                  CircleAvatar(radius: 7, backgroundColor: AppColors.enamel)),
+        ],
+      ),
+    );
+  }
 }
 
 /// Three dots rippling like a signal wave — the bot typing indicator.
@@ -348,13 +577,13 @@ class _TypingWaveState extends State<TypingWave>
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: Color.lerp(
-                        AppColors.violet,
-                        AppColors.cyan,
+                        AppColors.brass,
+                        AppColors.lamp,
                         lift,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.cyan.withValues(alpha: 0.45 * lift),
+                          color: AppColors.lamp.withValues(alpha: 0.45 * lift),
                           blurRadius: 8,
                         ),
                       ],
@@ -403,7 +632,7 @@ class MessageMorph extends StatelessWidget {
   }
 }
 
-/// Lifts with a violet glow on hover (web), wrapped in ScrollReveal.
+/// Lifts with a brass glow on hover (web), wrapped in ScrollReveal.
 class HoverLift extends StatefulWidget {
   const HoverLift({super.key, required this.child, this.borderRadius = 20});
 
@@ -431,8 +660,7 @@ class _HoverLiftState extends State<HoverLift> {
             borderRadius: BorderRadius.circular(widget.borderRadius),
             boxShadow: [
               BoxShadow(
-                color:
-                    AppColors.violet.withValues(alpha: _hovering ? 0.35 : 0.0),
+                color: AppColors.brass.withValues(alpha: _hovering ? 0.4 : 0.0),
                 blurRadius: 28,
                 offset: const Offset(0, 14),
               ),
@@ -502,7 +730,7 @@ class AnimatedGradientBar extends StatelessWidget {
                 borderRadius: BorderRadius.circular(999),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.cyan.withValues(alpha: 0.4),
+                    color: AppColors.lamp.withValues(alpha: 0.4),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),

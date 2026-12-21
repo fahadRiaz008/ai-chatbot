@@ -45,12 +45,12 @@ void main() {
     });
   }
 
-  testWidgets('desktop layout shows sidebar + brain inspector', (tester) async {
+  testWidgets('desktop layout shows sidebar + line inspector', (tester) async {
     await pumpAt(tester, const Size(1440, 900));
-    expect(find.text('for Business'), findsOneWidget);
+    expect(find.text('Switchboard'), findsOneWidget);
     await tester.tap(find.text('Live Chat').first);
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('Brain inspector'), findsOneWidget);
+    expect(find.text('Line inspector'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -64,7 +64,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.send_rounded));
     await tester.pump(const Duration(milliseconds: 300));
     // Typing wave is showing.
-    expect(find.textContaining('thinking'), findsWidgets);
+    expect(find.textContaining('Connecting'), findsWidgets);
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
