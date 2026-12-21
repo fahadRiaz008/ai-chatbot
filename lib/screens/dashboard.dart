@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../brain/chat_brain.dart';
@@ -34,6 +36,8 @@ class DashboardScreen extends StatelessWidget {
         _statRow(analytics),
         const SizedBox(height: 16),
         _hero(context, business),
+        const SizedBox(height: 20),
+        ScrollReveal(child: _LiveActivity(business: business)),
         const SizedBox(height: 22),
         const Text('Quick actions',
             style: TextStyle(
@@ -409,14 +413,14 @@ class DashboardScreen extends StatelessWidget {
           borderRadius: BorderRadius.circular(24),
           child: Stack(
             children: [
-              Positioned.fill(
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: FractionallySizedBox(
-                    widthFactor: isWide ? 0.55 : 0.72,
-                    child: GlassScene(height: isWide ? 210 : 190),
-                  ),
-                ),
+              const Positioned.fill(
+                child: AuroraBackground(dark: true, child: SizedBox.expand()),
+              ),
+              const Positioned.fill(child: FloatingBubbles(count: 8)),
+              Positioned(
+                right: isWide ? 26 : 2,
+                top: isWide ? 18 : 34,
+                child: Mascot(size: isWide ? 168 : 118),
               ),
               Padding(
                 padding: EdgeInsets.all(isWide ? 28 : 22),
@@ -445,15 +449,15 @@ class DashboardScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 14),
                     Text(
-                      'Your AI is live',
+                      'I\'m awake — your AI is live',
                       style: AppColors.display(
                           size: isWide ? 34 : 29, color: Colors.white),
                     ),
                     const SizedBox(height: 8),
                     ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 380),
+                      constraints: BoxConstraints(maxWidth: isWide ? 430 : 235),
                       child: Text(
-                        'Answering customers 24/7. ${business.tagline}',
+                        'Main jaag raha hun — answering your customers 24/7, even while you sleep. ${business.tagline}',
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.82),
                           fontSize: 14,
@@ -580,6 +584,185 @@ class DashboardScreen extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: AppColors.muted, fontSize: 12.5),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Live activity feed: new customer moments appear one by one,
+/// so the dashboard feels like the bot is working right now.
+class _LiveActivity extends StatefulWidget {
+  const _LiveActivity({required this.business});
+  final Business business;
+  @override
+  State<_LiveActivity> createState() => _LiveActivityState();
+}
+
+class _LiveActivityState extends State<_LiveActivity> {
+  static const _pool = <(IconData, Color, String, String, String)>[
+    (
+      Icons.chat_bubble_rounded,
+      AppColors.mint,
+      'Fatima K.',
+      'asked about fees',
+      'Replied'
+    ),
+    (
+      Icons.camera_alt_rounded,
+      AppColors.rust,
+      'Ahmed R.',
+      'asked for timings on Instagram',
+      'Replied'
+    ),
+    (
+      Icons.language_rounded,
+      AppColors.amber,
+      'Website visitor',
+      'is asking about admission',
+      'Typing…'
+    ),
+    (
+      Icons.chat_bubble_rounded,
+      AppColors.mint,
+      'Ayesha S.',
+      'asked for location',
+      'Replied'
+    ),
+    (
+      Icons.phone_iphone_rounded,
+      Color(0xFF0E6E63),
+      'Bilal M.',
+      'asked about transport',
+      'Replied'
+    ),
+    (
+      Icons.language_rounded,
+      AppColors.amber,
+      'Website visitor',
+      'asked for a price list',
+      'Replied'
+    ),
+  ];
+  final List<int> _shown = [2, 0, 1];
+  int _next = 3;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (!mounted) return;
+      setState(() {
+        _shown.insert(0, _next % _pool.length);
+        _next++;
+        if (_shown.length > 4) _shown.removeLast();
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SectionCard(
+      title: 'Live activity',
+      subtitle: '${widget.business.botName} is answering right now',
+      trailing: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          LiveDot(size: 9),
+          SizedBox(width: 6),
+          Text('Live now',
+              style: TextStyle(
+                  color: AppColors.mint,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700)),
+        ],
+      ),
+      child: Column(
+        children: [
+          for (var i = 0; i < _shown.length; i++)
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 550),
+              transitionBuilder: (child, anim) => FadeTransition(
+                opacity: anim,
+                child: SlideTransition(
+                  position:
+                      Tween(begin: const Offset(0, -0.35), end: Offset.zero)
+                          .animate(CurvedAnimation(
+                              parent: anim, curve: Curves.easeOutCubic)),
+                  child: child,
+                ),
+              ),
+              child: _row(_shown[i], i),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _row(int poolIndex, int position) {
+    final (icon, color, name, action, status) = _pool[poolIndex];
+    final typing = status.startsWith('Typing');
+    return Padding(
+      key: ValueKey('live-$poolIndex-$position-${identityHashCode(_shown)}'),
+      padding: EdgeInsets.only(bottom: position == _shown.length - 1 ? 0 : 10),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+        decoration: BoxDecoration(
+          color: position == 0 ? AppColors.emeraldSoft : AppColors.bgDeep,
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(
+              color: position == 0
+                  ? AppColors.emerald.withValues(alpha: 0.30)
+                  : AppColors.stroke),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Icon(icon, color: color, size: 18),
+            ),
+            const SizedBox(width: 11),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 13.5, fontWeight: FontWeight.w700)),
+                  Text(action,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          color: AppColors.muted, fontSize: 12.5)),
+                ],
+              ),
+            ),
+            if (typing) ...[
+              const TypingWave(),
+              const SizedBox(width: 8),
+            ],
+            Pill(
+              label: status,
+              color: typing ? AppColors.amber : AppColors.mint,
+              icon: typing ? null : Icons.check_rounded,
+            ),
+            const SizedBox(width: 8),
+            Text(position == 0 ? 'now' : '${position * 2}m',
+                style: const TextStyle(color: AppColors.faint, fontSize: 11.5)),
           ],
         ),
       ),

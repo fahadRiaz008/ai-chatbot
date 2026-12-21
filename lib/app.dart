@@ -76,7 +76,8 @@ class _StudioShellState extends State<StudioShell> {
           AnalyticsScreen(store: _store),
           SettingsScreen(store: _store),
         ];
-        final body = IndexedStack(index: _index, children: pages);
+        final body = AuroraBackground(
+            child: IndexedStack(index: _index, children: pages));
 
         if (isWide) {
           return Scaffold(
@@ -315,7 +316,7 @@ class _StudioShellState extends State<StudioShell> {
                     style:
                         TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
                 Text(
-                  '${business.name} · ${business.botName} online',
+                  '${business.name} · ${business.botName} is awake',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: AppColors.muted, fontSize: 12),

@@ -152,71 +152,442 @@ class _FadeSlideInState extends State<FadeSlideIn>
   }
 }
 
-/// BotStudio mark: emerald rounded square with an amber glass
-/// chat bubble — the app icon, drawn in Flutter.
-class BotMark extends StatelessWidget {
-  const BotMark({super.key, this.size = 42});
+/// BotStudio mascot mark — matches the professional app icon:
+/// emerald chat bubble, big shiny blinking eyes, soft blush,
+/// gentle smile, amber antenna dot on deep emerald.
+/// Gently bobs and tilts so it feels alive; [still] freezes it.
+class BotMark extends StatefulWidget {
+  const BotMark({super.key, this.size = 42, this.still = false});
   final double size;
+  final bool still;
+  @override
+  State<BotMark> createState() => _BotMarkState();
+}
+
+class _BotMarkState extends State<BotMark> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 2600));
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.still) _c.repeat();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        gradient: AppColors.heroGradient,
-        borderRadius: BorderRadius.circular(size * 0.30),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.emerald.withValues(alpha: 0.35),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
+    final size = widget.size;
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, child) {
+        final t = widget.still ? 0.0 : _c.value;
+        final bob = math.sin(t * math.pi * 2) * size * 0.035;
+        final tilt = math.sin(t * math.pi * 2 + 0.6) * 0.045;
+        return Transform.translate(
+          offset: Offset(0, bob),
+          child: Transform.rotate(angle: tilt, child: child),
+        );
+      },
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xFF0A4A3E), Color(0xFF06332B)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
-        ],
-      ),
-      child: Center(
-        child: Container(
-          width: size * 0.58,
-          height: size * 0.46,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [AppColors.amberLight, AppColors.amber],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
+          borderRadius: BorderRadius.circular(size * 0.30),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.emeraldDeep.withValues(alpha: 0.40),
+              blurRadius: 14,
+              offset: const Offset(0, 6),
             ),
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(size * 0.23),
-              topRight: Radius.circular(size * 0.23),
-              bottomLeft: Radius.circular(size * 0.23),
-              bottomRight: Radius.circular(size * 0.06),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.25),
-                blurRadius: 6,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              for (var i = 0; i < 3; i++) ...[
-                if (i > 0) SizedBox(width: size * 0.07),
-                Container(
-                  width: size * 0.075,
-                  height: size * 0.075,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Color(0xFFFFF6E0),
-                  ),
-                ),
-              ],
-            ],
+          ],
+        ),
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (context, _) => CustomPaint(
+            size: Size(size, size),
+            painter: _MascotPainter(t: widget.still ? 0.25 : _c.value),
           ),
         ),
       ),
     );
   }
+}
+
+/// Draws the mascot bubble itself (used inside [BotMark] tile and,
+/// larger, as the living hero character via [Mascot]).
+class _MascotPainter extends CustomPainter {
+  _MascotPainter({this.t = 0});
+  final double t;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    final glow = 0.5 + 0.5 * math.sin(t * math.pi * 2);
+    // Antenna stem + amber dot (dot glows like a live lamp).
+    final stem = Paint()
+      ..color = const Color(0xFF12A37E)
+      ..strokeWidth = w * 0.045
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(
+        Offset(w * 0.50, h * 0.30), Offset(w * 0.50, h * 0.17), stem);
+    canvas.drawCircle(
+      Offset(w * 0.50, h * 0.135),
+      w * 0.085,
+      Paint()
+        ..color = AppColors.amberLight.withValues(alpha: 0.35 + 0.35 * glow)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+    );
+    canvas.drawCircle(
+      Offset(w * 0.50, h * 0.135),
+      w * 0.052,
+      Paint()
+        ..shader = const RadialGradient(
+          center: Alignment(-0.4, -0.4),
+          colors: [Color(0xFFFFD98A), Color(0xFFF59E0B)],
+        ).createShader(Rect.fromCircle(
+            center: Offset(w * 0.50, h * 0.135), radius: w * 0.052)),
+    );
+    // Bubble body with tail.
+    final body = Path()
+      ..addRRect(RRect.fromRectAndCorners(
+        Rect.fromLTWH(w * 0.16, h * 0.29, w * 0.68, h * 0.47),
+        topLeft: Radius.circular(w * 0.20),
+        topRight: Radius.circular(w * 0.20),
+        bottomLeft: Radius.circular(w * 0.20),
+        bottomRight: Radius.circular(w * 0.20),
+      ))
+      ..moveTo(w * 0.42, h * 0.74)
+      ..quadraticBezierTo(w * 0.44, h * 0.86, w * 0.40, h * 0.90)
+      ..quadraticBezierTo(w * 0.54, h * 0.86, w * 0.62, h * 0.75)
+      ..close();
+    canvas.drawPath(
+      body.shift(Offset(0, h * 0.02)),
+      Paint()
+        ..color = Colors.black.withValues(alpha: 0.30)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+    );
+    canvas.drawPath(
+      body,
+      Paint()
+        ..shader = const LinearGradient(
+          colors: [Color(0xFF17B98A), Color(0xFF0B7A5C), Color(0xFF075E47)],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ).createShader(Rect.fromLTWH(w * 0.16, h * 0.29, w * 0.68, h * 0.61)),
+    );
+    // Soft sheen.
+    canvas.save();
+    canvas.clipPath(body);
+    canvas.drawOval(
+      Rect.fromLTWH(w * 0.10, h * 0.16, w * 0.80, h * 0.34),
+      Paint()..color = Colors.white.withValues(alpha: 0.16),
+    );
+    canvas.restore();
+    // Big shiny eyes that blink occasionally (alive feel).
+    // Blink window: brief close near the end of each cycle.
+    final phase = t % 1.0;
+    final blink =
+        phase > 0.90 ? math.sin((phase - 0.90) / 0.10 * math.pi) : 0.0;
+    final eyeOpen = 1.0 - blink * 0.92;
+    for (final ex in [0.365, 0.635]) {
+      final centre = Offset(w * ex, h * 0.505);
+      final ew = w * 0.085;
+      final eh = h * 0.085 * eyeOpen;
+      // White of eye.
+      canvas.drawOval(
+        Rect.fromCenter(center: centre, width: ew * 2.15, height: eh * 2.15),
+        Paint()..color = Colors.white,
+      );
+      // Dark pupil.
+      canvas.drawOval(
+        Rect.fromCenter(center: centre, width: ew * 1.75, height: eh * 1.85),
+        Paint()
+          ..shader = const RadialGradient(
+            center: Alignment(-0.35, -0.4),
+            colors: [Color(0xFF3A3A3A), Color(0xFF050505)],
+          ).createShader(Rect.fromCenter(
+              center: centre, width: ew * 1.75, height: eh * 1.85)),
+      );
+      if (eyeOpen > 0.35) {
+        // Shiny highlights.
+        canvas.drawCircle(Offset(centre.dx + ew * 0.38, centre.dy - eh * 0.42),
+            ew * 0.30, Paint()..color = Colors.white);
+        canvas.drawCircle(Offset(centre.dx - ew * 0.42, centre.dy + eh * 0.45),
+            ew * 0.16, Paint()..color = Colors.white.withValues(alpha: 0.85));
+      }
+    }
+    // Soft blush.
+    for (final bx in [0.27, 0.73]) {
+      canvas.drawOval(
+        Rect.fromCenter(
+            center: Offset(w * bx, h * 0.615),
+            width: w * 0.11,
+            height: h * 0.045),
+        Paint()
+          ..color = const Color(0xFFF49AC1).withValues(alpha: 0.75)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+      );
+    }
+    // Smile curve.
+    final smile = Path()
+      ..moveTo(w * 0.435, h * 0.605)
+      ..quadraticBezierTo(w * 0.50, h * 0.665, w * 0.565, h * 0.605);
+    canvas.drawPath(
+      smile,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w * 0.030
+        ..strokeCap = StrokeCap.round
+        ..color = const Color(0xFF04382C).withValues(alpha: 0.75),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_MascotPainter old) => old.t != t;
+}
+
+/// The living mascot, large: bobbing, tilting, antenna glowing,
+/// with expanding live-pulse rings behind it.
+class Mascot extends StatefulWidget {
+  const Mascot({super.key, this.size = 150});
+  final double size;
+  @override
+  State<Mascot> createState() => _MascotState();
+}
+
+class _MascotState extends State<Mascot> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 3200))
+    ..repeat();
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.size;
+    return SizedBox(
+      width: s * 1.5,
+      height: s * 1.5,
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (context, _) {
+          final t = _c.value;
+          final bob = math.sin(t * math.pi * 2) * s * 0.045;
+          final tilt = math.sin(t * math.pi * 2 + 0.7) * 0.05;
+          final breathe = 1 + math.sin(t * math.pi * 2) * 0.018;
+          return Stack(
+            alignment: Alignment.center,
+            children: [
+              // Live pulse rings.
+              for (var i = 0; i < 2; i++)
+                Builder(builder: (_) {
+                  final p = (t + i * 0.5) % 1.0;
+                  final d = s * (0.95 + p * 0.75);
+                  return Container(
+                    width: d,
+                    height: d,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: AppColors.amberLight
+                            .withValues(alpha: 0.35 * (1 - p)),
+                        width: 2,
+                      ),
+                    ),
+                  );
+                }),
+              Transform.translate(
+                offset: Offset(0, bob),
+                child: Transform.rotate(
+                  angle: tilt,
+                  child: Transform.scale(
+                    scale: breathe,
+                    child: CustomPaint(
+                      size: Size(s, s),
+                      painter: _MascotPainter(t: t),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Breathing aurora backdrop: emerald/amber light slowly drifting
+/// over ivory (or deep emerald when [dark]), so screens feel alive
+/// instead of flat. Painted, cheap, no images.
+class AuroraBackground extends StatefulWidget {
+  const AuroraBackground({super.key, this.dark = false, required this.child});
+  final bool dark;
+  final Widget child;
+  @override
+  State<AuroraBackground> createState() => _AuroraBackgroundState();
+}
+
+class _AuroraBackgroundState extends State<AuroraBackground>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: const Duration(seconds: 14))
+        ..repeat();
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: AnimatedBuilder(
+            animation: _c,
+            builder: (context, _) => CustomPaint(
+              painter: _AuroraPainter(t: _c.value, dark: widget.dark),
+            ),
+          ),
+        ),
+        widget.child,
+      ],
+    );
+  }
+}
+
+class _AuroraPainter extends CustomPainter {
+  _AuroraPainter({required this.t, required this.dark});
+  final double t;
+  final bool dark;
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = dark ? AppColors.emeraldDeep : AppColors.bg,
+    );
+    final w = size.width, h = size.height;
+    void blob(double cx, double cy, double r, Color color, double alpha) {
+      final centre = Offset(cx, cy);
+      canvas.drawCircle(
+        centre,
+        r,
+        Paint()
+          ..shader = RadialGradient(colors: [
+            color.withValues(alpha: alpha),
+            color.withValues(alpha: 0),
+          ]).createShader(Rect.fromCircle(center: centre, radius: r)),
+      );
+    }
+
+    final drift = math.sin(t * math.pi * 2);
+    final drift2 = math.cos(t * math.pi * 2);
+    final a = dark ? 0.34 : 0.20;
+    blob(w * (0.88 + 0.05 * drift), h * 0.02, w * 0.62, const Color(0xFF17B98A),
+        a);
+    blob(w * (0.05 + 0.04 * drift2), h * 0.30, w * 0.55, AppColors.amberLight,
+        dark ? 0.22 : 0.16);
+    blob(w * (0.75 + 0.04 * drift2), h * 0.95, w * 0.58,
+        const Color(0xFF0E8A6B), a * 0.8);
+    blob(w * 0.35, h * (0.62 + 0.03 * drift), w * 0.45, AppColors.amber,
+        dark ? 0.14 : 0.08);
+  }
+
+  @override
+  bool shouldRepaint(_AuroraPainter old) => old.t != t || old.dark != dark;
+}
+
+/// Mini chat bubbles gently rising and fading — the bot at work.
+class FloatingBubbles extends StatefulWidget {
+  const FloatingBubbles({super.key, this.count = 7});
+  final int count;
+  @override
+  State<FloatingBubbles> createState() => _FloatingBubblesState();
+}
+
+class _FloatingBubblesState extends State<FloatingBubbles>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: const Duration(seconds: 9))
+        ..repeat();
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (context, _) =>
+            CustomPaint(painter: _BubblesPainter(_c.value, widget.count)),
+      ),
+    );
+  }
+}
+
+class _BubblesPainter extends CustomPainter {
+  _BubblesPainter(this.t, this.count);
+  final double t;
+  final int count;
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (var i = 0; i < count; i++) {
+      final seed = (i * 0.618) % 1.0;
+      final p = (t * (0.7 + seed * 0.6) + seed) % 1.0;
+      final x = size.width * (0.08 + 0.84 * ((seed * 7.3) % 1.0)) +
+          math.sin((p + seed) * math.pi * 4) * 8;
+      final y = size.height * (1.05 - p * 1.15);
+      final r = 7.0 + seed * 13;
+      final fade = math.sin(p * math.pi).clamp(0.0, 1.0);
+      final rect = Rect.fromLTWH(x - r, y - r * 0.72, r * 2, r * 1.44);
+      final bubble = RRect.fromRectAndCorners(
+        rect,
+        topLeft: Radius.circular(r * 0.72),
+        topRight: Radius.circular(r * 0.72),
+        bottomLeft: Radius.circular(r * 0.72),
+        bottomRight: Radius.circular(r * 0.22),
+      );
+      canvas.drawRRect(
+        bubble,
+        Paint()
+          ..color = (i.isEven ? Colors.white : AppColors.amberLight)
+              .withValues(alpha: 0.16 * fade),
+      );
+      canvas.drawRRect(
+        bubble,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..color = Colors.white.withValues(alpha: 0.35 * fade),
+      );
+      for (var d = 0; d < 3; d++) {
+        canvas.drawCircle(
+          Offset(x - r * 0.42 + d * r * 0.42, y),
+          r * 0.11,
+          Paint()..color = Colors.white.withValues(alpha: 0.55 * fade),
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BubblesPainter old) => old.t != t;
 }
 
 /// Live status dot; [alarm] turns it rust and gently pulsing.
