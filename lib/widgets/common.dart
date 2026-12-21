@@ -8,6 +8,7 @@ IconData businessIcon(BusinessType type) => switch (type) {
       BusinessType.school => Icons.school_rounded,
       BusinessType.clinic => Icons.local_hospital_rounded,
       BusinessType.restaurant => Icons.restaurant_rounded,
+      BusinessType.shop => Icons.storefront_rounded,
     };
 
 Color categoryColor(String category) {

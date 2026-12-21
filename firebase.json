@@ -1,6 +1,5 @@
 {
   "hosting": {
-    "site": "fahad-ai-chatbot",
     "public": "build/web",
     "ignore": [
       "firebase.json",

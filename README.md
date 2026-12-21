@@ -8,17 +8,23 @@ bot still needs to learn.
 Built by [Fahad Riaz](https://github.com/fahadRiaz008) as part of a
 series of detailed Flutter web systems.
 
-## Signature design — Switchboard 3D
+## Signature design — Mera Counter
 
-Every system in the series has its own living identity. This one's is
-**Switchboard**: a vintage telephone exchange — each bot is a line with a brass jack and amber lamp, knowledge plugs in on sagging signal-red cables (CustomPainter + spring sway) that glow when an answer travels down the line, the live preview sits on a perspective-tilted ivory handset panel, leads drop as punched brass-edged tickets and analytics read on needle gauges.
+Bright, friendly and easy for non-technical owners: sky blue, mango,
+leaf green and tomato, chunky 3D-clay counter scene, white rounded
+cards and big tiles — My Answers, Try My Bot, Customers, This Week.
+No generic AI theme.
 
-Theme: enamel green, brass, bakelite and ivory — deliberately distinct from
-the emerald Inventory system and the teal Phintech LMS.
+## Make it yours (sellable)
+
+In **My Shop** every owner writes their own business name, owner
+name, business type (school / clinic / restaurant / shop), bot name,
+greeting and bot colour, with a live preview. Choices and answers
+persist in the browser, so each buyer gets their own bot.
 
 ## Features
 
-- **Three ready-made businesses** — School (Bright Future School,
+- **Four ready-made businesses** (school, clinic, restaurant, shop) — School (Bright Future School,
   bot "Nova"), Clinic (CarePoint Clinic, bot "Cura") and Restaurant
   (Zaiqa House, bot "Zaiqa"), each with its own greeting, suggested
   questions and seeded knowledge base. Switch anytime; the whole

@@ -182,7 +182,7 @@ class _ChatScreenState extends State<ChatScreen> {
               Container(
                 width: 46,
                 height: 46,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: AppColors.accentGradient,
                 ),
@@ -338,7 +338,7 @@ class _ChatScreenState extends State<ChatScreen> {
           Container(
             width: 30,
             height: 30,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: AppColors.accentGradient,
             ),
@@ -434,8 +434,8 @@ class _ChatScreenState extends State<ChatScreen> {
                 Positioned.fill(
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(24),
-                    child: SwitchboardBoard(
-                        height: 190, intensity: _typing ? 2.6 : 1),
+                    child:
+                        CounterScene(height: 190, intensity: _typing ? 2.6 : 1),
                   ),
                 ),
                 Padding(
@@ -444,7 +444,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Pill(
-                          label: 'Line inspector',
+                          label: 'Bot details',
                           color: Colors.white,
                           icon: Icons.psychology_rounded),
                       const SizedBox(height: 70),

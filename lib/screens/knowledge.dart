@@ -50,7 +50,7 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Knowledge Base',
+                  const Text('My Answers',
                       style:
                           TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 3),

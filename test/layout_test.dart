@@ -16,7 +16,7 @@ void main() {
     testWidgets('dashboard has no overflow at ${width.toInt()}px',
         (tester) async {
       await pumpAt(tester, Size(width, 780));
-      expect(find.textContaining('is answering for'), findsOneWidget);
+      expect(find.textContaining('Assalam o alaikum'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -30,27 +30,27 @@ void main() {
 
       await tester.tap(find.byIcon(Icons.menu_book_rounded).last);
       await tester.pump(const Duration(milliseconds: 600));
-      expect(find.text('Knowledge Base'), findsOneWidget);
+      expect(find.text('My Answers'), findsWidgets);
       expect(tester.takeException(), isNull);
 
       await tester.tap(find.byIcon(Icons.insights_rounded).last);
       await tester.pump(const Duration(milliseconds: 600));
-      expect(find.text('Analytics'), findsOneWidget);
+      expect(find.text('This Week'), findsWidgets);
       expect(tester.takeException(), isNull);
 
-      await tester.tap(find.byIcon(Icons.tune_rounded).last);
+      await tester.tap(find.byIcon(Icons.storefront_rounded).last);
       await tester.pump(const Duration(milliseconds: 600));
-      expect(find.text('Bot Settings'), findsOneWidget);
+      expect(find.text('My Shop'), findsWidgets);
       expect(tester.takeException(), isNull);
     });
   }
 
   testWidgets('desktop layout shows sidebar + line inspector', (tester) async {
     await pumpAt(tester, const Size(1440, 900));
-    expect(find.text('Switchboard'), findsOneWidget);
-    await tester.tap(find.text('Live Chat').first);
+    expect(find.text('Mera Counter'), findsWidgets);
+    await tester.tap(find.text('Try My Bot').first);
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('Line inspector'), findsOneWidget);
+    expect(find.text('Bot details'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

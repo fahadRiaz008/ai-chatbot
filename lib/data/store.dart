@@ -1,4 +1,10 @@
+import 'dart:convert';
+import 'dart:ui' show Color;
+
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../core/theme.dart';
 
 import '../brain/chat_brain.dart';
 import 'models.dart';
@@ -9,6 +15,7 @@ import 'models.dart';
 class ChatbotStore extends ChangeNotifier {
   ChatbotStore({ChatBrain brain = const ChatBrain()}) : _brain = brain {
     _seed();
+    _restore();
   }
 
   final ChatBrain _brain;
@@ -34,12 +41,105 @@ class ChatbotStore extends ChangeNotifier {
   void selectBusiness(String id) {
     if (activeBusinessId == id) return;
     activeBusinessId = id;
+    AppColors.primary = Color(activeBusiness.colorValue);
+    _save();
     notifyListeners();
   }
 
   void updateBusiness(Business business) {
+    AppColors.primary = Color(business.colorValue);
+    _save();
     notifyListeners();
   }
+
+  /// Owner customization + answers persist on this device/browser,
+  /// so a buyer can make the bot their own and it stays saved.
+  Future<void> _restore() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString('mera_counter_v1');
+      if (raw == null) return;
+      final data = jsonDecode(raw) as Map<String, dynamic>;
+      for (final item in (data['businesses'] as List? ?? [])) {
+        final m = item as Map<String, dynamic>;
+        final matches = businesses.where((b) => b.id == m['id']);
+        if (matches.isEmpty) continue;
+        final b = matches.first;
+        b
+          ..name = m['name'] ?? b.name
+          ..botName = m['botName'] ?? b.botName
+          ..tagline = m['tagline'] ?? b.tagline
+          ..greeting = m['greeting'] ?? b.greeting
+          ..ownerName = m['ownerName'] ?? b.ownerName
+          ..colorValue = m['colorValue'] ?? b.colorValue
+          ..type = BusinessType.values
+              .firstWhere((t) => t.name == m['type'], orElse: () => b.type);
+      }
+      final savedKb = data['knowledge'] as List?;
+      if (savedKb != null && savedKb.isNotEmpty) {
+        knowledge
+          ..clear()
+          ..addAll(savedKb.map((item) {
+            final m = item as Map<String, dynamic>;
+            return KnowledgeEntry(
+              id: m['id'],
+              businessId: m['businessId'],
+              category: m['category'],
+              question: m['question'],
+              answer: m['answer'],
+              keywords: List<String>.from(m['keywords'] ?? []),
+              enabled: m['enabled'] ?? true,
+              timesUsed: m['timesUsed'] ?? 0,
+            );
+          }));
+      }
+      activeBusinessId = data['active'] ?? activeBusinessId;
+      if (!businesses.any((b) => b.id == activeBusinessId)) {
+        activeBusinessId = businesses.first.id;
+      }
+      AppColors.primary = Color(activeBusiness.colorValue);
+      notifyListeners();
+    } catch (_) {/* demo seed stays */}
+  }
+
+  Future<void> _save() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+          'mera_counter_v1',
+          jsonEncode({
+            'active': activeBusinessId,
+            'businesses': [
+              for (final b in businesses)
+                {
+                  'id': b.id,
+                  'name': b.name,
+                  'botName': b.botName,
+                  'tagline': b.tagline,
+                  'greeting': b.greeting,
+                  'ownerName': b.ownerName,
+                  'colorValue': b.colorValue,
+                  'type': b.type.name,
+                }
+            ],
+            'knowledge': [
+              for (final e in knowledge)
+                {
+                  'id': e.id,
+                  'businessId': e.businessId,
+                  'category': e.category,
+                  'question': e.question,
+                  'answer': e.answer,
+                  'keywords': e.keywords,
+                  'enabled': e.enabled,
+                  'timesUsed': e.timesUsed,
+                }
+            ],
+          }));
+    } catch (_) {}
+  }
+
+  void _persist() => _save();
 
   // ---- Knowledge base CRUD -------------------------------------------
 
@@ -62,19 +162,25 @@ class ChatbotStore extends ChangeNotifier {
           .toList(),
     );
     knowledge.add(entry);
+    _persist();
     notifyListeners();
     return entry;
   }
 
-  void updateKnowledge(KnowledgeEntry entry) => notifyListeners();
+  void updateKnowledge(KnowledgeEntry entry) {
+    _persist();
+    notifyListeners();
+  }
 
   void deleteKnowledge(String id) {
     knowledge.removeWhere((e) => e.id == id);
+    _persist();
     notifyListeners();
   }
 
   void toggleKnowledge(String id, bool enabled) {
     knowledge.firstWhere((e) => e.id == id).enabled = enabled;
+    _persist();
     notifyListeners();
   }
 
@@ -242,6 +348,7 @@ class ChatbotStore extends ChangeNotifier {
         name: 'Bright Future School',
         tagline: 'Admissions, fees and campus life — answered instantly.',
         botName: 'Nova',
+        colorValue: 0xFFF59E0B,
         greeting: 'Assalam-o-Alaikum! I am Nova, the Bright Future School '
             'assistant. Ask me about admissions, fees, timings or transport.',
         suggestedQuestions: const [
@@ -257,7 +364,9 @@ class ChatbotStore extends ChangeNotifier {
         name: 'CarePoint Clinic',
         tagline: 'Appointments, doctors and services — answered instantly.',
         botName: 'Cura',
-        greeting: 'Hello! I am Cura from CarePoint Clinic. I can help you '
+        colorValue: 0xFF178A55,
+        greeting:
+            'Assalam o alaikum! I am Cura from CarePoint Clinic. I can help you '
             'book an appointment, check doctor timings or lab services.',
         suggestedQuestions: const [
           'How do I book an appointment?',
@@ -272,13 +381,31 @@ class ChatbotStore extends ChangeNotifier {
         name: 'Zaiqa House Restaurant',
         tagline: 'Menu, reservations and delivery — answered instantly.',
         botName: 'Zaiqa',
-        greeting: 'Welcome to Zaiqa House! I am Zaiqa, your host. Ask me '
+        colorValue: 0xFFE5483B,
+        greeting:
+            'Assalam o alaikum! Welcome to Zaiqa House! I am Zaiqa, your host. Ask me '
             'about our menu, table booking or home delivery.',
         suggestedQuestions: const [
           'Can I book a table for tonight?',
           'What is on the menu?',
           'Do you deliver at home?',
           'Any offers today?',
+        ],
+      ),
+      Business(
+        id: 'shop',
+        type: BusinessType.shop,
+        name: 'City Mobile Shop',
+        tagline: 'Prices, stock and orders — answered instantly.',
+        botName: 'Shop Dost',
+        colorValue: 0xFF0284C7,
+        greeting: 'Assalam o alaikum! I am Shop Dost from City Mobile '
+            'Shop. Ask me about prices, stock or home delivery.',
+        suggestedQuestions: const [
+          'What is the price of Samsung A15?',
+          'Is it in stock?',
+          'Do you deliver at home?',
+          'Any discount today?',
         ],
       ),
     ]);
@@ -512,6 +639,38 @@ class ChatbotStore extends ChangeNotifier {
         ['birthday', 'party', 'hall', 'event', 'booking'],
         15);
 
+    kb(
+        'shop',
+        'Prices',
+        'What is the price of Samsung A15?',
+        'Samsung A15 is Rs 42,999 with one year warranty.',
+        ['price', 'samsung', 'a15', 'cost'],
+        18);
+    kb(
+        'shop',
+        'Stock',
+        'Is it in stock?',
+        'Yes, it is in stock. You can visit the shop or order for home delivery.',
+        ['stock', 'available'],
+        12);
+    kb(
+        'shop',
+        'Delivery',
+        'Do you deliver at home?',
+        'Yes, same-day delivery in the city. Delivery charges are Rs 300.',
+        ['deliver', 'delivery', 'home'],
+        9);
+    kb(
+        'shop',
+        'Offers',
+        'Any discount today?',
+        'Today there is Rs 1,000 off on selected phones. Visit the shop for details.',
+        ['discount', 'offer', 'sale'],
+        7);
+    kb('shop','Timings','What are shop timings?','Shop is open 10 AM to 10 PM, Monday to Saturday.',['timing','open','hours'],10);
+    kb('shop','Warranty','Is there warranty?','Yes, one year official warranty on new phones.',['warranty','guarantee'],8);
+    kb('shop','Payment','Can I pay in installments?','Yes, easy installments are available on selected phones. Visit the shop with your CNIC.',['installment','qist','pay'],6);
+    kb('shop','Repair','Do you repair phones?','Yes, screen and battery repair is available. Most repairs are done the same day.',['repair','screen','battery'],5);
     _seedConversations();
   }
 

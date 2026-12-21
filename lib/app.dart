@@ -31,12 +31,12 @@ class _NavItem {
 }
 
 const _navItems = [
-  _NavItem('Dashboard', Icons.dashboard_rounded),
-  _NavItem('Live Chat', Icons.chat_bubble_rounded),
-  _NavItem('Knowledge', Icons.menu_book_rounded),
-  _NavItem('Chats', Icons.forum_rounded),
-  _NavItem('Analytics', Icons.insights_rounded),
-  _NavItem('Settings', Icons.tune_rounded),
+  _NavItem('Home', Icons.home_rounded),
+  _NavItem('Try My Bot', Icons.chat_bubble_rounded),
+  _NavItem('My Answers', Icons.menu_book_rounded),
+  _NavItem('Customers', Icons.people_rounded),
+  _NavItem('This Week', Icons.insights_rounded),
+  _NavItem('My Shop', Icons.storefront_rounded),
 ];
 
 class StudioShell extends StatefulWidget {
@@ -126,7 +126,8 @@ class _StudioShellState extends State<StudioShell> {
           ),
         ],
       ),
-      child: Icon(Icons.cable_rounded, color: Colors.white, size: size * 0.55),
+      child: Icon(Icons.storefront_rounded,
+          color: Colors.white, size: size * 0.55),
     );
   }
 
@@ -136,7 +137,7 @@ class _StudioShellState extends State<StudioShell> {
     return Container(
       width: 264,
       decoration: const BoxDecoration(
-        color: AppColors.bgDeep,
+        color: Colors.white,
         border: Border(right: BorderSide(color: AppColors.stroke)),
       ),
       child: SafeArea(
@@ -153,7 +154,7 @@ class _StudioShellState extends State<StudioShell> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Switchboard',
+                        Text('Mera Counter',
                             style: TextStyle(
                                 fontSize: 17, fontWeight: FontWeight.w800)),
                         Text('AI Chatbot for Business',
@@ -167,7 +168,7 @@ class _StudioShellState extends State<StudioShell> {
             ),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 12),
-              child: SwitchboardBoard(height: 86),
+              child: CounterScene(height: 110),
             ),
             Expanded(
               child: ListView(
@@ -195,15 +196,15 @@ class _StudioShellState extends State<StudioShell> {
                     Row(
                       children: [
                         Icon(businessIcon(business.type),
-                            color: Colors.white, size: 19),
+                            color: AppColors.primary, size: 19),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(business.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.ink,
+                                  fontWeight: FontWeight.w800,
                                   fontSize: 13.5)),
                         ),
                       ],
@@ -214,7 +215,7 @@ class _StudioShellState extends State<StudioShell> {
                       '${analytics.knowledgeCount} facts · '
                       '${analytics.unansweredQuestions.length} to teach',
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.85),
+                        color: AppColors.muted,
                         fontSize: 12,
                       ),
                     ),
@@ -334,7 +335,7 @@ class _StudioShellState extends State<StudioShell> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('AI Chatbot for Business',
+                const Text('Mera Counter',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style:
@@ -395,12 +396,12 @@ class _StudioShellState extends State<StudioShell> {
         child: Container(
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color: AppColors.bgDeep,
+            color: Colors.white,
             borderRadius: BorderRadius.circular(999),
             border: Border.all(color: AppColors.stroke),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.5),
+                color: Colors.black.withValues(alpha: 0.12),
                 blurRadius: 22,
                 offset: const Offset(0, 10),
               ),
@@ -421,7 +422,7 @@ class _StudioShellState extends State<StudioShell> {
     final selected = _index == i;
     final item = _navItems[i];
     // Short labels keep 360px clean.
-    const shortLabels = ['Home', 'Chat', 'Teach', 'Chats', 'Stats', 'Bot'];
+    const shortLabels = ['Home', 'Try', 'Answers', 'People', 'Week', 'Shop'];
     return InkWell(
       onTap: () => _go(i),
       borderRadius: BorderRadius.circular(999),

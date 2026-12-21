@@ -1,13 +1,14 @@
 /// Core domain models for the AI Chatbot studio.
 library;
 
-enum BusinessType { school, clinic, restaurant }
+enum BusinessType { school, clinic, restaurant, shop }
 
 extension BusinessTypeLabel on BusinessType {
   String get label => switch (this) {
         BusinessType.school => 'School',
         BusinessType.clinic => 'Clinic',
         BusinessType.restaurant => 'Restaurant',
+        BusinessType.shop => 'Shop',
       };
 }
 
@@ -20,15 +21,19 @@ class Business {
     required this.greeting,
     required this.botName,
     required this.suggestedQuestions,
+    this.ownerName = 'Fahad',
+    this.colorValue = 0xFFF59E0B,
   });
 
   final String id;
-  final BusinessType type;
+  BusinessType type;
   String name;
   String tagline;
   String greeting;
   String botName;
   final List<String> suggestedQuestions;
+  String ownerName;
+  int colorValue;
 }
 
 /// One teachable fact: a topic/question the bot can answer.

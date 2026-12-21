@@ -37,7 +37,7 @@ class ConversationsScreen extends StatelessWidget {
             child: EmptyState(
               icon: Icons.forum_rounded,
               title: 'Quiet so far',
-              message: 'Open Live Chat and be the first customer.',
+              message: 'Try My Bot and be the first customer.',
             ),
           )
         else
@@ -232,7 +232,7 @@ class AnalyticsScreen extends StatelessWidget {
     return ListView(
       padding: EdgeInsets.fromLTRB(isWide ? 28 : 16, 20, isWide ? 28 : 16, 110),
       children: [
-        const Text('Analytics',
+        const Text('This Week',
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
         const SizedBox(height: 3),
         Text(
@@ -502,6 +502,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late TextEditingController _botName;
   late TextEditingController _tagline;
   late TextEditingController _greeting;
+  late TextEditingController _owner;
+  BusinessType? _type;
+  int? _color;
   String? _loadedBusinessId;
 
   ChatbotStore get store => widget.store;
@@ -514,6 +517,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _botName = TextEditingController(text: business.botName);
     _tagline = TextEditingController(text: business.tagline);
     _greeting = TextEditingController(text: business.greeting);
+    _owner = TextEditingController(text: business.ownerName);
+    _type = business.type;
+    _color = business.colorValue;
   }
 
   @override
@@ -525,18 +531,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return ListView(
       padding: EdgeInsets.fromLTRB(isWide ? 28 : 16, 20, isWide ? 28 : 16, 110),
       children: [
-        const Text('Bot Settings',
+        const Text('My Shop',
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
         const SizedBox(height: 3),
         const Text(
-          'Business profile, greeting and the AI engine behind the bot.',
+          'Apna business likho — naam, rang aur jawab sab tumhara. Jo yahan badlo ge, bot mein wahi dikhega aur save bhi rahega.',
           style: TextStyle(color: AppColors.muted, fontSize: 13.5),
         ),
         const SizedBox(height: 18),
         ScrollReveal(
           child: SectionCard(
-            title: 'Business profile',
-            subtitle: 'Shown to customers in the chat widget',
+            title: 'Make it yours',
+            subtitle: 'Ye sab customer ko chat mein dikhta hai',
             child: Column(
               children: [
                 Wrap(
@@ -569,11 +575,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   final fields = [
                     TextField(
                       controller: _name,
+                      onChanged: (_) => setState(() {}),
                       decoration:
                           const InputDecoration(labelText: 'Business name'),
                     ),
                     TextField(
                       controller: _botName,
+                      onChanged: (_) => setState(() {}),
                       decoration: const InputDecoration(labelText: 'Bot name'),
                     ),
                   ];
@@ -598,6 +606,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: _greeting,
+                  onChanged: (_) => setState(() {}),
                   maxLines: 3,
                   decoration: const InputDecoration(
                     labelText: 'Greeting message',
@@ -605,11 +614,122 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     helperStyle: TextStyle(color: AppColors.faint),
                   ),
                 ),
+                const SizedBox(height: 12),
+                TextField(
+                    controller: _owner,
+                    decoration: const InputDecoration(
+                        labelText: 'Your name (owner)',
+                        helperText:
+                            'Home screen par Assalam o alaikum ke sath dikhega')),
+                const SizedBox(height: 14),
+                const Text('Business type',
+                    style:
+                        TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                const SizedBox(height: 8),
+                Wrap(spacing: 8, runSpacing: 8, children: [
+                  for (final t in BusinessType.values)
+                    ChoiceChip(
+                        avatar: Icon(businessIcon(t),
+                            size: 17,
+                            color: _type == t ? Colors.white : AppColors.muted),
+                        label: Text(t.label),
+                        selected: _type == t,
+                        selectedColor: Color(_color ?? business.colorValue),
+                        labelStyle: TextStyle(
+                            color: _type == t ? Colors.white : AppColors.text,
+                            fontWeight: FontWeight.w700),
+                        onSelected: (_) => setState(() => _type = t)),
+                ]),
+                const SizedBox(height: 14),
+                const Text('Bot colour',
+                    style:
+                        TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                const SizedBox(height: 8),
+                Wrap(spacing: 10, runSpacing: 10, children: [
+                  for (final c in const [
+                    0xFFF59E0B,
+                    0xFF178A55,
+                    0xFFE5483B,
+                    0xFF0284C7,
+                    0xFF7C3AED,
+                    0xFFDB2777,
+                    0xFF0F766E,
+                    0xFF111827
+                  ])
+                    InkWell(
+                        onTap: () => setState(() => _color = c),
+                        borderRadius: BorderRadius.circular(999),
+                        child: Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                                color: Color(c),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                    color: _color == c
+                                        ? AppColors.ink
+                                        : Colors.white,
+                                    width: _color == c ? 3.5 : 2),
+                                boxShadow: [
+                                  BoxShadow(
+                                      color: Color(c).withValues(alpha: 0.4),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 4))
+                                ]),
+                            child: _color == c
+                                ? const Icon(Icons.check_rounded,
+                                    color: Colors.white)
+                                : null)),
+                ]),
+                const SizedBox(height: 16),
+                Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                        color: AppColors.sky.withValues(alpha: 0.55),
+                        borderRadius: BorderRadius.circular(20)),
+                    child: Row(children: [
+                      CircleAvatar(
+                          radius: 24,
+                          backgroundColor: Color(_color ?? business.colorValue),
+                          child: Icon(businessIcon(_type ?? business.type),
+                              color: Colors.white)),
+                      const SizedBox(width: 12),
+                      Expanded(
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                            Text(
+                                _name.text.isEmpty ? business.name : _name.text,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w800, fontSize: 16)),
+                            Text(
+                                '${_botName.text.isEmpty ? business.botName : _botName.text} · Online, replies instantly',
+                                style: const TextStyle(
+                                    color: AppColors.muted, fontSize: 12.5)),
+                            const SizedBox(height: 6),
+                            Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 9),
+                                decoration: const BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.only(
+                                        topLeft: Radius.circular(4),
+                                        topRight: Radius.circular(16),
+                                        bottomLeft: Radius.circular(16),
+                                        bottomRight: Radius.circular(16))),
+                                child: Text(
+                                    _greeting.text.isEmpty
+                                        ? business.greeting
+                                        : _greeting.text,
+                                    style: const TextStyle(fontSize: 13))),
+                          ])),
+                    ])),
                 const SizedBox(height: 18),
                 Align(
                   alignment: Alignment.centerLeft,
                   child: GradientButton(
-                    label: 'Save profile',
+                    label: 'Save my shop',
                     icon: Icons.save_rounded,
                     onPressed: () {
                       business
@@ -620,12 +740,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ? business.botName
                             : _botName.text.trim()
                         ..tagline = _tagline.text.trim()
-                        ..greeting = _greeting.text.trim();
+                        ..greeting = _greeting.text.trim()
+                        ..ownerName = _owner.text.trim().isEmpty
+                            ? business.ownerName
+                            : _owner.text.trim()
+                        ..type = _type ?? business.type
+                        ..colorValue = _color ?? business.colorValue;
                       store.updateBusiness(business);
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Bot profile saved. '
-                              'Open Live Chat to see it.'),
+                          content:
+                              Text('Save ho gaya! Try My Bot mein dekh lo.'),
                         ),
                       );
                     },
@@ -638,7 +763,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         const SizedBox(height: 20),
         ScrollReveal(
           child: SectionCard(
-            title: 'AI engine',
+            title: 'Bot ka dimagh',
             subtitle: 'How answers are generated',
             trailing: Pill(
               label: AiApiConfig.isConfigured ? 'Remote API' : 'Demo brain',

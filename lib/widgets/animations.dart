@@ -4,15 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 
-/// Signature "Switchboard" motion system for this app.
-///
-/// A vintage telephone exchange, not a generic AI theme: each bot is
-/// a line on an enamel board with a brass jack and amber lamp,
-/// knowledge plugs in on sagging signal-red cables that sway with
-/// spring physics and glow when an answer travels down the line,
-/// leads drop as punched tickets and analytics read on needle
-/// gauges. Plus the portfolio soft scroll reveal (fade + 56px rise,
-/// easeOutCubic) on cards and sections.
+/// Mera Counter motion: friendly clay scene, soft scroll reveal.
 
 /// Portfolio-style soft scroll reveal: hidden until it scrolls into
 /// view, then glides up with a fade (56px rise, easeOutCubic) — the
@@ -247,15 +239,15 @@ class _SignalLampState extends State<SignalLamp>
 /// The switchboard itself: rows of brass jacks and lamps with sagging
 /// signal-red cables swaying between them. [intensity] > 1 makes the
 /// cables glow and sway faster — an answer travelling down the line.
-class SwitchboardBoard extends StatefulWidget {
-  const SwitchboardBoard({super.key, this.height = 170, this.intensity = 1});
+class CounterScene extends StatefulWidget {
+  const CounterScene({super.key, this.height = 170, this.intensity = 1});
   final double height;
   final double intensity;
   @override
-  State<SwitchboardBoard> createState() => _SwitchboardBoardState();
+  State<CounterScene> createState() => _CounterSceneState();
 }
 
-class _SwitchboardBoardState extends State<SwitchboardBoard>
+class _CounterSceneState extends State<CounterScene>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
@@ -287,98 +279,67 @@ class _BoardPainter extends CustomPainter {
   _BoardPainter({required this.t, required this.intensity});
   final double t;
   final double intensity;
-
-  // Jack grid: 5 columns x 2 rows (fractions of size).
-  static const _cols = [0.10, 0.30, 0.50, 0.70, 0.90];
-  static const _rows = [0.24, 0.72];
-  // Cable runs: (colA,rowA) -> (colB,rowB), knowledge into a line.
-  static const _cables = <(int, int, int, int)>[
-    (0, 0, 2, 1),
-    (1, 0, 3, 1),
-    (4, 0, 2, 1),
-    (0, 1, 3, 0),
-  ];
-
-  Offset _jack(Size s, int c, int r) =>
-      Offset(_cols[c] * s.width, _rows[r] * s.height);
-
   @override
   void paint(Canvas canvas, Size size) {
-    // Cables first, under the jacks: quadratic sag + spring sway.
-    for (var i = 0; i < _cables.length; i++) {
-      final (ca, ra, cb, rb) = _cables[i];
-      final from = _jack(size, ca, ra);
-      final to = _jack(size, cb, rb);
-      final sway = math.sin(t * math.pi * 2 * intensity + i * 1.9) *
-          7 *
-          intensity.clamp(0.6, 2.0);
-      final sag = 26 + (to.dx - from.dx).abs() * 0.16;
-      final mid =
-          Offset((from.dx + to.dx) / 2 + sway, math.max(from.dy, to.dy) + sag);
-      final path = Path()
-        ..moveTo(from.dx, from.dy)
-        ..quadraticBezierTo(mid.dx, mid.dy, to.dx, to.dy);
-      final hot = intensity > 1.2;
-      canvas.drawPath(
-        path,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = hot ? 6 : 4.5
-          ..strokeCap = StrokeCap.round
-          ..color = AppColors.signalRed.withValues(alpha: hot ? 0.95 : 0.8)
-          ..maskFilter =
-              hot ? const MaskFilter.blur(BlurStyle.normal, 5) : null,
-      );
-      // A bright pulse travelling down the cable when answering.
-      if (hot) {
-        final phase = (t * 2.2 + i * 0.3) % 1.0;
-        final metric = path.computeMetrics().first;
-        final pos = metric.getTangentForOffset(metric.length * phase)?.position;
-        if (pos != null) {
-          canvas.drawCircle(
-              pos,
-              4.5,
-              Paint()
-                ..color = AppColors.lamp
-                ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
-        }
-      }
+    final bob = math.sin(t * math.pi * 2) * 3 * intensity;
+    // sun + cloud
+    canvas.drawCircle(Offset(size.width * 0.86, 34 + bob), 20,
+        Paint()..color = AppColors.mango);
+    final cloud = Paint()..color = Colors.white;
+    canvas.drawCircle(Offset(size.width * 0.12, 36 - bob), 18, cloud);
+    canvas.drawCircle(Offset(size.width * 0.17, 30 - bob), 24, cloud);
+    canvas.drawCircle(Offset(size.width * 0.22, 38 - bob), 16, cloud);
+    // building
+    final bx = size.width * 0.30,
+        bw = size.width * 0.40,
+        by = size.height * 0.30,
+        bh = size.height * 0.42;
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromLTWH(bx, by, bw, bh), const Radius.circular(14)),
+        Paint()..color = const Color(0xFFFFE8C2));
+    final roof = Path()
+      ..moveTo(bx - 12, by + 4)
+      ..lineTo(bx + bw / 2, by - size.height * 0.20)
+      ..lineTo(bx + bw + 12, by + 4)
+      ..close();
+    canvas.drawPath(roof, Paint()..color = AppColors.tomato);
+    for (var i = 0; i < 3; i++) {
+      canvas.drawRRect(
+          RRect.fromRectAndRadius(
+              Rect.fromLTWH(bx + 16 + i * (bw - 44) / 2, by + 18, 24, 26),
+              const Radius.circular(6)),
+          Paint()..color = AppColors.skyDeep.withValues(alpha: 0.75));
     }
-    // Jacks + lamps.
-    for (var r = 0; r < _rows.length; r++) {
-      for (var c = 0; c < _cols.length; c++) {
-        final centre = _jack(size, c, r);
-        final radius = math.min(size.width, size.height) * 0.075 + 7;
-        final jackPaint = Paint()
-          ..shader = RadialGradient(
-            center: const Alignment(-0.4, -0.4),
-            colors: const [
-              AppColors.brassLight,
-              AppColors.brass,
-              Color(0xFF7A5C22)
-            ],
-          ).createShader(Rect.fromCircle(center: centre, radius: radius));
-        canvas.drawCircle(
-            centre + const Offset(0, 3),
-            radius,
-            Paint()
-              ..color = Colors.black.withValues(alpha: 0.4)
-              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5));
-        canvas.drawCircle(centre, radius, jackPaint);
-        canvas.drawCircle(
-            centre, radius * 0.42, Paint()..color = AppColors.bakelite);
-        // Lamp above each jack, breathing amber.
-        final breathe =
-            0.55 + 0.45 * math.sin(t * math.pi * 2 + (c + r * 5) * 1.4);
-        final lampCentre = centre + Offset(0, -radius - 11);
-        canvas.drawCircle(
-            lampCentre,
-            5.5,
-            Paint()
-              ..color = AppColors.lamp.withValues(alpha: breathe)
-              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7));
-        canvas.drawCircle(lampCentre, 3.2, Paint()..color = AppColors.lamp);
-      }
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromLTWH(bx + bw / 2 - 15, by + bh - 42, 30, 42),
+            const Radius.circular(10)),
+        Paint()..color = AppColors.leaf);
+    // counter
+    final cy = size.height * 0.78;
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromLTWH(size.width * 0.18, cy, size.width * 0.64, 16),
+            const Radius.circular(8)),
+        Paint()..color = AppColors.mango);
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromLTWH(size.width * 0.22, cy + 16, size.width * 0.56,
+                size.height * 0.14),
+            const Radius.circular(10)),
+        Paint()..color = Colors.white);
+    canvas.drawCircle(Offset(size.width * 0.5, cy - 6 + bob), 9,
+        Paint()..color = AppColors.tomato);
+    // plants
+    for (final x in [0.14, 0.86]) {
+      canvas.drawCircle(
+          Offset(size.width * x, cy + 8), 14, Paint()..color = AppColors.leaf);
+      canvas.drawRRect(
+          RRect.fromRectAndRadius(
+              Rect.fromLTWH(size.width * x - 10, cy + 16, 20, 18),
+              const Radius.circular(5)),
+          Paint()..color = AppColors.tomato);
     }
   }
 
@@ -387,7 +348,6 @@ class _BoardPainter extends CustomPainter {
       old.t != t || old.intensity != intensity;
 }
 
-/// Ivory handset panel: perspective-tilted plate for the live preview.
 class HandsetPanel extends StatelessWidget {
   const HandsetPanel({super.key, required this.child});
   final Widget child;
@@ -401,9 +361,9 @@ class HandsetPanel extends StatelessWidget {
         ..rotateY(0.03),
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.ivory,
+          color: Colors.white,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.brass, width: 2),
+          border: Border.all(color: AppColors.stroke, width: 1.5),
           boxShadow: [
             BoxShadow(
                 color: Colors.black.withValues(alpha: 0.45),
@@ -505,7 +465,7 @@ class PunchedTicket extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.ivory,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: AppColors.brass, width: 1.6),
         boxShadow: [

@@ -30,6 +30,8 @@ class DashboardScreen extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(isWide ? 28 : 16, 20, isWide ? 28 : 16, 110),
       children: [
         _hero(context, business),
+        const SizedBox(height: 16),
+        _bigTiles(context, business, analytics),
         const SizedBox(height: 20),
         LayoutBuilder(builder: (context, constraints) {
           final columns = constraints.maxWidth >= 900
@@ -85,8 +87,7 @@ class DashboardScreen extends StatelessWidget {
         ScrollReveal(
           child: SectionCard(
             title: 'Choose your business',
-            subtitle:
-                'One studio, three ready-made bots. Pick one and test it live.',
+            subtitle: 'Pick a ready bot, then make it your own in My Shop.',
             child: LayoutBuilder(builder: (context, constraints) {
               final columns = constraints.maxWidth >= 760 ? 3 : 1;
               final itemWidth =
@@ -114,7 +115,7 @@ class DashboardScreen extends StatelessWidget {
               subtitle: 'What customers ask ${business.botName} most',
               trailing: TextButton(
                 onPressed: () => onNavigate(4),
-                child: const Text('Analytics'),
+                child: const Text('This Week'),
               ),
               child: analytics.topTopics.isEmpty
                   ? const EmptyState(
@@ -226,6 +227,83 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
+  Widget _bigTiles(BuildContext context, Business business, dynamic analytics) {
+    final items = <(IconData, String, String, Color, int)>[
+      (
+        Icons.chat_bubble_rounded,
+        'My Answers',
+        '${analytics.knowledgeCount} saved replies',
+        AppColors.mango,
+        2
+      ),
+      (
+        Icons.play_circle_fill_rounded,
+        'Try My Bot',
+        'Test your replies',
+        AppColors.skyDeep,
+        1
+      ),
+      (
+        Icons.people_rounded,
+        'Customers',
+        '${analytics.totalConversations} chats',
+        AppColors.leaf,
+        3
+      ),
+      (
+        Icons.calendar_month_rounded,
+        'This Week',
+        '${analytics.answeredPercent.round()}% answered',
+        AppColors.tomato,
+        4
+      ),
+    ];
+    return LayoutBuilder(builder: (context, c) {
+      final cols = c.maxWidth >= 760 ? 4 : 2;
+      final w = (c.maxWidth - (cols - 1) * 12) / cols;
+      return Wrap(spacing: 12, runSpacing: 12, children: [
+        for (final (icon, label, sub, color, index) in items)
+          SizedBox(
+              width: w,
+              child: ScrollReveal(
+                  child: InkWell(
+                onTap: () => onNavigate(index),
+                borderRadius: BorderRadius.circular(22),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 118),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(22),
+                      boxShadow: [
+                        BoxShadow(
+                            color: color.withValues(alpha: 0.18),
+                            blurRadius: 18,
+                            offset: const Offset(0, 8))
+                      ]),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                            padding: const EdgeInsets.all(11),
+                            decoration: BoxDecoration(
+                                color: color.withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(16)),
+                            child: Icon(icon, color: color, size: 28)),
+                        const SizedBox(height: 10),
+                        Text(label,
+                            style: const TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.w800)),
+                        Text(sub,
+                            style: const TextStyle(
+                                color: AppColors.muted, fontSize: 12.5)),
+                      ]),
+                ),
+              ))),
+      ]);
+    });
+  }
+
   Widget _hero(BuildContext context, Business business) {
     final isWide = MediaQuery.sizeOf(context).width >= 700;
     return FadeSlideIn(
@@ -235,7 +313,7 @@ class DashboardScreen extends StatelessWidget {
           borderRadius: BorderRadius.circular(26),
           boxShadow: [
             BoxShadow(
-              color: AppColors.violet.withValues(alpha: 0.45),
+              color: AppColors.skyDeep.withValues(alpha: 0.18),
               blurRadius: 34,
               offset: const Offset(0, 16),
             ),
@@ -248,7 +326,7 @@ class DashboardScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(26),
                 child: Opacity(
                   opacity: 0.85,
-                  child: SwitchboardBoard(height: isWide ? 230 : 300),
+                  child: CounterScene(height: isWide ? 230 : 300),
                 ),
               ),
             ),
@@ -262,25 +340,25 @@ class DashboardScreen extends StatelessWidget {
                     runSpacing: 8,
                     children: [
                       const Pill(
-                        label: 'Switchboard Exchange',
-                        color: Colors.white,
-                        icon: Icons.cable_rounded,
+                        label: 'Bot Live',
+                        color: AppColors.leaf,
+                        icon: Icons.circle,
                       ),
                       Pill(
                         label: AiApiConfig.modeLabel,
                         color: AppColors.cyan,
-                        icon: Icons.memory_rounded,
+                        icon: Icons.smart_toy_rounded,
                       ),
                     ],
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    '${business.botName} is answering for\n${business.name}',
+                    'Assalam o alaikum, ${business.ownerName}!\n${business.name} ka bot live hai',
                     style: TextStyle(
                       fontSize: isWide ? 32 : 25,
                       fontWeight: FontWeight.w800,
                       height: 1.15,
-                      color: Colors.white,
+                      color: AppColors.ink,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -289,7 +367,7 @@ class DashboardScreen extends StatelessWidget {
                     child: Text(
                       business.tagline,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.85),
+                        color: AppColors.muted,
                         fontSize: 14.5,
                         height: 1.45,
                       ),
@@ -301,18 +379,18 @@ class DashboardScreen extends StatelessWidget {
                     runSpacing: 10,
                     children: [
                       GradientButton(
-                        label: 'Test live chat',
+                        label: 'Try My Bot',
                         icon: Icons.chat_bubble_rounded,
                         onPressed: () => onNavigate(1),
                       ),
                       OutlinedButton.icon(
                         onPressed: () => onNavigate(2),
                         icon: const Icon(Icons.menu_book_rounded, size: 18),
-                        label: const Text('Teach the bot'),
+                        label: const Text('My Answers'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          side: BorderSide(
-                              color: Colors.white.withValues(alpha: 0.5)),
+                          foregroundColor: AppColors.ink,
+                          backgroundColor: Colors.white,
+                          side: const BorderSide(color: AppColors.stroke),
                           padding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 13),
                           shape: RoundedRectangleBorder(
@@ -374,13 +452,9 @@ class DashboardScreen extends StatelessWidget {
                       color: Colors.white, size: 22),
                 ),
                 const Spacer(),
-                SignalLamp(alarm: !selected, size: 11),
-                const SizedBox(width: 8),
-                BrassJack(size: 30, live: selected),
-                const SizedBox(width: 8),
                 if (selected)
                   const Pill(
-                      label: 'Line live',
+                      label: 'Live',
                       color: AppColors.mint,
                       icon: Icons.bolt_rounded),
               ],
@@ -393,8 +467,7 @@ class DashboardScreen extends StatelessWidget {
                     fontSize: 15.5, fontWeight: FontWeight.w700)),
             const SizedBox(height: 3),
             Text(
-              '${business.type.label} · Bot "${business.botName}" · '
-              '$count knowledge entries',
+              '${business.type.label} · Bot "${business.botName}" · $count answers',
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: AppColors.muted, fontSize: 12.5),
