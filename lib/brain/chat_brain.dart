@@ -1,0 +1,366 @@
+import '../data/models.dart';
+
+/// Optional remote-AI hook, OFF by default.
+///
+/// The demo brain below runs fully locally — no paid API, no secrets.
+/// To plug a real model in later, build with:
+///   flutter run -d chrome \
+///     --dart-define=AI_API_KEY=... \
+///     --dart-define=AI_API_ENDPOINT=https://... \
+///     --dart-define=AI_MODEL=...
+/// and implement [RemoteAiResponder] with your provider's HTTP call.
+/// The key is read only from the build environment, never hard-coded.
+abstract final class AiApiConfig {
+  static const apiKey = String.fromEnvironment('AI_API_KEY');
+  static const endpoint = String.fromEnvironment('AI_API_ENDPOINT');
+  static const model = String.fromEnvironment('AI_MODEL');
+  static bool get isConfigured => apiKey.isNotEmpty && endpoint.isNotEmpty;
+  static String get modeLabel =>
+      isConfigured ? 'Remote AI API (configured)' : 'Local demo brain';
+}
+
+/// Anything that can turn a user message into a bot reply.
+abstract interface class ChatResponder {
+  BrainReply respond(
+    String input, {
+    required Business business,
+    required List<KnowledgeEntry> knowledge,
+    KnowledgeEntry? lastMatched,
+  });
+}
+
+/// Structured stub for a real LLM provider. Intentionally not wired to
+/// any paid service: until an endpoint + key are supplied via
+/// --dart-define and an HTTP implementation is added, [ChatBrain]
+/// answers locally and this class is never called.
+class RemoteAiResponder implements ChatResponder {
+  const RemoteAiResponder();
+
+  @override
+  BrainReply respond(
+    String input, {
+    required Business business,
+    required List<KnowledgeEntry> knowledge,
+    KnowledgeEntry? lastMatched,
+  }) {
+    throw StateError(
+      'Remote AI is not configured. Build with '
+      '--dart-define=AI_API_KEY and --dart-define=AI_API_ENDPOINT, '
+      'then implement the provider call here.',
+    );
+  }
+}
+
+class BrainReply {
+  const BrainReply({
+    required this.text,
+    required this.intent,
+    required this.confidence,
+    required this.answered,
+    this.matchedEntry,
+    this.quickReplies = const [],
+  });
+
+  final String text;
+  final String intent;
+
+  /// 0..1 — how sure the brain is about the match.
+  final double confidence;
+  final bool answered;
+  final KnowledgeEntry? matchedEntry;
+  final List<String> quickReplies;
+}
+
+/// Smart local rule-based brain: intent detection + keyword scoring
+/// over the business knowledge base, synonym expansion, phrase bonus,
+/// conversation-context follow-ups and a graceful unanswered fallback
+/// that feeds the Analytics "teach the bot" list.
+class ChatBrain implements ChatResponder {
+  const ChatBrain();
+
+  /// Below this confidence the bot admits it does not know.
+  static const answerThreshold = 0.38;
+
+  static const _stopwords = {
+    'the',
+    'a',
+    'an',
+    'is',
+    'are',
+    'was',
+    'were',
+    'do',
+    'does',
+    'did',
+    'can',
+    'could',
+    'you',
+    'your',
+    'yours',
+    'me',
+    'my',
+    'i',
+    'we',
+    'please',
+    'tell',
+    'about',
+    'what',
+    'which',
+    'how',
+    'when',
+    'where',
+    'who',
+    'whom',
+    'there',
+    'this',
+    'that',
+    'it',
+    'its',
+    'for',
+    'to',
+    'of',
+    'in',
+    'on',
+    'at',
+    'and',
+    'or',
+    'with',
+    'from',
+    'have',
+    'has',
+    'any',
+    'get',
+    'give',
+    'want',
+    'need',
+    'know',
+    'sir',
+    'madam',
+  };
+
+  /// Everyday words customers use, mapped to knowledge-base vocabulary.
+  static const _synonyms = <String, List<String>>{
+    'cost': ['fee', 'fees', 'price', 'charges'],
+    'price': ['fee', 'fees', 'charges', 'cost'],
+    'charges': ['fee', 'fees', 'price'],
+    'timing': ['time', 'timings', 'hours', 'open'],
+    'timings': ['time', 'hours', 'open'],
+    'open': ['timings', 'hours', 'time'],
+    'close': ['timings', 'hours', 'time'],
+    'admission': ['admissions', 'enroll', 'enrollment', 'join'],
+    'enroll': ['admission', 'admissions'],
+    'join': ['admission', 'admissions', 'enroll'],
+    'appointment': ['book', 'booking', 'visit', 'doctor'],
+    'book': ['appointment', 'booking', 'reserve', 'reservation'],
+    'reserve': ['booking', 'reservation', 'table'],
+    'table': ['reservation', 'booking'],
+    'menu': ['food', 'dishes', 'items'],
+    'food': ['menu', 'dishes'],
+    'delivery': ['deliver', 'home'],
+    'location': ['address', 'where', 'located'],
+    'address': ['location', 'located'],
+    'phone': ['contact', 'number', 'call'],
+    'contact': ['phone', 'number', 'call'],
+    'discount': ['offer', 'offers', 'deal'],
+    'offer': ['discount', 'deal'],
+    'scholarship': ['discount', 'concession'],
+    'transport': ['bus', 'van', 'pick'],
+    'bus': ['transport'],
+  };
+
+  static const _followUpMarkers = {
+    'and',
+    'also',
+    'what about',
+    'how about',
+    'more',
+    'else',
+    'then',
+    'it',
+    'that',
+    'this',
+    'them',
+    'those',
+    'same',
+  };
+
+  static String normalize(String input) => input
+      .toLowerCase()
+      .replaceAll(RegExp(r"[^a-z0-9\s]"), ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+
+  static List<String> tokenize(String input) => normalize(input)
+      .split(' ')
+      .where((t) => t.isNotEmpty && !_stopwords.contains(t))
+      .toList();
+
+  /// Tokens plus their synonyms, de-duplicated.
+  static Set<String> expand(Iterable<String> tokens) {
+    final out = <String>{};
+    for (final t in tokens) {
+      out.add(t);
+      out.addAll(_synonyms[t] ?? const []);
+      // Light stemming: fees->fee, timings->timing, classes->class.
+      if (t.length > 3 && t.endsWith('s')) {
+        out.add(t.substring(0, t.length - 1));
+      }
+    }
+    return out;
+  }
+
+  @override
+  BrainReply respond(
+    String input, {
+    required Business business,
+    required List<KnowledgeEntry> knowledge,
+    KnowledgeEntry? lastMatched,
+  }) {
+    final raw = normalize(input);
+    final tokens = tokenize(input);
+    final expanded = expand(tokens);
+
+    // Built-in conversational intents.
+    if (_matchesAny(raw, const [
+      'hi',
+      'hello',
+      'hey',
+      'assalam',
+      'salam',
+      'good morning',
+      'good afternoon',
+      'good evening',
+    ])) {
+      return BrainReply(
+        text: business.greeting,
+        intent: 'Greeting',
+        confidence: 0.97,
+        answered: true,
+        quickReplies: business.suggestedQuestions.take(3).toList(),
+      );
+    }
+    if (_matchesAny(raw, const ['thank', 'thanks', 'shukriya', 'great'])) {
+      return BrainReply(
+        text: "You're welcome! Is there anything else about "
+            '${business.name} I can help you with?',
+        intent: 'Thanks',
+        confidence: 0.95,
+        answered: true,
+        quickReplies: business.suggestedQuestions.take(3).toList(),
+      );
+    }
+    if (_matchesAny(raw, const ['bye', 'goodbye', 'allah hafiz', 'see you'])) {
+      return BrainReply(
+        text: 'Goodbye, and thank you for chatting with '
+            '${business.name}. We hope to see you soon!',
+        intent: 'Goodbye',
+        confidence: 0.95,
+        answered: true,
+      );
+    }
+    if (_matchesAny(raw, const ['human', 'agent', 'real person', 'staff'])) {
+      return const BrainReply(
+        text: 'Of course — a member of our team can help you directly. '
+            'Please share your name and phone number here, or call us '
+            'during opening hours and mention this chat.',
+        intent: 'Human handoff',
+        confidence: 0.9,
+        answered: true,
+      );
+    }
+
+    final isFollowUp = lastMatched != null &&
+        (_followUpMarkers.any(raw.contains) || tokens.length <= 3);
+
+    KnowledgeEntry? best;
+    var bestScore = 0.0;
+    for (final entry in knowledge.where((e) => e.enabled)) {
+      var score = 0.0;
+      final keywords = entry.keywords.map(normalize).toList();
+      for (final keyword in keywords) {
+        if (keyword.contains(' ')) {
+          if (raw.contains(keyword)) score += 3.5; // exact phrase
+        } else if (tokens.contains(keyword)) {
+          score += 2.2; // exact keyword the customer typed
+        } else if (expanded.contains(keyword)) {
+          score += 1.4; // synonym / stem match
+        }
+      }
+      // Overlap with the entry's own question wording.
+      final questionTokens = tokenize(entry.question).toSet();
+      score += tokens.where(questionTokens.contains).length * 0.7;
+      // Category word typed directly, e.g. "fees".
+      if (expanded.contains(normalize(entry.category))) score += 1.2;
+      // Context: a short follow-up stays on the previous topic.
+      if (isFollowUp && entry.category == lastMatched.category) {
+        score += 1.6;
+        if (entry.id == lastMatched.id) score += 0.8;
+      }
+      // "How much is it?" style follow-up leans to pricing topics.
+      if (isFollowUp &&
+          (raw.contains('how much') || raw.contains('price')) &&
+          _isPricing(entry.category)) {
+        score += 3.4;
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        best = entry;
+      }
+    }
+
+    final confidence = bestScore <= 0 ? 0.0 : bestScore / (bestScore + 3.2);
+    if (best == null || confidence < answerThreshold) {
+      return BrainReply(
+        text: "I'm sorry, I don't have an answer for that yet — I've "
+            'noted your question for the ${business.name} team so they '
+            'can teach me. Meanwhile, I can help with these topics:',
+        intent: 'Unanswered',
+        confidence: confidence,
+        answered: false,
+        quickReplies: business.suggestedQuestions.take(3).toList(),
+      );
+    }
+
+    return BrainReply(
+      text: best.answer,
+      intent: best.category,
+      confidence: confidence.clamp(0.0, 0.99),
+      answered: true,
+      matchedEntry: best,
+      quickReplies: _relatedQuestions(best, knowledge),
+    );
+  }
+
+  bool _matchesAny(String raw, List<String> phrases) {
+    final padded = ' $raw ';
+    return phrases.any((p) => padded.contains(' $p ') || raw.startsWith(p));
+  }
+
+  bool _isPricing(String category) {
+    final c = category.toLowerCase();
+    return c.contains('fee') ||
+        c.contains('pric') ||
+        c.contains('charge') ||
+        c.contains('billing');
+  }
+
+  List<String> _relatedQuestions(
+    KnowledgeEntry matched,
+    List<KnowledgeEntry> knowledge,
+  ) {
+    final related = knowledge
+        .where((e) =>
+            e.enabled && e.id != matched.id && e.category == matched.category)
+        .map((e) => e.question)
+        .take(2)
+        .toList();
+    if (related.length < 3) {
+      related.addAll(knowledge
+          .where((e) => e.enabled && e.id != matched.id)
+          .map((e) => e.question)
+          .where((q) => !related.contains(q))
+          .take(3 - related.length));
+    }
+    return related.take(3).toList();
+  }
+}
