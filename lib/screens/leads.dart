@@ -17,24 +17,24 @@ enum CustomersSection { chats, leads, widget }
 
 extension CustomersSectionLabel on CustomersSection {
   String get label => switch (this) {
-        CustomersSection.chats => 'Chats',
-        CustomersSection.leads => 'Leads',
-        CustomersSection.widget => 'Website widget',
-      };
+    CustomersSection.chats => 'Chats',
+    CustomersSection.leads => 'Leads',
+    CustomersSection.widget => 'Website widget',
+  };
 
   IconData get icon => switch (this) {
-        CustomersSection.chats => Icons.forum_rounded,
-        CustomersSection.leads => Icons.person_add_alt_1_rounded,
-        CustomersSection.widget => Icons.widgets_rounded,
-      };
+    CustomersSection.chats => Icons.forum_rounded,
+    CustomersSection.leads => Icons.person_add_alt_1_rounded,
+    CustomersSection.widget => Icons.widgets_rounded,
+  };
 }
 
 Color leadStatusColor(LeadStatus status) => switch (status) {
-      LeadStatus.newLead => AppColors.amber,
-      LeadStatus.contacted => AppColors.cyan,
-      LeadStatus.qualified => AppColors.emerald,
-      LeadStatus.closed => AppColors.slate,
-    };
+  LeadStatus.newLead => AppColors.amber,
+  LeadStatus.contacted => AppColors.cyan,
+  LeadStatus.qualified => AppColors.emerald,
+  LeadStatus.closed => AppColors.slate,
+};
 
 /// Animated follow-up pipeline: New → Contacted → Qualified →
 /// Closed, with a glowing progress line that fills as leads move.
@@ -149,10 +149,7 @@ class LeadPipeline extends StatelessWidget {
             shape: BoxShape.circle,
             gradient: active
                 ? LinearGradient(
-                    colors: [
-                      Color.lerp(color, Colors.white, 0.18)!,
-                      color,
-                    ],
+                    colors: [Color.lerp(color, Colors.white, 0.18)!, color],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   )
@@ -220,58 +217,64 @@ class _LeadsSectionState extends State<LeadsSection> {
   Widget build(BuildContext context) {
     final business = store.activeBusiness;
     final stats = store.leadStatsFor(business.id);
-    final visible =
-        store.searchLeads(business.id, query: _query, status: _status);
+    final visible = store.searchLeads(
+      business.id,
+      query: _query,
+      status: _status,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        LayoutBuilder(builder: (context, constraints) {
-          final columns = constraints.maxWidth >= 760 ? 4 : 2;
-          final itemWidth =
-              (constraints.maxWidth - (columns - 1) * 12) / columns;
-          final cards = [
-            StatCard(
-              icon: Icons.person_add_alt_1_rounded,
-              label: 'Total leads',
-              value: stats.total.toDouble(),
-              format: (v) => v.round().toString(),
-              color: AppColors.emerald,
-              caption: 'captured by the widget',
-            ),
-            StatCard(
-              icon: Icons.schedule_rounded,
-              label: 'New waiting',
-              value: stats.newCount.toDouble(),
-              format: (v) => v.round().toString(),
-              color: AppColors.amber,
-              caption: 'reply to these first',
-            ),
-            StatCard(
-              icon: Icons.verified_rounded,
-              label: 'Qualified',
-              value: stats.qualified.toDouble(),
-              format: (v) => v.round().toString(),
-              color: AppColors.cyan,
-              caption: 'serious customers',
-            ),
-            StatCard(
-              icon: Icons.trending_up_rounded,
-              label: 'Conversion',
-              value: stats.conversionPercent,
-              format: (v) => '${v.round()}%',
-              color: AppColors.rust,
-              caption: 'qualified or closed',
-            ),
-          ];
-          return Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              for (final card in cards) SizedBox(width: itemWidth, child: card),
-            ],
-          );
-        }),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = constraints.maxWidth >= 760 ? 4 : 2;
+            final itemWidth =
+                (constraints.maxWidth - (columns - 1) * 12) / columns;
+            final cards = [
+              StatCard(
+                icon: Icons.person_add_alt_1_rounded,
+                label: 'Total leads',
+                value: stats.total.toDouble(),
+                format: (v) => v.round().toString(),
+                color: AppColors.emerald,
+                caption: 'captured by the widget',
+              ),
+              StatCard(
+                icon: Icons.schedule_rounded,
+                label: 'New waiting',
+                value: stats.newCount.toDouble(),
+                format: (v) => v.round().toString(),
+                color: AppColors.amber,
+                caption: 'reply to these first',
+              ),
+              StatCard(
+                icon: Icons.verified_rounded,
+                label: 'Qualified',
+                value: stats.qualified.toDouble(),
+                format: (v) => v.round().toString(),
+                color: AppColors.cyan,
+                caption: 'serious customers',
+              ),
+              StatCard(
+                icon: Icons.trending_up_rounded,
+                label: 'Conversion',
+                value: stats.conversionPercent,
+                format: (v) => '${v.round()}%',
+                color: AppColors.rust,
+                caption: 'qualified or closed',
+              ),
+            ];
+            return Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                for (final card in cards)
+                  SizedBox(width: itemWidth, child: card),
+              ],
+            );
+          },
+        ),
         const SizedBox(height: 16),
         ScrollReveal(
           child: SectionCard(
@@ -377,10 +380,7 @@ class _LeadsSectionState extends State<LeadsSection> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: LinearGradient(
-                  colors: [
-                    Color.lerp(color, Colors.white, 0.22)!,
-                    color,
-                  ],
+                  colors: [Color.lerp(color, Colors.white, 0.22)!, color],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -421,7 +421,9 @@ class _LeadsSectionState extends State<LeadsSection> {
                       Text(
                         timeLabel(lead.createdAt),
                         style: const TextStyle(
-                            color: AppColors.faint, fontSize: 12),
+                          color: AppColors.faint,
+                          fontSize: 12,
+                        ),
                       ),
                     ],
                   ),
@@ -442,7 +444,9 @@ class _LeadsSectionState extends State<LeadsSection> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                              color: AppColors.muted, fontSize: 13),
+                            color: AppColors.muted,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                     ],
@@ -454,7 +458,10 @@ class _LeadsSectionState extends State<LeadsSection> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                          color: AppColors.muted, fontSize: 13, height: 1.4),
+                        color: AppColors.muted,
+                        fontSize: 13,
+                        height: 1.4,
+                      ),
                     ),
                   ],
                   const SizedBox(height: 10),
@@ -490,8 +497,10 @@ class _LeadsSectionState extends State<LeadsSection> {
                 PopupMenuButton<String>(
                   tooltip: 'Lead actions',
                   color: AppColors.cardSoft,
-                  icon: const Icon(Icons.more_vert_rounded,
-                      color: AppColors.muted),
+                  icon: const Icon(
+                    Icons.more_vert_rounded,
+                    color: AppColors.muted,
+                  ),
                   onSelected: (value) {
                     if (value == 'delete') {
                       _confirmDelete(context, lead);
@@ -525,8 +534,11 @@ class _LeadsSectionState extends State<LeadsSection> {
                       value: 'delete',
                       child: Row(
                         children: [
-                          Icon(Icons.delete_outline_rounded,
-                              size: 17, color: AppColors.rust),
+                          Icon(
+                            Icons.delete_outline_rounded,
+                            size: 17,
+                            color: AppColors.rust,
+                          ),
                           SizedBox(width: 9),
                           Text('Delete lead'),
                         ],
@@ -558,7 +570,8 @@ class _LeadsSectionState extends State<LeadsSection> {
       builder: (context) => AlertDialog(
         title: const Text('Delete this lead?'),
         content: Text(
-            '${lead.name} (${lead.contact}) will be removed from your leads.'),
+          '${lead.name} (${lead.contact}) will be removed from your leads.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -637,16 +650,20 @@ class _LeadsSectionState extends State<LeadsSection> {
                     const SizedBox(height: 12),
                     Row(
                       children: [
-                        const Icon(Icons.error_outline_rounded,
-                            color: AppColors.rust, size: 17),
+                        const Icon(
+                          Icons.error_outline_rounded,
+                          color: AppColors.rust,
+                          size: 17,
+                        ),
                         const SizedBox(width: 7),
                         Expanded(
                           child: Text(
                             error!,
                             style: const TextStyle(
-                                color: AppColors.rust,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600),
+                              color: AppColors.rust,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ],
@@ -683,7 +700,8 @@ class _LeadsSectionState extends State<LeadsSection> {
                 if (lead != null && context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                        content: Text('${lead.name} added to your leads.')),
+                      content: Text('${lead.name} added to your leads.'),
+                    ),
                   );
                 }
               },
@@ -767,7 +785,8 @@ class _WidgetSectionState extends State<WidgetSection> {
     _inputController.clear();
     setState(() {
       _messages.add(
-          ChatMessage(sender: Sender.user, text: text, at: DateTime.now()));
+        ChatMessage(sender: Sender.user, text: text, at: DateTime.now()),
+      );
       _typing = true;
     });
     _scrollChatToEnd();
@@ -783,15 +802,17 @@ class _WidgetSectionState extends State<WidgetSection> {
       setState(() {
         _typing = false;
         _lastIntent = reply.answered ? reply.intent : _lastIntent;
-        _messages.add(ChatMessage(
-          sender: Sender.bot,
-          text: reply.text,
-          at: DateTime.now(),
-          intent: reply.intent,
-          confidence: reply.confidence,
-          answered: reply.answered,
-          quickReplies: reply.quickReplies,
-        ));
+        _messages.add(
+          ChatMessage(
+            sender: Sender.bot,
+            text: reply.text,
+            at: DateTime.now(),
+            intent: reply.intent,
+            confidence: reply.confidence,
+            answered: reply.answered,
+            quickReplies: reply.quickReplies,
+          ),
+        );
       });
       _scrollChatToEnd();
     });
@@ -818,33 +839,37 @@ class _WidgetSectionState extends State<WidgetSection> {
     setState(() {
       _showCallback = false;
       _callbackError = null;
-      _messages.add(ChatMessage(
-        sender: Sender.bot,
-        text:
-            'Thank you, ${lead.name}! Your number is saved — ${business.name} will call you back shortly.',
-        at: DateTime.now(),
-        intent: 'Lead captured',
-        confidence: 1,
-      ));
+      _messages.add(
+        ChatMessage(
+          sender: Sender.bot,
+          text:
+              'Thank you, ${lead.name}! Your number is saved — ${business.name} will call you back shortly.',
+          at: DateTime.now(),
+          intent: 'Lead captured',
+          confidence: 1,
+        ),
+      );
     });
     _callbackName.clear();
     _callbackContact.clear();
     _scrollChatToEnd();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-          content:
-              Text('Lead saved: ${lead.name} is now in Customers → Leads.')),
+        content: Text('Lead saved: ${lead.name} is now in Customers → Leads.'),
+      ),
     );
   }
 
   Future<void> _copySnippet() async {
     await Clipboard.setData(
-        ClipboardData(text: store.embedSnippetFor(business)));
+      ClipboardData(text: store.embedSnippetFor(business)),
+    );
     if (!mounted) return;
     setState(() => _copied = true);
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-          content: Text('Embed code copied — paste it before </body>.')),
+        content: Text('Embed code copied — paste it before </body>.'),
+      ),
     );
     Timer(const Duration(seconds: 2), () {
       if (mounted) setState(() => _copied = false);
@@ -862,26 +887,24 @@ class _WidgetSectionState extends State<WidgetSection> {
         ScrollReveal(child: _snippetCard()),
       ],
     );
-    return LayoutBuilder(builder: (context, constraints) {
-      if (constraints.maxWidth >= 900) {
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(flex: 6, child: preview),
-            const SizedBox(width: 18),
-            Expanded(flex: 5, child: controls),
-          ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= 900) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(flex: 6, child: preview),
+              const SizedBox(width: 18),
+              Expanded(flex: 5, child: controls),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [preview, const SizedBox(height: 16), controls],
         );
-      }
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          preview,
-          const SizedBox(height: 16),
-          controls,
-        ],
-      );
-    });
+      },
+    );
   }
 
   Widget _previewCard() {
@@ -892,8 +915,9 @@ class _WidgetSectionState extends State<WidgetSection> {
       trailing: Pill(
         label: settings.enabled ? 'Widget live' : 'Widget off',
         color: settings.enabled ? AppColors.mint : AppColors.slate,
-        icon:
-            settings.enabled ? Icons.public_rounded : Icons.public_off_rounded,
+        icon: settings.enabled
+            ? Icons.public_rounded
+            : Icons.public_off_rounded,
       ),
       child: _mockWebsite(),
     );
@@ -905,247 +929,273 @@ class _WidgetSectionState extends State<WidgetSection> {
         .toLowerCase()
         .replaceAll(RegExp(r'[^a-z0-9]+'), '')
         .trim();
-    return LayoutBuilder(builder: (context, constraints) {
-      final panelWidth = math.min(332.0, constraints.maxWidth - 24);
-      return Container(
-        height: 548,
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFFFFFDF8), AppColors.ivory, AppColors.bgDeep],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final panelWidth = math.min(332.0, constraints.maxWidth - 24);
+        return Container(
+          height: 548,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFFFFFDF8), AppColors.ivory, AppColors.bgDeep],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: AppColors.stroke),
+            boxShadow: AppColors.softShadow,
           ),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: AppColors.stroke),
-          boxShadow: AppColors.softShadow,
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(22),
-          child: Stack(
-            children: [
-              // Fake browser chrome + page content.
-              Positioned.fill(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 10),
-                      decoration: const BoxDecoration(
-                        color: AppColors.cardSoft,
-                        border:
-                            Border(bottom: BorderSide(color: AppColors.stroke)),
-                      ),
-                      child: Row(
-                        children: [
-                          for (final dot in const [
-                            AppColors.rust,
-                            AppColors.amberLight,
-                            AppColors.mint,
-                          ])
-                            Padding(
-                              padding: const EdgeInsets.only(right: 6),
-                              child: Container(
-                                width: 10,
-                                height: 10,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: dot.withValues(alpha: 0.85),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(22),
+            child: Stack(
+              children: [
+                // Fake browser chrome + page content.
+                Positioned.fill(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        decoration: const BoxDecoration(
+                          color: AppColors.cardSoft,
+                          border: Border(
+                            bottom: BorderSide(color: AppColors.stroke),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            for (final dot in const [
+                              AppColors.rust,
+                              AppColors.amberLight,
+                              AppColors.mint,
+                            ])
+                              Padding(
+                                padding: const EdgeInsets.only(right: 6),
+                                child: Container(
+                                  width: 10,
+                                  height: 10,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: dot.withValues(alpha: 0.85),
+                                  ),
                                 ),
                               ),
-                            ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: AppColors.card,
-                                borderRadius: BorderRadius.circular(999),
-                                border: Border.all(color: AppColors.stroke),
-                              ),
-                              child: Row(
-                                children: [
-                                  const Icon(Icons.lock_rounded,
-                                      size: 12, color: AppColors.mint),
-                                  const SizedBox(width: 6),
-                                  Expanded(
-                                    child: Text(
-                                      'www.$slug.com',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.card,
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(color: AppColors.stroke),
+                                ),
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.lock_rounded,
+                                      size: 12,
+                                      color: AppColors.mint,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Expanded(
+                                      child: Text(
+                                        'www.$slug.com',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
                                           color: AppColors.muted,
                                           fontSize: 12,
-                                          fontWeight: FontWeight.w600),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              BusinessBotMark(type: business.type, size: 40),
-                              const SizedBox(width: 11),
-                              Expanded(
-                                child: Text(
-                                  business.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppColors.heading(size: 17),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 14),
-                          Text(
-                            business.tagline,
-                            style: AppColors.display(size: 23),
-                          ),
-                          const SizedBox(height: 10),
-                          for (final widthFactor in const [0.92, 0.78, 0.55])
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: FractionallySizedBox(
-                                alignment: Alignment.centerLeft,
-                                widthFactor: widthFactor,
-                                child: Container(
-                                  height: 9,
-                                  decoration: BoxDecoration(
-                                    color: AppColors.stroke
-                                        .withValues(alpha: 0.75),
-                                    borderRadius: BorderRadius.circular(999),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 9,
-                            runSpacing: 9,
-                            children: [
-                              for (final question
-                                  in business.suggestedQuestions.take(3))
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 9),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.card,
-                                    borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(color: AppColors.stroke),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(businessIcon(business.type),
-                                          size: 15, color: accent),
-                                      const SizedBox(width: 7),
-                                      Flexible(
-                                        child: Text(
-                                          question,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                              fontSize: 12.5,
-                                              fontWeight: FontWeight.w600),
+                                          fontWeight: FontWeight.w600,
                                         ),
                                       ),
-                                    ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                BusinessBotMark(type: business.type, size: 40),
+                                const SizedBox(width: 11),
+                                Expanded(
+                                  child: Text(
+                                    business.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppColors.heading(size: 17),
                                   ),
                                 ),
-                            ],
+                              ],
+                            ),
+                            const SizedBox(height: 14),
+                            Text(
+                              business.tagline,
+                              style: AppColors.display(size: 23),
+                            ),
+                            const SizedBox(height: 10),
+                            for (final widthFactor in const [0.92, 0.78, 0.55])
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: FractionallySizedBox(
+                                  alignment: Alignment.centerLeft,
+                                  widthFactor: widthFactor,
+                                  child: Container(
+                                    height: 9,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.stroke.withValues(
+                                        alpha: 0.75,
+                                      ),
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 9,
+                              runSpacing: 9,
+                              children: [
+                                for (final question
+                                    in business.suggestedQuestions.take(3))
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 9,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.card,
+                                      borderRadius: BorderRadius.circular(14),
+                                      border: Border.all(
+                                        color: AppColors.stroke,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          businessIcon(business.type),
+                                          size: 15,
+                                          color: accent,
+                                        ),
+                                        const SizedBox(width: 7),
+                                        Flexible(
+                                          child: Text(
+                                            question,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontSize: 12.5,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (!settings.enabled)
+                  Positioned(
+                    left: 16,
+                    right: 16,
+                    bottom: 18,
+                    child: Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppColors.ink.withValues(alpha: 0.88),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: const Row(
+                        children: [
+                          Icon(
+                            Icons.public_off_rounded,
+                            color: AppColors.amberLight,
+                            size: 19,
+                          ),
+                          SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'Widget is switched off — visitors will not see the launcher.',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 13,
+                              ),
+                            ),
                           ),
                         ],
                       ),
                     ),
-                  ],
-                ),
-              ),
-              if (!settings.enabled)
-                Positioned(
-                  left: 16,
-                  right: 16,
-                  bottom: 18,
-                  child: Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: AppColors.ink.withValues(alpha: 0.88),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: const Row(
-                      children: [
-                        Icon(Icons.public_off_rounded,
-                            color: AppColors.amberLight, size: 19),
-                        SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            'Widget is switched off — visitors will not see the launcher.',
-                            style: TextStyle(color: Colors.white, fontSize: 13),
-                          ),
-                        ),
-                      ],
-                    ),
                   ),
-                ),
-              // Chat panel morphs open from the launcher corner.
-              if (settings.enabled)
-                AnimatedAlign(
-                  duration: const Duration(milliseconds: 420),
-                  curve: Curves.easeOutCubic,
-                  alignment: settings.position == WidgetPosition.right
-                      ? Alignment.bottomRight
-                      : Alignment.bottomLeft,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 88),
-                    child: AnimatedScale(
-                      scale: _open ? 1 : 0.72,
-                      alignment: settings.position == WidgetPosition.right
-                          ? Alignment.bottomRight
-                          : Alignment.bottomLeft,
-                      duration: const Duration(milliseconds: 420),
-                      curve: Curves.easeOutBack,
-                      child: AnimatedOpacity(
-                        opacity: _open ? 1 : 0,
-                        duration: const Duration(milliseconds: 300),
-                        child: IgnorePointer(
-                          ignoring: !_open,
-                          child: SizedBox(
-                            width: panelWidth,
-                            height: 424,
-                            child: _chatPanel(accent),
+                // Chat panel morphs open from the launcher corner.
+                if (settings.enabled)
+                  AnimatedAlign(
+                    duration: const Duration(milliseconds: 420),
+                    curve: Curves.easeOutCubic,
+                    alignment: settings.position == WidgetPosition.right
+                        ? Alignment.bottomRight
+                        : Alignment.bottomLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 88),
+                      child: AnimatedScale(
+                        scale: _open ? 1 : 0.72,
+                        alignment: settings.position == WidgetPosition.right
+                            ? Alignment.bottomRight
+                            : Alignment.bottomLeft,
+                        duration: const Duration(milliseconds: 420),
+                        curve: Curves.easeOutBack,
+                        child: AnimatedOpacity(
+                          opacity: _open ? 1 : 0,
+                          duration: const Duration(milliseconds: 300),
+                          child: IgnorePointer(
+                            ignoring: !_open,
+                            child: SizedBox(
+                              width: panelWidth,
+                              height: 424,
+                              child: _chatPanel(accent),
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              // Breathing launcher with pulse ring.
-              if (settings.enabled)
-                AnimatedAlign(
-                  duration: const Duration(milliseconds: 420),
-                  curve: Curves.easeOutCubic,
-                  alignment: settings.position == WidgetPosition.right
-                      ? Alignment.bottomRight
-                      : Alignment.bottomLeft,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: _launcher(accent),
+                // Breathing launcher with pulse ring.
+                if (settings.enabled)
+                  AnimatedAlign(
+                    duration: const Duration(milliseconds: 420),
+                    curve: Curves.easeOutCubic,
+                    alignment: settings.position == WidgetPosition.right
+                        ? Alignment.bottomRight
+                        : Alignment.bottomLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: _launcher(accent),
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   }
 
   Widget _launcher(Color accent) {
@@ -1179,7 +1229,9 @@ class _WidgetSectionState extends State<WidgetSection> {
                   ),
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.55), width: 1.4),
+                    color: Colors.white.withValues(alpha: 0.55),
+                    width: 1.4,
+                  ),
                   boxShadow: [
                     BoxShadow(
                       color: accent.withValues(alpha: 0.50),
@@ -1226,11 +1278,7 @@ class _WidgetSectionState extends State<WidgetSection> {
             ),
           ),
           if (!_open)
-            const Positioned(
-              right: -2,
-              top: -2,
-              child: LiveDot(size: 12),
-            ),
+            const Positioned(right: -2, top: -2, child: LiveDot(size: 12)),
         ],
       ),
     );
@@ -1334,7 +1382,9 @@ class _WidgetSectionState extends State<WidgetSection> {
                       child: Container(
                         margin: const EdgeInsets.only(bottom: 9),
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 11),
+                          horizontal: 14,
+                          vertical: 11,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.cardSoft,
                           borderRadius: BorderRadius.circular(16),
@@ -1360,15 +1410,20 @@ class _WidgetSectionState extends State<WidgetSection> {
                         padding: const EdgeInsets.only(right: 8),
                         child: ActionChip(
                           label: Text(question),
-                          avatar:
-                              Icon(Icons.bolt_rounded, size: 15, color: accent),
-                          side:
-                              BorderSide(color: accent.withValues(alpha: 0.40)),
+                          avatar: Icon(
+                            Icons.bolt_rounded,
+                            size: 15,
+                            color: accent,
+                          ),
+                          side: BorderSide(
+                            color: accent.withValues(alpha: 0.40),
+                          ),
                           backgroundColor: accent.withValues(alpha: 0.08),
                           labelStyle: TextStyle(
-                              color: accent,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700),
+                            color: accent,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
                           onPressed: () => _send(question),
                         ),
                       ),
@@ -1402,7 +1457,9 @@ class _WidgetSectionState extends State<WidgetSection> {
                           hintText: 'Ask ${business.botName}…',
                           isDense: true,
                           contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 15, vertical: 13),
+                            horizontal: 15,
+                            vertical: 13,
+                          ),
                         ),
                       ),
                     ),
@@ -1432,8 +1489,11 @@ class _WidgetSectionState extends State<WidgetSection> {
                               ),
                             ],
                           ),
-                          child: const Icon(Icons.arrow_upward_rounded,
-                              color: Colors.white, size: 19),
+                          child: const Icon(
+                            Icons.arrow_upward_rounded,
+                            color: Colors.white,
+                            size: 19,
+                          ),
                         ),
                       ),
                     ),
@@ -1461,10 +1521,7 @@ class _WidgetSectionState extends State<WidgetSection> {
             gradient: fromBot
                 ? null
                 : LinearGradient(
-                    colors: [
-                      Color.lerp(accent, Colors.white, 0.12)!,
-                      accent,
-                    ],
+                    colors: [Color.lerp(accent, Colors.white, 0.12)!, accent],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -1607,7 +1664,9 @@ class _WidgetSectionState extends State<WidgetSection> {
                     Text(
                       'Widget live on website',
                       style: TextStyle(
-                          fontWeight: FontWeight.w700, fontSize: 14.5),
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14.5,
+                      ),
                     ),
                     SizedBox(height: 2),
                     Text(
@@ -1628,8 +1687,10 @@ class _WidgetSectionState extends State<WidgetSection> {
             ],
           ),
           const SizedBox(height: 6),
-          const Text('Launcher position',
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+          const Text(
+            'Launcher position',
+            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+          ),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -1693,8 +1754,10 @@ class _WidgetSectionState extends State<WidgetSection> {
             ),
           ),
           const SizedBox(height: 14),
-          const Text('Accent colour',
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+          const Text(
+            'Accent colour',
+            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+          ),
           const SizedBox(height: 9),
           Wrap(
             spacing: 10,
@@ -1740,8 +1803,11 @@ class _WidgetSectionState extends State<WidgetSection> {
                         ],
                       ),
                       child: settings.accentColorValue == value
-                          ? const Icon(Icons.check_rounded,
-                              color: Colors.white, size: 19)
+                          ? const Icon(
+                              Icons.check_rounded,
+                              color: Colors.white,
+                              size: 19,
+                            )
                           : null,
                     ),
                   ),
@@ -1797,7 +1863,10 @@ class _WidgetSectionState extends State<WidgetSection> {
                     child: Text(
                       text,
                       style: const TextStyle(
-                          color: AppColors.muted, fontSize: 13.5, height: 1.4),
+                        color: AppColors.muted,
+                        fontSize: 13.5,
+                        height: 1.4,
+                      ),
                     ),
                   ),
                 ],
@@ -1839,9 +1908,12 @@ class _WidgetSectionState extends State<WidgetSection> {
           ),
           const SizedBox(height: 10),
           const Text(
-            'Demo note: replace YOUR-DOMAIN with the domain where widget.js is hosted. Settings and leads already save in this browser.',
-            style:
-                TextStyle(color: AppColors.faint, fontSize: 12, height: 1.45),
+            'Live widget: paste this code on any website and the mascot bubble appears bottom-right. Demo answers and callback leads save in the visitor browser for now.',
+            style: TextStyle(
+              color: AppColors.faint,
+              fontSize: 12,
+              height: 1.45,
+            ),
           ),
         ],
       ),

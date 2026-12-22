@@ -58,7 +58,9 @@ void main() {
       );
       expect(
         ChatbotStore.leadValidationError(
-            name: 'Ayesha Khan', contact: '0300-1234567'),
+          name: 'Ayesha Khan',
+          contact: '0300-1234567',
+        ),
         isNull,
       );
     });
@@ -67,8 +69,11 @@ void main() {
   group('lead capture and pipeline', () {
     test('every business is seeded with leads and widget settings', () {
       for (final business in store.businesses) {
-        expect(store.leadsFor(business.id).length, greaterThanOrEqualTo(4),
-            reason: business.id);
+        expect(
+          store.leadsFor(business.id).length,
+          greaterThanOrEqualTo(4),
+          reason: business.id,
+        );
         final settings = store.widgetSettingsFor(business.id);
         expect(settings.launcherLabel, isNotEmpty);
         expect(settings.welcomeText, contains(business.botName));
@@ -163,13 +168,19 @@ void main() {
     });
 
     test('search matches name, contact, interest and note', () {
-      expect(store.searchLeads('school', query: 'ayesha').single.name,
-          'Ayesha Khan');
-      expect(store.searchLeads('school', query: '5551234').single.name,
-          'Ayesha Khan');
+      expect(
+        store.searchLeads('school', query: 'ayesha').single.name,
+        'Ayesha Khan',
+      );
+      expect(
+        store.searchLeads('school', query: '5551234').single.name,
+        'Ayesha Khan',
+      );
       expect(store.searchLeads('school', query: 'fees').length, 2);
-      expect(store.searchLeads('school', query: 'gulberg').single.name,
-          'Muhammad Ali');
+      expect(
+        store.searchLeads('school', query: 'gulberg').single.name,
+        'Muhammad Ali',
+      );
       expect(store.searchLeads('school', query: 'no such person'), isEmpty);
     });
 
@@ -177,8 +188,11 @@ void main() {
       final newLeads = store.searchLeads('school', status: LeadStatus.newLead);
       expect(newLeads.length, 2);
       expect(newLeads.every((l) => l.status == LeadStatus.newLead), isTrue);
-      final newFees = store.searchLeads('school',
-          query: 'fees', status: LeadStatus.newLead);
+      final newFees = store.searchLeads(
+        'school',
+        query: 'fees',
+        status: LeadStatus.newLead,
+      );
       expect(newFees.single.name, 'Hira Shahid');
     });
   });
@@ -187,12 +201,13 @@ void main() {
     test('snippet carries business, bot, colour and position', () {
       final school = store.businesses.firstWhere((b) => b.id == 'school');
       final snippet = store.embedSnippetFor(school);
-      expect(snippet, contains('businessId: "school"'));
-      expect(snippet, contains('botName: "Nova"'));
-      expect(snippet, contains('accent: "#0B5D4E"'));
-      expect(snippet, contains('position: "right"'));
-      expect(snippet, contains('launcherLabel: "Chat with us"'));
-      expect(snippet, contains('widget.js'));
+      expect(snippet, contains('data-business="Bright Future School"'));
+      expect(snippet, contains('data-bot="Nova"'));
+      expect(snippet, contains('data-color="#0B5D4E"'));
+      expect(snippet, contains('data-position="right"'));
+      expect(snippet, contains('data-label="Chat with us"'));
+      expect(snippet, contains('https://fahad-ai-chatbot.web.app/widget.js'));
+      expect(snippet, isNot(contains('YOUR-DOMAIN')));
     });
 
     test('snippet follows settings changes and escapes quotes', () {
@@ -203,9 +218,9 @@ void main() {
         ..accentColorValue = 0xFFC98A1B;
       store.updateWidgetSettings('school');
       final snippet = store.embedSnippetFor(school);
-      expect(snippet, contains('position: "left"'));
-      expect(snippet, contains(r'launcherLabel: "Say \"hello\""'));
-      expect(snippet, contains('accent: "#C98A1B"'));
+      expect(snippet, contains('data-position="left"'));
+      expect(snippet, contains('data-label="Say &quot;hello&quot;"'));
+      expect(snippet, contains('data-color="#C98A1B"'));
       expect(settings.accentHex, '#C98A1B');
     });
   });
@@ -224,7 +239,9 @@ void main() {
       expect(restored.activeBusinessId, 'clinic');
       expect(restored.leadsFor('school').length, 5);
       expect(
-          restored.widgetSettingsFor('school').launcherLabel, 'Chat with us');
+        restored.widgetSettingsFor('school').launcherLabel,
+        'Chat with us',
+      );
     });
 
     test('saved leads and widget settings replace the seed', () async {

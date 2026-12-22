@@ -46,15 +46,16 @@ class ChatbotStore extends ChangeNotifier {
       leads.where((l) => l.businessId == businessId).toList()
         ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
-  WidgetSettings widgetSettingsFor(String businessId) =>
-      widgetSettings.putIfAbsent(businessId, () {
-        final business = businesses.firstWhere((b) => b.id == businessId);
-        return WidgetSettings(
-          welcomeText:
-              'Assalam o alaikum! I am ${business.botName} from ${business.name}. Ask me anything, or leave your number and we will call you back.',
-          accentColorValue: business.colorValue,
-        );
-      });
+  WidgetSettings widgetSettingsFor(
+    String businessId,
+  ) => widgetSettings.putIfAbsent(businessId, () {
+    final business = businesses.firstWhere((b) => b.id == businessId);
+    return WidgetSettings(
+      welcomeText:
+          'Assalam o alaikum! I am ${business.botName} from ${business.name}. Ask me anything, or leave your number and we will call you back.',
+      accentColorValue: business.colorValue,
+    );
+  });
 
   void selectBusiness(String id) {
     if (activeBusinessId == id) return;
@@ -90,26 +91,30 @@ class ChatbotStore extends ChangeNotifier {
           ..greeting = m['greeting'] ?? b.greeting
           ..ownerName = m['ownerName'] ?? b.ownerName
           ..colorValue = _premiumColor(m['colorValue'] ?? b.colorValue)
-          ..type = BusinessType.values
-              .firstWhere((t) => t.name == m['type'], orElse: () => b.type);
+          ..type = BusinessType.values.firstWhere(
+            (t) => t.name == m['type'],
+            orElse: () => b.type,
+          );
       }
       final savedKb = data['knowledge'] as List?;
       if (savedKb != null && savedKb.isNotEmpty) {
         knowledge
           ..clear()
-          ..addAll(savedKb.map((item) {
-            final m = item as Map<String, dynamic>;
-            return KnowledgeEntry(
-              id: m['id'],
-              businessId: m['businessId'],
-              category: m['category'],
-              question: m['question'],
-              answer: m['answer'],
-              keywords: List<String>.from(m['keywords'] ?? []),
-              enabled: m['enabled'] ?? true,
-              timesUsed: m['timesUsed'] ?? 0,
-            );
-          }));
+          ..addAll(
+            savedKb.map((item) {
+              final m = item as Map<String, dynamic>;
+              return KnowledgeEntry(
+                id: m['id'],
+                businessId: m['businessId'],
+                category: m['category'],
+                question: m['question'],
+                answer: m['answer'],
+                keywords: List<String>.from(m['keywords'] ?? []),
+                enabled: m['enabled'] ?? true,
+                timesUsed: m['timesUsed'] ?? 0,
+              );
+            }),
+          );
       }
       // Leads + widget settings (added later; older saves simply do
       // not have these keys and keep the seed data). A saved empty
@@ -118,22 +123,26 @@ class ChatbotStore extends ChangeNotifier {
       if (savedLeads != null) {
         leads
           ..clear()
-          ..addAll(savedLeads.map((item) {
-            final m = item as Map<String, dynamic>;
-            return Lead(
-              id: m['id'],
-              businessId: m['businessId'],
-              name: m['name'] ?? '',
-              contact: m['contact'] ?? '',
-              interest: m['interest'] ?? 'General enquiry',
-              note: m['note'] ?? '',
-              source: m['source'] ?? 'Website widget',
-              status: LeadStatus.values.firstWhere((s) => s.name == m['status'],
-                  orElse: () => LeadStatus.newLead),
-              createdAt:
-                  DateTime.tryParse(m['createdAt'] ?? '') ?? DateTime.now(),
-            );
-          }));
+          ..addAll(
+            savedLeads.map((item) {
+              final m = item as Map<String, dynamic>;
+              return Lead(
+                id: m['id'],
+                businessId: m['businessId'],
+                name: m['name'] ?? '',
+                contact: m['contact'] ?? '',
+                interest: m['interest'] ?? 'General enquiry',
+                note: m['note'] ?? '',
+                source: m['source'] ?? 'Website widget',
+                status: LeadStatus.values.firstWhere(
+                  (s) => s.name == m['status'],
+                  orElse: () => LeadStatus.newLead,
+                ),
+                createdAt:
+                    DateTime.tryParse(m['createdAt'] ?? '') ?? DateTime.now(),
+              );
+            }),
+          );
       }
       final savedWidget = data['widget'] as Map<String, dynamic>?;
       if (savedWidget != null) {
@@ -143,8 +152,9 @@ class ChatbotStore extends ChangeNotifier {
           final settings = widgetSettingsFor(entry.key);
           settings
             ..position = WidgetPosition.values.firstWhere(
-                (p) => p.name == m['position'],
-                orElse: () => settings.position)
+              (p) => p.name == m['position'],
+              orElse: () => settings.position,
+            )
             ..launcherLabel = m['launcherLabel'] ?? settings.launcherLabel
             ..welcomeText = m['welcomeText'] ?? settings.welcomeText
             ..accentColorValue =
@@ -159,67 +169,70 @@ class ChatbotStore extends ChangeNotifier {
       }
       AppColors.primary = Color(activeBusiness.colorValue);
       notifyListeners();
-    } catch (_) {/* demo seed stays */}
+    } catch (_) {
+      /* demo seed stays */
+    }
   }
 
   Future<void> _save() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(
-          'mera_counter_v1',
-          jsonEncode({
-            'active': activeBusinessId,
-            'businesses': [
-              for (final b in businesses)
-                {
-                  'id': b.id,
-                  'name': b.name,
-                  'botName': b.botName,
-                  'tagline': b.tagline,
-                  'greeting': b.greeting,
-                  'ownerName': b.ownerName,
-                  'colorValue': b.colorValue,
-                  'type': b.type.name,
-                }
-            ],
-            'knowledge': [
-              for (final e in knowledge)
-                {
-                  'id': e.id,
-                  'businessId': e.businessId,
-                  'category': e.category,
-                  'question': e.question,
-                  'answer': e.answer,
-                  'keywords': e.keywords,
-                  'enabled': e.enabled,
-                  'timesUsed': e.timesUsed,
-                }
-            ],
-            'leads': [
-              for (final l in leads)
-                {
-                  'id': l.id,
-                  'businessId': l.businessId,
-                  'name': l.name,
-                  'contact': l.contact,
-                  'interest': l.interest,
-                  'note': l.note,
-                  'source': l.source,
-                  'status': l.status.name,
-                  'createdAt': l.createdAt.toIso8601String(),
-                }
-            ],
-            'widget': {
-              for (final entry in widgetSettings.entries)
-                entry.key: {
-                  'position': entry.value.position.name,
-                  'launcherLabel': entry.value.launcherLabel,
-                  'welcomeText': entry.value.welcomeText,
-                  'accentColorValue': entry.value.accentColorValue,
-                  'enabled': entry.value.enabled,
-                }
-            },
-          }));
+        'mera_counter_v1',
+        jsonEncode({
+          'active': activeBusinessId,
+          'businesses': [
+            for (final b in businesses)
+              {
+                'id': b.id,
+                'name': b.name,
+                'botName': b.botName,
+                'tagline': b.tagline,
+                'greeting': b.greeting,
+                'ownerName': b.ownerName,
+                'colorValue': b.colorValue,
+                'type': b.type.name,
+              },
+          ],
+          'knowledge': [
+            for (final e in knowledge)
+              {
+                'id': e.id,
+                'businessId': e.businessId,
+                'category': e.category,
+                'question': e.question,
+                'answer': e.answer,
+                'keywords': e.keywords,
+                'enabled': e.enabled,
+                'timesUsed': e.timesUsed,
+              },
+          ],
+          'leads': [
+            for (final l in leads)
+              {
+                'id': l.id,
+                'businessId': l.businessId,
+                'name': l.name,
+                'contact': l.contact,
+                'interest': l.interest,
+                'note': l.note,
+                'source': l.source,
+                'status': l.status.name,
+                'createdAt': l.createdAt.toIso8601String(),
+              },
+          ],
+          'widget': {
+            for (final entry in widgetSettings.entries)
+              entry.key: {
+                'position': entry.value.position.name,
+                'launcherLabel': entry.value.launcherLabel,
+                'welcomeText': entry.value.welcomeText,
+                'accentColorValue': entry.value.accentColorValue,
+                'enabled': entry.value.enabled,
+              },
+          },
+        }),
+      );
     } catch (_) {}
   }
 
@@ -228,14 +241,14 @@ class ChatbotStore extends ChangeNotifier {
   /// Saved colours from the old bright theme map to premium tones,
   /// so a returning owner's bot matches the new design.
   static int _premiumColor(int value) => switch (value) {
-        0xFFF59E0B => 0xFF0B5D4E,
-        0xFF178A55 => 0xFF0E6E63,
-        0xFFE5483B => 0xFFB45309,
-        0xFF0284C7 => 0xFF14532D,
-        0xFF7C3AED => 0xFF073F35,
-        0xFFDB2777 => 0xFFC98A1B,
-        _ => value,
-      };
+    0xFFF59E0B => 0xFF0B5D4E,
+    0xFF178A55 => 0xFF0E6E63,
+    0xFFE5483B => 0xFFB45309,
+    0xFF0284C7 => 0xFF14532D,
+    0xFF7C3AED => 0xFF073F35,
+    0xFFDB2777 => 0xFFC98A1B,
+    _ => value,
+  };
 
   /// Restored ids (kb-1042, lead-1077, …) must never collide with
   /// ids minted this session, so move the sequence past them.
@@ -252,8 +265,9 @@ class ChatbotStore extends ChangeNotifier {
 
   // ---- Leads (website widget capture) --------------------------------
 
-  static final _emailPattern =
-      RegExp(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$');
+  static final _emailPattern = RegExp(
+    r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$',
+  );
 
   /// A contact is valid when it is a real-looking email, or a phone
   /// number with 10–15 digits (spaces, dashes and a leading + are
@@ -372,24 +386,22 @@ class ChatbotStore extends ChangeNotifier {
   }
 
   /// Copy-paste embed code for the owner's website, generated from
-  /// the current widget settings. The script host is a placeholder
-  /// until widget.js is deployed on the owner's own domain.
+  /// the current widget settings. widget.js is hosted live at
+  /// https://fahad-ai-chatbot.web.app/widget.js (web/widget.js).
   String embedSnippetFor(Business business) {
     final s = widgetSettingsFor(business.id);
-    String esc(String value) =>
-        value.replaceAll('\\', '\\\\').replaceAll('"', '\\"');
+    String esc(String value) => value
+        .replaceAll('&', '&amp;')
+        .replaceAll('"', '&quot;')
+        .replaceAll('<', '&lt;');
     return '<!-- ${business.botName} chat widget for ${business.name} -->\n'
-        '<script>\n'
-        '  window.BotStudio = {\n'
-        '    businessId: "${esc(business.id)}",\n'
-        '    botName: "${esc(business.botName)}",\n'
-        '    accent: "${s.accentHex}",\n'
-        '    position: "${s.position.name}",\n'
-        '    launcherLabel: "${esc(s.launcherLabel)}",\n'
-        '    welcome: "${esc(s.welcomeText)}"\n'
-        '  };\n'
-        '</script>\n'
-        '<script async src="https://YOUR-DOMAIN/widget.js"></script>';
+        '<script async src="https://fahad-ai-chatbot.web.app/widget.js"\n'
+        '  data-business="${esc(business.name)}"\n'
+        '  data-bot="${esc(business.botName)}"\n'
+        '  data-color="${s.accentHex}"\n'
+        '  data-position="${s.position.name}"\n'
+        '  data-label="${esc(s.launcherLabel)}"\n'
+        '  data-welcome="${esc(s.welcomeText)}"></script>';
   }
 
   // ---- Knowledge base CRUD -------------------------------------------
@@ -479,13 +491,12 @@ class ChatbotStore extends ChangeNotifier {
   /// Sends one user message into [conversation] and appends the bot
   /// reply. Returns the reply so the UI can show typing/intent state.
   BrainReply sendMessage(Conversation conversation, String text) {
-    final business =
-        businesses.firstWhere((b) => b.id == conversation.businessId);
-    conversation.messages.add(ChatMessage(
-      sender: Sender.user,
-      text: text.trim(),
-      at: DateTime.now(),
-    ));
+    final business = businesses.firstWhere(
+      (b) => b.id == conversation.businessId,
+    );
+    conversation.messages.add(
+      ChatMessage(sender: Sender.user, text: text.trim(), at: DateTime.now()),
+    );
     final lastMatched = _lastMatchedEntry(conversation);
     final reply = _brain.respond(
       text,
@@ -494,15 +505,17 @@ class ChatbotStore extends ChangeNotifier {
       lastMatched: lastMatched,
     );
     reply.matchedEntry?.timesUsed++;
-    conversation.messages.add(ChatMessage(
-      sender: Sender.bot,
-      text: reply.text,
-      at: DateTime.now(),
-      intent: reply.intent,
-      confidence: reply.confidence,
-      answered: reply.answered,
-      quickReplies: reply.quickReplies,
-    ));
+    conversation.messages.add(
+      ChatMessage(
+        sender: Sender.bot,
+        text: reply.text,
+        at: DateTime.now(),
+        intent: reply.intent,
+        confidence: reply.confidence,
+        answered: reply.answered,
+        quickReplies: reply.quickReplies,
+      ),
+    );
     notifyListeners();
     return reply;
   }
@@ -581,8 +594,9 @@ class ChatbotStore extends ChangeNotifier {
       totalConversations: convs.length,
       totalBotTurns: botTurns,
       answeredPercent: botTurns == 0 ? 100 : answered * 100 / botTurns,
-      averageConfidence:
-          confidenceCount == 0 ? 0 : confidenceSum / confidenceCount,
+      averageConfidence: confidenceCount == 0
+          ? 0
+          : confidenceSum / confidenceCount,
       topTopics: topics,
       unansweredQuestions: unanswered,
       knowledgeCount: knowledgeFor(businessId).length,
@@ -600,7 +614,8 @@ class ChatbotStore extends ChangeNotifier {
         tagline: 'Admissions, fees and campus life — answered instantly.',
         botName: 'Nova',
         colorValue: 0xFF0B5D4E,
-        greeting: 'Assalam-o-Alaikum! I am Nova, the Bright Future School '
+        greeting:
+            'Assalam-o-Alaikum! I am Nova, the Bright Future School '
             'assistant. Ask me about admissions, fees, timings or transport.',
         suggestedQuestions: const [
           'How can I apply for admission?',
@@ -650,7 +665,8 @@ class ChatbotStore extends ChangeNotifier {
         tagline: 'Prices, stock and orders — answered instantly.',
         botName: 'Shop Dost',
         colorValue: 0xFF14532D,
-        greeting: 'Assalam o alaikum! I am Shop Dost from City Mobile '
+        greeting:
+            'Assalam o alaikum! I am Shop Dost from City Mobile '
             'Shop. Ask me about prices, stock or home delivery.',
         suggestedQuestions: const [
           'What is the price of Samsung A15?',
@@ -661,291 +677,332 @@ class ChatbotStore extends ChangeNotifier {
       ),
     ]);
 
-    void kb(String business, String category, String question, String answer,
-        List<String> keywords, int used) {
-      knowledge.add(KnowledgeEntry(
-        id: _nextId('kb'),
-        businessId: business,
-        category: category,
-        question: question,
-        answer: answer,
-        keywords: keywords,
-        timesUsed: used,
-      ));
+    void kb(
+      String business,
+      String category,
+      String question,
+      String answer,
+      List<String> keywords,
+      int used,
+    ) {
+      knowledge.add(
+        KnowledgeEntry(
+          id: _nextId('kb'),
+          businessId: business,
+          category: category,
+          question: question,
+          answer: answer,
+          keywords: keywords,
+          timesUsed: used,
+        ),
+      );
     }
 
     // School
     kb(
-        'school',
-        'Admissions',
-        'How can I apply for admission?',
-        'Admissions for the new session are open for Play Group to '
-            'Grade 10. Visit the school office with the child\'s B-Form, '
-            'previous result card and two photographs, or apply online '
-            'and we will call you for a short assessment.',
-        ['admission', 'admissions', 'apply', 'enroll', 'join', 'new session'],
-        42);
+      'school',
+      'Admissions',
+      'How can I apply for admission?',
+      'Admissions for the new session are open for Play Group to '
+          'Grade 10. Visit the school office with the child\'s B-Form, '
+          'previous result card and two photographs, or apply online '
+          'and we will call you for a short assessment.',
+      ['admission', 'admissions', 'apply', 'enroll', 'join', 'new session'],
+      42,
+    );
     kb(
-        'school',
-        'Fees',
-        'What is the monthly fee?',
-        'Monthly tuition ranges from Rs 6,500 (Play Group) to '
-            'Rs 14,000 (Grade 10). A 10% sibling discount and merit '
-            'scholarships for 85%+ marks are available.',
-        ['fee', 'fees', 'monthly', 'tuition', 'charges'],
-        58);
+      'school',
+      'Fees',
+      'What is the monthly fee?',
+      'Monthly tuition ranges from Rs 6,500 (Play Group) to '
+          'Rs 14,000 (Grade 10). A 10% sibling discount and merit '
+          'scholarships for 85%+ marks are available.',
+      ['fee', 'fees', 'monthly', 'tuition', 'charges'],
+      58,
+    );
     kb(
-        'school',
-        'Fees',
-        'Is there a sibling discount or scholarship?',
-        'Yes — siblings get 10% off tuition, and students scoring 85% '
-            'or above receive a merit scholarship of up to 50%.',
-        ['discount', 'sibling', 'scholarship', 'concession'],
-        17);
+      'school',
+      'Fees',
+      'Is there a sibling discount or scholarship?',
+      'Yes — siblings get 10% off tuition, and students scoring 85% '
+          'or above receive a merit scholarship of up to 50%.',
+      ['discount', 'sibling', 'scholarship', 'concession'],
+      17,
+    );
     kb(
-        'school',
-        'Timings',
-        'What are school timings?',
-        'School runs Monday to Friday, 7:45 AM to 2:15 PM '
-            '(Friday till 12:30 PM). The office stays open till 4 PM.',
-        ['timings', 'time', 'hours', 'open', 'school hours'],
-        35);
+      'school',
+      'Timings',
+      'What are school timings?',
+      'School runs Monday to Friday, 7:45 AM to 2:15 PM '
+          '(Friday till 12:30 PM). The office stays open till 4 PM.',
+      ['timings', 'time', 'hours', 'open', 'school hours'],
+      35,
+    );
     kb(
-        'school',
-        'Transport',
-        'Is transport available?',
-        'Yes, our buses cover all major routes in the city. Transport '
-            'charges start at Rs 3,000/month depending on distance.',
-        ['transport', 'bus', 'van', 'pick', 'drop'],
-        21);
+      'school',
+      'Transport',
+      'Is transport available?',
+      'Yes, our buses cover all major routes in the city. Transport '
+          'charges start at Rs 3,000/month depending on distance.',
+      ['transport', 'bus', 'van', 'pick', 'drop'],
+      21,
+    );
     kb(
-        'school',
-        'Academics',
-        'Which board and curriculum do you follow?',
-        'We follow the BISE board curriculum with concept-based '
-            'teaching, weekly tests and a dedicated computer + science '
-            'lab from Grade 6 onwards.',
-        ['board', 'curriculum', 'syllabus', 'studies', 'subjects'],
-        12);
+      'school',
+      'Academics',
+      'Which board and curriculum do you follow?',
+      'We follow the BISE board curriculum with concept-based '
+          'teaching, weekly tests and a dedicated computer + science '
+          'lab from Grade 6 onwards.',
+      ['board', 'curriculum', 'syllabus', 'studies', 'subjects'],
+      12,
+    );
     kb(
-        'school',
-        'Contact',
-        'Where is the school located?',
-        'Bright Future School, Main Boulevard, near City Park. '
-            'Call us at 0300-1234567 for directions.',
-        ['location', 'address', 'located', 'where'],
-        9);
+      'school',
+      'Contact',
+      'Where is the school located?',
+      'Bright Future School, Main Boulevard, near City Park. '
+          'Call us at 0300-1234567 for directions.',
+      ['location', 'address', 'located', 'where'],
+      9,
+    );
     kb(
-        'school',
-        'Contact',
-        'How can I contact the school office?',
-        'You can call the office at 0300-1234567 (8 AM–4 PM) or '
-            'WhatsApp the same number any time.',
-        ['contact', 'phone', 'number', 'call', 'whatsapp'],
-        14);
+      'school',
+      'Contact',
+      'How can I contact the school office?',
+      'You can call the office at 0300-1234567 (8 AM–4 PM) or '
+          'WhatsApp the same number any time.',
+      ['contact', 'phone', 'number', 'call', 'whatsapp'],
+      14,
+    );
     kb(
-        'school',
-        'Admissions',
-        'What documents are needed for admission?',
-        'Please bring: child\'s B-Form copy, father\'s CNIC copy, '
-            'previous school result card, leaving certificate and two '
-            'passport-size photographs.',
-        ['documents', 'papers', 'b-form', 'cnic', 'required'],
-        19);
+      'school',
+      'Admissions',
+      'What documents are needed for admission?',
+      'Please bring: child\'s B-Form copy, father\'s CNIC copy, '
+          'previous school result card, leaving certificate and two '
+          'passport-size photographs.',
+      ['documents', 'papers', 'b-form', 'cnic', 'required'],
+      19,
+    );
 
     // Clinic
     kb(
-        'clinic',
-        'Appointments',
-        'How do I book an appointment?',
-        'You can book right here: share your name, phone number and '
-            'preferred doctor/time, or call 0321-7654321. Walk-ins are '
-            'also welcome.',
-        ['appointment', 'book', 'booking', 'visit'],
-        47);
+      'clinic',
+      'Appointments',
+      'How do I book an appointment?',
+      'You can book right here: share your name, phone number and '
+          'preferred doctor/time, or call 0321-7654321. Walk-ins are '
+          'also welcome.',
+      ['appointment', 'book', 'booking', 'visit'],
+      47,
+    );
     kb(
-        'clinic',
-        'Timings',
-        'What are clinic timings?',
-        'CarePoint Clinic is open Monday to Saturday, 9 AM to 10 PM. '
-            'Sunday: 10 AM to 2 PM for follow-ups only.',
-        ['timings', 'time', 'hours', 'open'],
-        31);
+      'clinic',
+      'Timings',
+      'What are clinic timings?',
+      'CarePoint Clinic is open Monday to Saturday, 9 AM to 10 PM. '
+          'Sunday: 10 AM to 2 PM for follow-ups only.',
+      ['timings', 'time', 'hours', 'open'],
+      31,
+    );
     kb(
-        'clinic',
-        'Fees',
-        'What is the consultation fee?',
-        'General consultation is Rs 1,500. Specialist consultation '
-            '(cardiology, dermatology, paediatrics) is Rs 2,500.',
-        ['fee', 'fees', 'consultation', 'charges', 'price'],
-        39);
+      'clinic',
+      'Fees',
+      'What is the consultation fee?',
+      'General consultation is Rs 1,500. Specialist consultation '
+          '(cardiology, dermatology, paediatrics) is Rs 2,500.',
+      ['fee', 'fees', 'consultation', 'charges', 'price'],
+      39,
+    );
     kb(
-        'clinic',
-        'Doctors',
-        'Which doctors are available today?',
-        'Today: Dr. Ahmed (General Physician, 9 AM–2 PM), '
-            'Dr. Sara (Paediatrics, 4–8 PM) and Dr. Bilal '
-            '(Dermatology, 6–10 PM).',
-        ['doctor', 'doctors', 'available', 'specialist'],
-        26);
+      'clinic',
+      'Doctors',
+      'Which doctors are available today?',
+      'Today: Dr. Ahmed (General Physician, 9 AM–2 PM), '
+          'Dr. Sara (Paediatrics, 4–8 PM) and Dr. Bilal '
+          '(Dermatology, 6–10 PM).',
+      ['doctor', 'doctors', 'available', 'specialist'],
+      26,
+    );
     kb(
-        'clinic',
-        'Services',
-        'Do you offer lab tests?',
-        'Yes, our in-house lab offers CBC, sugar, cholesterol, '
-            'thyroid and 40+ other tests. Reports are ready the same '
-            'evening and shared on WhatsApp.',
-        ['lab', 'test', 'tests', 'blood', 'report'],
-        23);
+      'clinic',
+      'Services',
+      'Do you offer lab tests?',
+      'Yes, our in-house lab offers CBC, sugar, cholesterol, '
+          'thyroid and 40+ other tests. Reports are ready the same '
+          'evening and shared on WhatsApp.',
+      ['lab', 'test', 'tests', 'blood', 'report'],
+      23,
+    );
     kb(
-        'clinic',
-        'Services',
-        'Do you have a pharmacy?',
-        'Yes, a 24/7 pharmacy is available inside the clinic with '
-            'home delivery within the city for regular patients.',
-        ['pharmacy', 'medicine', 'medicines'],
-        11);
+      'clinic',
+      'Services',
+      'Do you have a pharmacy?',
+      'Yes, a 24/7 pharmacy is available inside the clinic with '
+          'home delivery within the city for regular patients.',
+      ['pharmacy', 'medicine', 'medicines'],
+      11,
+    );
     kb(
-        'clinic',
-        'Contact',
-        'Where is the clinic located?',
-        'CarePoint Clinic, Hospital Road, opposite City Hospital. '
-            'Free parking is available at the back entrance.',
-        ['location', 'address', 'located', 'where'],
-        8);
+      'clinic',
+      'Contact',
+      'Where is the clinic located?',
+      'CarePoint Clinic, Hospital Road, opposite City Hospital. '
+          'Free parking is available at the back entrance.',
+      ['location', 'address', 'located', 'where'],
+      8,
+    );
     kb(
-        'clinic',
-        'Appointments',
-        'Can I reschedule my appointment?',
-        'Of course — reply here with your name and new preferred time, '
-            'at least 2 hours before your slot, and we will move it.',
-        ['reschedule', 'change', 'cancel', 'appointment'],
-        13);
+      'clinic',
+      'Appointments',
+      'Can I reschedule my appointment?',
+      'Of course — reply here with your name and new preferred time, '
+          'at least 2 hours before your slot, and we will move it.',
+      ['reschedule', 'change', 'cancel', 'appointment'],
+      13,
+    );
 
     // Restaurant
     kb(
-        'restaurant',
-        'Reservations',
-        'Can I book a table for tonight?',
-        'Absolutely! Tell me how many guests and what time, and I will '
-            'reserve your table. For groups of 10+, please call '
-            '0333-9876543.',
-        ['book', 'table', 'reservation', 'reserve', 'booking'],
-        44);
+      'restaurant',
+      'Reservations',
+      'Can I book a table for tonight?',
+      'Absolutely! Tell me how many guests and what time, and I will '
+          'reserve your table. For groups of 10+, please call '
+          '0333-9876543.',
+      ['book', 'table', 'reservation', 'reserve', 'booking'],
+      44,
+    );
     kb(
-        'restaurant',
-        'Menu',
-        'What is on the menu?',
-        'Our favourites: Chicken Karahi (Rs 1,850), Mutton Biryani '
-            '(Rs 950), BBQ Platter (Rs 2,400) and fresh Naan/Roti. '
-            'Full menu is pinned on our page.',
-        ['menu', 'food', 'dishes', 'items', 'eat'],
-        52);
+      'restaurant',
+      'Menu',
+      'What is on the menu?',
+      'Our favourites: Chicken Karahi (Rs 1,850), Mutton Biryani '
+          '(Rs 950), BBQ Platter (Rs 2,400) and fresh Naan/Roti. '
+          'Full menu is pinned on our page.',
+      ['menu', 'food', 'dishes', 'items', 'eat'],
+      52,
+    );
     kb(
-        'restaurant',
-        'Delivery',
-        'Do you deliver at home?',
-        'Yes, home delivery within 8 km in 35–45 minutes. Delivery is '
-            'free on orders above Rs 1,500.',
-        ['delivery', 'deliver', 'home', 'order'],
-        38);
+      'restaurant',
+      'Delivery',
+      'Do you deliver at home?',
+      'Yes, home delivery within 8 km in 35–45 minutes. Delivery is '
+          'free on orders above Rs 1,500.',
+      ['delivery', 'deliver', 'home', 'order'],
+      38,
+    );
     kb(
-        'restaurant',
-        'Offers',
-        'Any offers today?',
-        'Today: Buy 1 Get 1 Free on all Biryanis (dine-in), and 20% '
-            'off the BBQ Platter for family orders.',
-        ['offer', 'offers', 'discount', 'deal', 'today'],
-        29);
+      'restaurant',
+      'Offers',
+      'Any offers today?',
+      'Today: Buy 1 Get 1 Free on all Biryanis (dine-in), and 20% '
+          'off the BBQ Platter for family orders.',
+      ['offer', 'offers', 'discount', 'deal', 'today'],
+      29,
+    );
     kb(
-        'restaurant',
-        'Timings',
-        'What are your opening hours?',
-        'We are open daily 12 PM to 12 AM. Kitchen last order is '
-            '11:30 PM.',
-        ['timings', 'time', 'hours', 'open', 'close'],
-        18);
+      'restaurant',
+      'Timings',
+      'What are your opening hours?',
+      'We are open daily 12 PM to 12 AM. Kitchen last order is '
+          '11:30 PM.',
+      ['timings', 'time', 'hours', 'open', 'close'],
+      18,
+    );
     kb(
-        'restaurant',
-        'Menu',
-        'Do you have vegetarian options?',
-        'Yes — Daal Mash, Mix Sabzi, Palak Paneer and Vegetable '
-            'Biryani are available daily.',
-        ['vegetarian', 'veg', 'sabzi', 'daal'],
-        10);
+      'restaurant',
+      'Menu',
+      'Do you have vegetarian options?',
+      'Yes — Daal Mash, Mix Sabzi, Palak Paneer and Vegetable '
+          'Biryani are available daily.',
+      ['vegetarian', 'veg', 'sabzi', 'daal'],
+      10,
+    );
     kb(
-        'restaurant',
-        'Contact',
-        'Where are you located?',
-        'Zaiqa House, Food Street, Main Bazaar. Valet parking is '
-            'available in the evening.',
-        ['location', 'address', 'located', 'where'],
-        7);
+      'restaurant',
+      'Contact',
+      'Where are you located?',
+      'Zaiqa House, Food Street, Main Bazaar. Valet parking is '
+          'available in the evening.',
+      ['location', 'address', 'located', 'where'],
+      7,
+    );
     kb(
-        'restaurant',
-        'Reservations',
-        'Do you host birthday parties?',
-        'Yes! Our family hall seats 60 guests with custom menus and '
-            'decoration. Share your date and guest count for a quote.',
-        ['birthday', 'party', 'hall', 'event', 'booking'],
-        15);
+      'restaurant',
+      'Reservations',
+      'Do you host birthday parties?',
+      'Yes! Our family hall seats 60 guests with custom menus and '
+          'decoration. Share your date and guest count for a quote.',
+      ['birthday', 'party', 'hall', 'event', 'booking'],
+      15,
+    );
 
     kb(
-        'shop',
-        'Prices',
-        'What is the price of Samsung A15?',
-        'Samsung A15 is Rs 42,999 with one year warranty.',
-        ['price', 'samsung', 'a15', 'cost'],
-        18);
+      'shop',
+      'Prices',
+      'What is the price of Samsung A15?',
+      'Samsung A15 is Rs 42,999 with one year warranty.',
+      ['price', 'samsung', 'a15', 'cost'],
+      18,
+    );
     kb(
-        'shop',
-        'Stock',
-        'Is it in stock?',
-        'Yes, it is in stock. You can visit the shop or order for home delivery.',
-        ['stock', 'available'],
-        12);
+      'shop',
+      'Stock',
+      'Is it in stock?',
+      'Yes, it is in stock. You can visit the shop or order for home delivery.',
+      ['stock', 'available'],
+      12,
+    );
     kb(
-        'shop',
-        'Delivery',
-        'Do you deliver at home?',
-        'Yes, same-day delivery in the city. Delivery charges are Rs 300.',
-        ['deliver', 'delivery', 'home'],
-        9);
+      'shop',
+      'Delivery',
+      'Do you deliver at home?',
+      'Yes, same-day delivery in the city. Delivery charges are Rs 300.',
+      ['deliver', 'delivery', 'home'],
+      9,
+    );
     kb(
-        'shop',
-        'Offers',
-        'Any discount today?',
-        'Today there is Rs 1,000 off on selected phones. Visit the shop for details.',
-        ['discount', 'offer', 'sale'],
-        7);
+      'shop',
+      'Offers',
+      'Any discount today?',
+      'Today there is Rs 1,000 off on selected phones. Visit the shop for details.',
+      ['discount', 'offer', 'sale'],
+      7,
+    );
     kb(
-        'shop',
-        'Timings',
-        'What are shop timings?',
-        'Shop is open 10 AM to 10 PM, Monday to Saturday.',
-        ['timing', 'open', 'hours'],
-        10);
+      'shop',
+      'Timings',
+      'What are shop timings?',
+      'Shop is open 10 AM to 10 PM, Monday to Saturday.',
+      ['timing', 'open', 'hours'],
+      10,
+    );
     kb(
-        'shop',
-        'Warranty',
-        'Is there warranty?',
-        'Yes, one year official warranty on new phones.',
-        ['warranty', 'guarantee'],
-        8);
+      'shop',
+      'Warranty',
+      'Is there warranty?',
+      'Yes, one year official warranty on new phones.',
+      ['warranty', 'guarantee'],
+      8,
+    );
     kb(
-        'shop',
-        'Payment',
-        'Can I pay in installments?',
-        'Yes, easy installments are available on selected phones. Visit the shop with your CNIC.',
-        ['installment', 'qist', 'pay'],
-        6);
+      'shop',
+      'Payment',
+      'Can I pay in installments?',
+      'Yes, easy installments are available on selected phones. Visit the shop with your CNIC.',
+      ['installment', 'qist', 'pay'],
+      6,
+    );
     kb(
-        'shop',
-        'Repair',
-        'Do you repair phones?',
-        'Yes, screen and battery repair is available. Most repairs are done the same day.',
-        ['repair', 'screen', 'battery'],
-        5);
+      'shop',
+      'Repair',
+      'Do you repair phones?',
+      'Yes, screen and battery repair is available. Most repairs are done the same day.',
+      ['repair', 'screen', 'battery'],
+      5,
+    );
     for (final business in businesses) {
       widgetSettingsFor(business.id);
     }
@@ -955,123 +1012,232 @@ class ChatbotStore extends ChangeNotifier {
 
   void _seedLeads() {
     final now = DateTime.now();
-    void lead(String businessId, String name, String contact, String interest,
-        String note, LeadStatus status, int hoursAgo) {
-      leads.add(Lead(
-        id: _nextId('lead'),
-        businessId: businessId,
-        name: name,
-        contact: contact,
-        interest: interest,
-        note: note,
-        status: status,
-        createdAt: now.subtract(Duration(hours: hoursAgo)),
-      ));
+    void lead(
+      String businessId,
+      String name,
+      String contact,
+      String interest,
+      String note,
+      LeadStatus status,
+      int hoursAgo,
+    ) {
+      leads.add(
+        Lead(
+          id: _nextId('lead'),
+          businessId: businessId,
+          name: name,
+          contact: contact,
+          interest: interest,
+          note: note,
+          status: status,
+          createdAt: now.subtract(Duration(hours: hoursAgo)),
+        ),
+      );
     }
 
     // School
     lead(
-        'school',
-        'Ayesha Khan',
-        '0300-5551234',
-        'Admissions',
-        'Wants admission for Grade 6, asked about the assessment date.',
-        LeadStatus.newLead,
-        2);
-    lead('school', 'Muhammad Ali', '0321-5559876', 'Transport',
-        'Needs bus route for Gulberg, two children.', LeadStatus.contacted, 9);
+      'school',
+      'Ayesha Khan',
+      '0300-5551234',
+      'Admissions',
+      'Wants admission for Grade 6, asked about the assessment date.',
+      LeadStatus.newLead,
+      2,
+    );
     lead(
-        'school',
-        'Fatima Noor',
-        'fatima.noor@example.com',
-        'Fees',
-        'Asked about sibling discount for three kids.',
-        LeadStatus.qualified,
-        30);
-    lead('school', 'Bilal Ahmed', '0333-5552468', 'Admissions',
-        'Visited campus, documents submitted.', LeadStatus.closed, 74);
-    lead('school', 'Hira Shahid', '0345-5551357', 'Fees',
-        'Requested the full fee structure on WhatsApp.', LeadStatus.newLead, 5);
+      'school',
+      'Muhammad Ali',
+      '0321-5559876',
+      'Transport',
+      'Needs bus route for Gulberg, two children.',
+      LeadStatus.contacted,
+      9,
+    );
+    lead(
+      'school',
+      'Fatima Noor',
+      'fatima.noor@example.com',
+      'Fees',
+      'Asked about sibling discount for three kids.',
+      LeadStatus.qualified,
+      30,
+    );
+    lead(
+      'school',
+      'Bilal Ahmed',
+      '0333-5552468',
+      'Admissions',
+      'Visited campus, documents submitted.',
+      LeadStatus.closed,
+      74,
+    );
+    lead(
+      'school',
+      'Hira Shahid',
+      '0345-5551357',
+      'Fees',
+      'Requested the full fee structure on WhatsApp.',
+      LeadStatus.newLead,
+      5,
+    );
 
     // Clinic
     lead(
-        'clinic',
-        'Hassan Raza',
-        '0301-5557788',
-        'Appointments',
-        'Wants Dr. Sara slot this week, evening preferred.',
-        LeadStatus.newLead,
-        3);
-    lead('clinic', 'Maryam Aslam', 'maryam.aslam@example.com', 'Lab tests',
-        'Asked about full body checkup package.', LeadStatus.contacted, 14);
-    lead('clinic', 'Usman Ghani', '0322-5553344', 'Consultation fee',
-        'Cardiology follow-up, reports ready.', LeadStatus.qualified, 40);
-    lead('clinic', 'Sana Tariq', '0336-5559900', 'Appointments',
-        'Booked and visited, very satisfied.', LeadStatus.closed, 96);
+      'clinic',
+      'Hassan Raza',
+      '0301-5557788',
+      'Appointments',
+      'Wants Dr. Sara slot this week, evening preferred.',
+      LeadStatus.newLead,
+      3,
+    );
+    lead(
+      'clinic',
+      'Maryam Aslam',
+      'maryam.aslam@example.com',
+      'Lab tests',
+      'Asked about full body checkup package.',
+      LeadStatus.contacted,
+      14,
+    );
+    lead(
+      'clinic',
+      'Usman Ghani',
+      '0322-5553344',
+      'Consultation fee',
+      'Cardiology follow-up, reports ready.',
+      LeadStatus.qualified,
+      40,
+    );
+    lead(
+      'clinic',
+      'Sana Tariq',
+      '0336-5559900',
+      'Appointments',
+      'Booked and visited, very satisfied.',
+      LeadStatus.closed,
+      96,
+    );
 
     // Restaurant
-    lead('restaurant', 'Usman Tariq', '0300-5556677', 'Table booking',
-        'Table for 6 tonight, family section.', LeadStatus.newLead, 1);
-    lead('restaurant', 'Zainab Iqbal', 'zainab.iqbal@example.com', 'Delivery',
-        'Asked about delivery to DHA Phase 5.', LeadStatus.contacted, 8);
     lead(
-        'restaurant',
-        'Ali Hamza',
-        '0344-5552211',
-        'Birthday party',
-        'Hall for 40 guests next Friday, needs menu quote.',
-        LeadStatus.qualified,
-        28);
-    lead('restaurant', 'Noor Fatima', '0312-5554433', 'Offers',
-        'Redeemed the biryani offer, happy customer.', LeadStatus.closed, 60);
+      'restaurant',
+      'Usman Tariq',
+      '0300-5556677',
+      'Table booking',
+      'Table for 6 tonight, family section.',
+      LeadStatus.newLead,
+      1,
+    );
+    lead(
+      'restaurant',
+      'Zainab Iqbal',
+      'zainab.iqbal@example.com',
+      'Delivery',
+      'Asked about delivery to DHA Phase 5.',
+      LeadStatus.contacted,
+      8,
+    );
+    lead(
+      'restaurant',
+      'Ali Hamza',
+      '0344-5552211',
+      'Birthday party',
+      'Hall for 40 guests next Friday, needs menu quote.',
+      LeadStatus.qualified,
+      28,
+    );
+    lead(
+      'restaurant',
+      'Noor Fatima',
+      '0312-5554433',
+      'Offers',
+      'Redeemed the biryani offer, happy customer.',
+      LeadStatus.closed,
+      60,
+    );
 
     // Shop
-    lead('shop', 'Ahmed Raza', '0300-5551122', 'Samsung A15 price',
-        'Asked about installment plan for 12 months.', LeadStatus.newLead, 4);
     lead(
-        'shop',
-        'Kiran Shah',
-        'kiran.shah@example.com',
-        'Stock',
-        'Wants iPhone 13 in blue, asked to reserve one.',
-        LeadStatus.contacted,
-        18);
-    lead('shop', 'Danish Iqbal', '0323-5558899', 'Repair',
-        'Screen replacement quote accepted.', LeadStatus.qualified, 46);
-    lead('shop', 'Mahnoor Asif', '0331-5557766', 'Discount',
-        'Bought a phone with the weekend discount.', LeadStatus.closed, 120);
+      'shop',
+      'Ahmed Raza',
+      '0300-5551122',
+      'Samsung A15 price',
+      'Asked about installment plan for 12 months.',
+      LeadStatus.newLead,
+      4,
+    );
+    lead(
+      'shop',
+      'Kiran Shah',
+      'kiran.shah@example.com',
+      'Stock',
+      'Wants iPhone 13 in blue, asked to reserve one.',
+      LeadStatus.contacted,
+      18,
+    );
+    lead(
+      'shop',
+      'Danish Iqbal',
+      '0323-5558899',
+      'Repair',
+      'Screen replacement quote accepted.',
+      LeadStatus.qualified,
+      46,
+    );
+    lead(
+      'shop',
+      'Mahnoor Asif',
+      '0331-5557766',
+      'Discount',
+      'Bought a phone with the weekend discount.',
+      LeadStatus.closed,
+      120,
+    );
   }
 
   void _seedConversations() {
     final now = DateTime.now();
-    void conv(String businessId, String name, int hoursAgo, String channel,
-        List<(String, String, String, double, bool)> turns) {
+    void conv(
+      String businessId,
+      String name,
+      int hoursAgo,
+      String channel,
+      List<(String, String, String, double, bool)> turns,
+    ) {
       final started = now.subtract(Duration(hours: hoursAgo));
       final messages = <ChatMessage>[];
       var minute = 0;
       for (final (user, bot, intent, confidence, answered) in turns) {
-        messages.add(ChatMessage(
-          sender: Sender.user,
-          text: user,
-          at: started.add(Duration(minutes: minute++)),
-        ));
-        messages.add(ChatMessage(
-          sender: Sender.bot,
-          text: bot,
-          at: started.add(Duration(minutes: minute++)),
-          intent: intent,
-          confidence: confidence,
-          answered: answered,
-        ));
+        messages.add(
+          ChatMessage(
+            sender: Sender.user,
+            text: user,
+            at: started.add(Duration(minutes: minute++)),
+          ),
+        );
+        messages.add(
+          ChatMessage(
+            sender: Sender.bot,
+            text: bot,
+            at: started.add(Duration(minutes: minute++)),
+            intent: intent,
+            confidence: confidence,
+            answered: answered,
+          ),
+        );
       }
-      conversations.add(Conversation(
-        id: _nextId('conv'),
-        businessId: businessId,
-        customerName: name,
-        startedAt: started,
-        channel: channel,
-        messages: messages,
-      ));
+      conversations.add(
+        Conversation(
+          id: _nextId('conv'),
+          businessId: businessId,
+          customerName: name,
+          startedAt: started,
+          channel: channel,
+          messages: messages,
+        ),
+      );
     }
 
     conv('school', 'Ayesha Khan', 2, 'Website widget', [
@@ -1080,21 +1246,21 @@ class ChatbotStore extends ChangeNotifier {
         'Admissions for the new session are open for Play Group to Grade 10.',
         'Admissions',
         0.91,
-        true
+        true,
       ),
       (
         'Monthly fee kitni hai?',
         'Monthly tuition ranges from Rs 6,500 to Rs 14,000.',
         'Fees',
         0.88,
-        true
+        true,
       ),
       (
         'Do you have a swimming pool?',
         "I'm sorry, I don't have an answer for that yet.",
         'Unanswered',
         0.12,
-        false
+        false,
       ),
     ]);
     conv('school', 'Muhammad Ali', 5, 'WhatsApp', [
@@ -1103,14 +1269,14 @@ class ChatbotStore extends ChangeNotifier {
         'Monday to Friday, 7:45 AM to 2:15 PM.',
         'Timings',
         0.93,
-        true
+        true,
       ),
       (
         'Bus route for Gulberg?',
         'Our buses cover all major routes in the city.',
         'Transport',
         0.81,
-        true
+        true,
       ),
     ]);
     conv('school', 'Fatima Noor', 26, 'Website widget', [
@@ -1119,14 +1285,14 @@ class ChatbotStore extends ChangeNotifier {
         'Yes — siblings get 10% off tuition.',
         'Fees',
         0.86,
-        true
+        true,
       ),
       (
         'What documents are needed?',
         'B-Form copy, CNIC copy, result card and two photographs.',
         'Admissions',
         0.84,
-        true
+        true,
       ),
     ]);
     conv('clinic', 'Hassan Raza', 3, 'Website widget', [
@@ -1135,14 +1301,14 @@ class ChatbotStore extends ChangeNotifier {
         'Share your name, phone and preferred time and I will book it.',
         'Appointments',
         0.9,
-        true
+        true,
       ),
       (
         'Consultation fee?',
         'Specialist consultation is Rs 2,500.',
         'Fees',
         0.87,
-        true
+        true,
       ),
     ]);
     conv('clinic', 'Maryam Aslam', 9, 'WhatsApp', [
@@ -1151,14 +1317,14 @@ class ChatbotStore extends ChangeNotifier {
         'Reports are ready the same evening and shared on WhatsApp.',
         'Services',
         0.82,
-        true
+        true,
       ),
       (
         'Do you accept Sehat Card?',
         "I'm sorry, I don't have an answer for that yet.",
         'Unanswered',
         0.15,
-        false
+        false,
       ),
     ]);
     conv('restaurant', 'Usman Tariq', 1, 'Website widget', [
@@ -1167,14 +1333,14 @@ class ChatbotStore extends ChangeNotifier {
         'Done — table for 6 reserved for 8 PM tonight.',
         'Reservations',
         0.92,
-        true
+        true,
       ),
       (
         'Any offers?',
         'Buy 1 Get 1 Free on all Biryanis today.',
         'Offers',
         0.89,
-        true
+        true,
       ),
     ]);
     conv('restaurant', 'Zainab Iqbal', 7, 'Instagram DM', [
@@ -1183,14 +1349,14 @@ class ChatbotStore extends ChangeNotifier {
         'Yes, within 8 km in 35–45 minutes.',
         'Delivery',
         0.9,
-        true
+        true,
       ),
       (
         'Gluten free options hain?',
         "I'm sorry, I don't have an answer for that yet.",
         'Unanswered',
         0.1,
-        false
+        false,
       ),
     ]);
   }
@@ -1213,11 +1379,11 @@ class LeadStats {
   final int closed;
 
   int countFor(LeadStatus status) => switch (status) {
-        LeadStatus.newLead => newCount,
-        LeadStatus.contacted => contacted,
-        LeadStatus.qualified => qualified,
-        LeadStatus.closed => closed,
-      };
+    LeadStatus.newLead => newCount,
+    LeadStatus.contacted => contacted,
+    LeadStatus.qualified => qualified,
+    LeadStatus.closed => closed,
+  };
 
   /// Share of leads that reached Qualified or Closed (0–100).
   double get conversionPercent =>
