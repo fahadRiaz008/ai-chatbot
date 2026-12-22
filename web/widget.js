@@ -2,9 +2,11 @@
    Install (paste before </body> on any website):
    <script async src="https://fahad-ai-chatbot.web.app/widget.js"
      data-business="Bright Future School" data-bot="Nova"
-     data-color="#0B5D4E" data-position="right"
+     data-profile="school" data-color="#0B5D4E" data-position="right"
      data-label="Chat with us"
      data-welcome="Assalam o alaikum! Main Nova hun."></script>
+   Portfolio mode: data-profile="fahad" (or a data-business containing
+   "Portfolio") tailors answers to Fahad Riaz — projects, skills, hiring.
    Demo brain: answers fees / timings / admission / location / contact.
    Callback leads are saved in the visitor's localStorage (botstudio_leads).
 */
@@ -16,96 +18,185 @@
   var script = document.currentScript || {};
   var d = script.dataset || {};
   var cfg = window.BotStudio || {};
-  var business = d.business || cfg.businessName || 'Our Business';
-  var bot = d.bot || cfg.botName || 'Nova';
-  var color = d.color || cfg.accent || '#0B5D4E';
-  var position = (d.position || cfg.position || 'right') === 'left' ? 'left' : 'right';
-  var label = d.label || cfg.launcherLabel || 'Chat with us';
-  var welcome = d.welcome || cfg.welcome ||
-    ('Assalam o alaikum! Main ' + bot + ' hun, ' + business +
-     ' ka assistant. Fees, timings ya admission — jo poochna hai pooch lein.');
+  // Tailoring comes from BotStudio: data-config is base64url JSON with
+  // the owner's My Shop customization + My Answers, encoded by the app
+  // when the snippet is copied. Edit answers in BotStudio, copy the new
+  // snippet, paste it over the old one — no code editing needed.
+  var packed = {};
+  if (d.config) {
+    try {
+      var b64 = d.config.replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      packed = JSON.parse(decodeURIComponent(atob(b64).split('')
+        .map(function (c) {
+          return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+        }).join(''))) || {};
+    } catch (e) { packed = {}; }
+  }
+  var packedAnswers = Array.isArray(packed.answers) ? packed.answers : [];
+  var business = packed.business || d.business || cfg.businessName || 'Our Business';
+  var bot = packed.bot || d.bot || cfg.botName || 'Nova';
+  var color = packed.color || d.color || cfg.accent || '#0B5D4E';
+  var position = (packed.position || d.position || cfg.position || 'right') === 'left' ? 'left' : 'right';
+  var profile = (packed.profile || d.profile || cfg.profile || '').toLowerCase();
+  var isFahad = profile === 'fahad' || /portfolio/i.test(business);
+  var label = packed.label || d.label || cfg.launcherLabel || '';
+  if (!label || label === 'Chat with us') label = 'Meet ' + bot + ' ✨';
+  var welcome = packed.welcome || d.welcome || cfg.welcome || '';
+  if (isFahad && !/fahad|project|portfolio/i.test(welcome)) {
+    welcome = 'Assalam o alaikum! Main ' + bot + ' hun, Fahad Riaz ki ' +
+      'assistant. Us ke projects, skills ya hire karne ke baare mein ' +
+      'jo poochna hai, pooch lein.';
+  } else if (!welcome) {
+    welcome = 'Assalam o alaikum! Main ' + bot + ' hun, ' + business +
+      ' ka assistant. Fees, timings ya admission — jo poochna hai pooch lein.';
+  }
 
+  var MASCOT = 'https://fahad-ai-chatbot.web.app/icons/Icon-512.png';
   var side = position + ':18px';
   var css =
-    '#bs-launcher{position:fixed;bottom:18px;' + side + ';z-index:2147483000;' +
-    'display:flex;align-items:center;gap:9px;border:none;cursor:pointer;' +
-    'background:' + color + ';color:#fff;padding:10px 18px 10px 10px;' +
-    'border-radius:999px;font:700 14px/1 system-ui,sans-serif;' +
-    'box-shadow:0 14px 34px rgba(4,36,30,.38);animation:bs-bob 2.6s ease-in-out infinite}' +
-    '@keyframes bs-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}' +
-    '.bs-mascot{position:relative;width:38px;height:38px;border-radius:50% 50% 50% 12px;' +
-    'background:linear-gradient(145deg,#17b978,#0b7a5c);flex:none;' +
-    'box-shadow:inset 0 -6px 12px rgba(0,0,0,.18),inset 0 6px 10px rgba(255,255,255,.35)}' +
-    '.bs-mascot:before{content:"";position:absolute;top:-9px;left:50%;width:3px;height:9px;' +
-    'background:#0b7a5c;border-radius:3px;transform:translateX(-50%)}' +
-    '.bs-mascot:after{content:"";position:absolute;top:-15px;left:50%;width:9px;height:9px;' +
-    'border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9b0,#f2a81d);' +
-    'transform:translateX(-50%);box-shadow:0 0 10px #f2b134}' +
-    '.bs-eye{position:absolute;top:14px;width:6px;height:8px;border-radius:50%;background:#06231c}' +
-    '.bs-eye.l{left:10px}.bs-eye.r{right:10px}' +
-    '.bs-smile{position:absolute;left:50%;top:21px;width:13px;height:7px;' +
-    'border-bottom:3px solid #06231c;border-radius:50%;transform:translateX(-50%)}' +
-    '.bs-blush{position:absolute;top:21px;width:7px;height:4px;border-radius:50%;' +
-    'background:rgba(255,150,160,.75)}.bs-blush.l{left:4px}.bs-blush.r{right:4px}' +
-    '#bs-panel{position:fixed;bottom:86px;' + side + ';z-index:2147483000;width:min(360px,calc(100vw - 24px));' +
-    'height:min(540px,calc(100vh - 110px));display:none;flex-direction:column;overflow:hidden;' +
-    'background:#f7f3ea;border-radius:24px;box-shadow:0 26px 60px rgba(4,36,30,.42);' +
-    'font:400 14px/1.45 system-ui,sans-serif;color:#17263a}' +
-    '#bs-panel.open{display:flex;animation:bs-in .32s cubic-bezier(.2,.9,.3,1.2)}' +
-    '@keyframes bs-in{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}' +
-    '.bs-head{background:linear-gradient(135deg,' + color + ',#073f35);color:#fff;padding:16px;' +
-    'display:flex;gap:12px;align-items:center}' +
-    '.bs-head b{font-size:16px}.bs-head small{display:block;opacity:.85}' +
-    '.bs-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3ddc84;margin-right:5px}' +
-    '#bs-close{margin-left:auto;background:rgba(255,255,255,.18);border:none;color:#fff;' +
-    'width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px}' +
-    '#bs-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:9px}' +
-    '.bs-msg{max-width:84%;padding:10px 13px;border-radius:17px;white-space:pre-wrap;word-break:break-word}' +
-    '.bs-bot{background:#fff;border-bottom-left-radius:5px;box-shadow:0 3px 10px rgba(0,0,0,.06);align-self:flex-start}' +
-    '.bs-user{background:' + color + ';color:#fff;border-bottom-right-radius:5px;align-self:flex-end}' +
-    '.bs-chips{display:flex;gap:7px;flex-wrap:wrap;padding:0 14px 10px}' +
-    '.bs-chip{border:1.5px solid ' + color + ';color:' + color + ';background:#fff;cursor:pointer;' +
-    'border-radius:999px;padding:7px 12px;font:700 12.5px system-ui}' +
-    '.bs-lead{background:#fff;border-radius:16px;padding:13px;box-shadow:0 3px 10px rgba(0,0,0,.06)}' +
-    '.bs-lead input{width:100%;box-sizing:border-box;margin:5px 0;padding:11px;border:1.5px solid #ddd;' +
-    'border-radius:11px;font:inherit}' +
+    '#bs-launcher{position:fixed;bottom:20px;' + side + ';z-index:2147483000;' +
+    'display:flex;align-items:center;gap:10px;border:none;cursor:pointer;' +
+    'background:transparent;padding:0;font:700 14px/1 system-ui,sans-serif;' +
+    (position === 'right' ? 'flex-direction:row-reverse;' : '') + '}' +
+    '.bs-face{position:relative;width:76px;height:76px;flex:none;border-radius:50%;' +
+    'animation:bs-bob 3s ease-in-out infinite;transition:transform .25s}' +
+    '#bs-launcher:hover .bs-face{transform:translateY(-4px) scale(1.07)}' +
+    '.bs-face:before{content:"";position:absolute;inset:-7px;border-radius:50%;' +
+    'border:3px solid rgba(242,177,52,.85);animation:bs-pulse 2.4s ease-out infinite}' +
+    '.bs-face:after{content:"";position:absolute;inset:-2px;border-radius:50%;' +
+    'box-shadow:0 18px 38px rgba(4,36,30,.5),0 0 28px rgba(242,177,52,.5);' +
+    'border:3px solid #f2b134}' +
+    '.bs-face img{width:100%;height:100%;display:block;border-radius:50%;' +
+    'object-fit:cover;object-position:center 42%;transform:scale(1.18)}' +
+    '.bs-online{position:absolute;right:1px;bottom:5px;width:15px;height:15px;z-index:2;' +
+    'border-radius:50%;background:#2ee66b;border:3px solid #fff;' +
+    'box-shadow:0 2px 8px rgba(0,0,0,.35)}' +
+    '@keyframes bs-bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}' +
+    '50%{transform:translateY(-7px) rotate(1.5deg)}}' +
+    '@keyframes bs-pulse{0%{transform:scale(.92);opacity:.95}' +
+    '70%{transform:scale(1.22);opacity:0}100%{transform:scale(1.22);opacity:0}}' +
+    '.bs-pill{display:flex;align-items:center;gap:8px;white-space:nowrap;' +
+    'background:rgba(6,38,32,.88);color:#fff;padding:12px 17px;border-radius:999px;' +
+    'box-shadow:0 16px 36px rgba(4,36,30,.45);' +
+    'border:1.5px solid rgba(242,177,52,.65);backdrop-filter:blur(10px);' +
+    'opacity:0;transform:translateX(' + (position === 'right' ? '12px' : '-12px') + ') scale(.94);' +
+    'pointer-events:none;transition:opacity .28s,transform .28s cubic-bezier(.2,.9,.3,1.2)}' +
+    '#bs-launcher:hover .bs-pill,#bs-launcher:focus-visible .bs-pill{' +
+    'opacity:1;transform:none}' +
+    '.bs-pill i{width:9px;height:9px;border-radius:50%;background:#2ee66b;flex:none;' +
+    'box-shadow:0 0 0 4px rgba(46,230,107,.22)}' +
+    '@media(max-width:560px){.bs-face{width:66px;height:66px}' +
+    '.bs-pill{padding:10px 14px;font-size:13px}}' +
+    '#bs-panel{position:fixed;bottom:112px;' + side + ';z-index:2147483000;' +
+    'width:min(380px,calc(100vw - 24px));height:min(580px,calc(100vh - 136px));' +
+    'display:none;flex-direction:column;overflow:hidden;color:#f4efe3;' +
+    'background:linear-gradient(165deg,rgba(10,62,52,.96),rgba(4,32,27,.97));' +
+    'backdrop-filter:blur(18px);border-radius:28px;' +
+    'border:1.5px solid rgba(242,177,52,.45);' +
+    'box-shadow:0 34px 80px rgba(2,20,16,.6),0 0 40px rgba(242,177,52,.14);' +
+    'font:400 14px/1.5 system-ui,sans-serif;' +
+    'transform-origin:' + (position === 'right' ? 'bottom right' : 'bottom left') + '}' +
+    '#bs-panel.open{display:flex;animation:bs-in .38s cubic-bezier(.2,.9,.3,1.15)}' +
+    '@keyframes bs-in{from{opacity:0;transform:translateY(26px) scale(.82)}' +
+    'to{opacity:1;transform:none}}' +
+    '.bs-head{position:relative;color:#fff;padding:16px;display:flex;gap:12px;' +
+    'align-items:center;border-bottom:1px solid rgba(255,255,255,.1);background:' +
+    'radial-gradient(circle at 88% -30%,rgba(242,177,52,.75),transparent 48%),' +
+    'radial-gradient(circle at 4% 130%,rgba(46,230,107,.35),transparent 52%)}' +
+    '.bs-avatar{position:relative;width:56px;height:56px;flex:none;border-radius:50%;' +
+    'border:2.5px solid #f2b134;box-shadow:0 8px 20px rgba(0,0,0,.4),' +
+    '0 0 20px rgba(242,177,52,.55);animation:bs-bob 3.4s ease-in-out infinite}' +
+    '.bs-avatar img{width:100%;height:100%;display:block;border-radius:50%;' +
+    'object-fit:cover;object-position:center 42%;transform:scale(1.18)}' +
+    '.bs-head b{font-size:16.5px;letter-spacing:.1px}' +
+    '.bs-head small{display:block;opacity:.9;font-size:12.5px}' +
+    '.bs-dot{display:inline-block;width:8px;height:8px;border-radius:50%;' +
+    'background:#2ee66b;margin-right:5px;box-shadow:0 0 0 3px rgba(46,230,107,.25)}' +
+    '.bs-head-btns{margin-left:auto;display:flex;gap:7px}' +
+    '#bs-min,#bs-close{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);' +
+    'color:#fff;width:33px;height:33px;border-radius:50%;cursor:pointer;font-size:15px;' +
+    'transition:background .2s,transform .2s}' +
+    '#bs-min:hover,#bs-close:hover{background:rgba(242,177,52,.4);transform:scale(1.1)}' +
+    '#bs-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:9px;' +
+    'background:radial-gradient(circle at 100% 0,rgba(242,177,52,.14),transparent 42%),' +
+    'radial-gradient(circle at 0 100%,rgba(46,230,107,.1),transparent 46%)}' +
+    '.bs-msg{max-width:85%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;' +
+    'word-break:break-word;animation:bs-msg .28s ease-out}' +
+    '@keyframes bs-msg{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}' +
+    '.bs-bot{background:linear-gradient(145deg,#0e6b57,#0a4f41);color:#f4efe3;' +
+    'border:1px solid rgba(255,255,255,.1);border-bottom-left-radius:6px;' +
+    'box-shadow:0 6px 16px rgba(0,0,0,.3);align-self:flex-start}' +
+    '.bs-user{background:linear-gradient(135deg,#f6c453,#e39a1c);color:#3a2703;' +
+    'font-weight:600;border-radius:999px;border-bottom-right-radius:8px;' +
+    'align-self:flex-end;box-shadow:0 7px 18px rgba(227,154,28,.35)}' +
+    '.bs-msg a{color:#f6c453;font-weight:700;text-decoration:underline;' +
+    'text-underline-offset:2px}.bs-user a{color:#5a3c04}' +
+    '.bs-chips{display:flex;gap:7px;flex-wrap:nowrap;overflow-x:auto;' +
+    'padding:2px 14px 11px;scrollbar-width:none}.bs-chips::-webkit-scrollbar{display:none}' +
+    '.bs-chip{flex:none;border:1.5px solid rgba(246,196,83,.65);color:#f6c453;' +
+    'background:rgba(255,255,255,.05);cursor:pointer;border-radius:999px;' +
+    'padding:7px 13px;font:700 12.5px system-ui;transition:all .2s}' +
+    '.bs-chip:hover{background:#f2b134;border-color:#f2b134;color:#3a2703;' +
+    'transform:translateY(-2px)}' +
+    '.bs-lead{background:rgba(255,255,255,.07);border-radius:16px;padding:13px;' +
+    'border:1.5px solid rgba(242,177,52,.55)}' +
+    '.bs-lead input{width:100%;box-sizing:border-box;margin:5px 0;padding:11px;' +
+    'border:1.5px solid rgba(255,255,255,.2);border-radius:11px;font:inherit;' +
+    'background:rgba(255,255,255,.08);color:#fff}.bs-lead input::placeholder{color:rgba(255,255,255,.55)}' +
     '.bs-lead button{width:100%;padding:12px;border:none;border-radius:11px;cursor:pointer;' +
-    'background:#d99a26;color:#fff;font:800 14px system-ui}' +
-    '.bs-row{display:flex;gap:8px;padding:11px;border-top:1px solid #e6dfd0;background:#fff}' +
-    '#bs-input{flex:1;border:1.5px solid #ddd;border-radius:999px;padding:11px 15px;font:inherit;outline:none}' +
-    '#bs-send{border:none;border-radius:50%;width:44px;height:44px;cursor:pointer;color:#fff;' +
-    'background:' + color + ';font-size:17px}' +
-    '.bs-typing i{display:inline-block;width:7px;height:7px;margin-right:3px;border-radius:50%;' +
-    'background:#0b7a5c;animation:bs-t 1s infinite}.bs-typing i:nth-child(2){animation-delay:.15s}' +
+    'background:linear-gradient(135deg,#f6c453,#d98a16);color:#3a2703;font:800 14px system-ui}' +
+    '.bs-row{display:flex;gap:8px;padding:11px 12px 13px;' +
+    'border-top:1px solid rgba(255,255,255,.1)}' +
+    '.bs-composer{flex:1;display:flex;align-items:center;gap:6px;min-width:0;' +
+    'background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.16);' +
+    'border-radius:999px;padding:4px 4px 4px 16px}' +
+    '.bs-composer:focus-within{border-color:#f2b134}' +
+    '#bs-input{flex:1;border:none;background:transparent;color:#fff;' +
+    'padding:9px 0;font:inherit;outline:none;min-width:0}' +
+    '#bs-input::placeholder{color:rgba(255,255,255,.55)}' +
+    '#bs-send{border:none;border-radius:50%;width:42px;height:42px;flex:none;cursor:pointer;' +
+    'color:#3a2703;font-size:16px;background:linear-gradient(135deg,#f6c453,#e39a1c);' +
+    'box-shadow:0 7px 17px rgba(227,154,28,.4);transition:transform .2s}' +
+    '#bs-send:hover{transform:scale(1.1) rotate(-8deg)}' +
+    '.bs-typing i{display:inline-block;width:7px;height:7px;margin-right:3px;' +
+    'border-radius:50%;background:#2ee66b;animation:bs-t 1s infinite}' +
+    '.bs-typing i:nth-child(2){animation-delay:.15s;background:#f2b134}' +
     '.bs-typing i:nth-child(3){animation-delay:.3s}' +
-    '@keyframes bs-t{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-4px);opacity:1}}';
+    '@keyframes bs-t{0%,100%{transform:translateY(0);opacity:.4}' +
+    '50%{transform:translateY(-4px);opacity:1}}';
 
   var style = document.createElement('style');
   style.textContent = css;
   document.head.appendChild(style);
 
-  function mascot() {
-    return '<span class="bs-mascot"><span class="bs-eye l"></span><span class="bs-eye r"></span>' +
-      '<span class="bs-blush l"></span><span class="bs-blush r"></span><span class="bs-smile"></span></span>';
+  function face(cls) {
+    return '<span class="' + cls + '"><img src="' + MASCOT + '" alt="">' +
+      (cls === 'bs-face' ? '<span class="bs-online"></span>' : '') + '</span>';
   }
 
   var launcher = document.createElement('button');
   launcher.id = 'bs-launcher';
   launcher.setAttribute('aria-label', label);
-  launcher.innerHTML = mascot() + '<span></span>';
-  launcher.lastChild.textContent = label;
+  launcher.innerHTML = face('bs-face') +
+    '<span class="bs-pill"><i></i><span></span></span>';
+  launcher.querySelector('.bs-pill span').textContent = label;
 
   var panel = document.createElement('div');
   panel.id = 'bs-panel';
   panel.innerHTML =
-    '<div class="bs-head">' + mascot() +
+    '<div class="bs-head">' + face('bs-avatar') +
     '<div><b></b><small><span class="bs-dot"></span>Online · replies instantly</small></div>' +
-    '<button id="bs-close" aria-label="Close">✕</button></div>' +
+    '<span class="bs-head-btns"><button id="bs-min" aria-label="Minimize">–</button>' +
+    '<button id="bs-close" aria-label="Close">✕</button></span></div>' +
     '<div id="bs-msgs"></div>' +
     '<div class="bs-chips"></div>' +
-    '<div class="bs-row"><input id="bs-input" placeholder="Type your question…">' +
-    '<button id="bs-send" aria-label="Send">➤</button></div>';
-  panel.querySelector('.bs-head b').textContent = bot + ' · ' + business;
+    '<div class="bs-row"><span class="bs-composer">' +
+    '<input id="bs-input" placeholder="Type your question…">' +
+    '<button id="bs-send" aria-label="Send">➤</button></span></div>';
+  panel.querySelector('.bs-head b').textContent = isFahad
+    ? bot + ' · Fahad Riaz'
+    : bot + ' · ' + business;
 
   document.body.appendChild(launcher);
   document.body.appendChild(panel);
@@ -114,17 +205,114 @@
   var input = panel.querySelector('#bs-input');
   var greeted = false;
 
+  function linkify(el, text) {
+    var parts = text.split(/(https?:\/\/[^\s]+|[\w.+-]+@[\w-]+\.[\w.]+)/g);
+    parts.forEach(function (part) {
+      if (/^https?:\/\//.test(part) || /^[\w.+-]+@/.test(part)) {
+        var a = document.createElement('a');
+        a.href = part.indexOf('@') > -1 && part.indexOf('http') !== 0
+          ? 'mailto:' + part : part;
+        a.textContent = part;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        el.appendChild(a);
+      } else {
+        el.appendChild(document.createTextNode(part));
+      }
+    });
+  }
+
   function add(text, who) {
     var el = document.createElement('div');
     el.className = 'bs-msg ' + (who === 'user' ? 'bs-user' : 'bs-bot');
-    el.textContent = text;
+    if (who === 'user') el.textContent = text;
+    else linkify(el, text);
     msgs.appendChild(el);
     msgs.scrollTop = msgs.scrollHeight;
     return el;
   }
 
+  function fahadAnswer(t) {
+    if (/(project|kaam|work|app|banaya|demo|portfolio)/.test(t))
+      return 'Fahad ke main projects ye hain:\n' +
+        '• AI Chatbot for Business — https://fahad-ai-chatbot.web.app\n' +
+        '• Phintech School LMS — https://phintech-school-lms.web.app\n' +
+        '• ChatFlow messenger (calls ke sath) — https://chatflow-cbcb1.web.app\n' +
+        '• Inventory System — https://fahad-inventory.web.app\n' +
+        '• MessMaster — us ka Final Year Project (A+), hostel mess system\n' +
+        'Poori tafseel portfolio par hai: https://fahad-portfolio-547d5.web.app';
+    if (/(skill|tech|stack|flutter|firebase|supabase|language|expert)/.test(t))
+      return 'Fahad Flutter developer hai — Dart/Flutter (mobile + web), ' +
+        'Firebase (Auth, Firestore, Hosting), Supabase (Postgres, RLS, Edge ' +
+        'Functions), GetX state management aur AI chatbot/automation ' +
+        'integration us ki khaas skills hain.';
+    if (/(hire|job|intern|role|vacancy|opportunity|kaam par|rakhna)/.test(t))
+      return 'Fahad software engineer / mobile app developer roles ke liye ' +
+        'open hai — on-site ya hybrid, Lahore / Faisalabad. Paid Flutter ' +
+        'internship ya job ho to email kar dein: riazfahad952@gmail.com — ' +
+        'ya yahin apna naam aur number de dein, wo khud rabta kar lega.';
+    if (/(contact|email|whatsapp|phone|number|rabta|call)/.test(t))
+      return 'Fahad se rabta asaan hai:\n' +
+        '• Email: riazfahad952@gmail.com\n' +
+        '• WhatsApp: https://wa.me/923194432153\n' +
+        '• Portfolio: https://fahad-portfolio-547d5.web.app';
+    if (/(resume|cv)/.test(t))
+      return 'Fahad ka resume portfolio par "Download Resume" button se mil ' +
+        'jayega: https://fahad-portfolio-547d5.web.app — chahiye to email ' +
+        'par bhi bhej dega: riazfahad952@gmail.com';
+    if (/(github|code|repo)/.test(t))
+      return 'Fahad ka GitHub: https://github.com/fahadRiaz008 — wahan us ke ' +
+        'projects ka code aur roz ki streak dekh sakte hain.';
+    if (/(education|degree|university|study|parhai|cgpa)/.test(t))
+      return 'Fahad ne BS Software Engineering University of Gujrat se ki ' +
+        'hai (2022–2026, CGPA 3.38). Us ka Final Year Project MessMaster ' +
+        'tha, jis par A+ mila.';
+    if (/(experience|tajurba|company|creattorz|devex)/.test(t))
+      return 'Fahad ko Creattorz mein trainee aur DevEx mein intern ka ' +
+        'tajurba hai, is ke ilawa wo apne live projects (Phintech, ChatFlow, ' +
+        'Inventory, AI Chatbot) khud bana kar deploy karta hai.';
+    if (/(price|rate|charge|cost|fees|kitne|kitni|website|app ban)/.test(t))
+      return 'App ya website banwani ho to rate kaam ke hisaab se hota hai. ' +
+        'Apna naam aur number de dein ya WhatsApp kar dein ' +
+        '(https://wa.me/923194432153), Fahad khud tafseel se bata dega.';
+    if (/(salam|hello|hi|hey)/.test(t))
+      return 'Wa alaikum assalam! Main ' + bot + ' hun. Fahad ke projects, ' +
+        'skills ya hire karne ke baare mein pooch lein.';
+    if (/(thank|shukriya)/.test(t))
+      return 'Bohat shukriya! Fahad ke baare mein aur kuch janna ho to main yahin hun.';
+    return 'Acha sawal hai! Main Fahad ke projects, skills, resume aur hire ' +
+      'karne ke baare mein bata sakti hun — ya seedha us se rabta kar lein: ' +
+      'riazfahad952@gmail.com';
+  }
+
+  // Owner's own My Answers (from BotStudio) win over every fallback.
+  function packedAnswer(t) {
+    var words = t.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/)
+      .filter(function (w) { return w.length > 2; });
+    var best = null, bestScore = 0;
+    packedAnswers.forEach(function (entry) {
+      if (!entry || !entry.a) return;
+      var score = 0;
+      (entry.k || []).forEach(function (kw) {
+        var k = String(kw).toLowerCase().trim();
+        if (!k) return;
+        if (t.indexOf(k) > -1) score += k.indexOf(' ') > -1 ? 4 : 3;
+      });
+      var qWords = String(entry.q || '').toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ').split(/\s+/);
+      words.forEach(function (w) {
+        if (qWords.indexOf(w) > -1) score += 1;
+      });
+      if (score > bestScore) { bestScore = score; best = entry; }
+    });
+    return bestScore >= 3 ? best.a : null;
+  }
+
   function answer(q) {
     var t = q.toLowerCase();
+    var own = packedAnswer(t);
+    if (own) return own;
+    if (isFahad) return fahadAnswer(t);
     if (/(fee|fees|price|cost|charge|kitni|kitne|rate)/.test(t))
       return business + ' ki fees class/service ke hisaab se hoti hai — aam tor par Rs 3,500 per month se shuru. Exact fees ke liye apna naam aur number de dein, hum call karke bata denge.';
     if (/(time|timing|hour|open|close|kab|schedule)/.test(t))
@@ -146,7 +334,9 @@
     if (panel.querySelector('.bs-lead')) return;
     var form = document.createElement('div');
     form.className = 'bs-lead';
-    form.innerHTML = '<b>Callback ke liye number dein</b>' +
+    form.innerHTML = '<b>' + (isFahad
+      ? 'Fahad aap se rabta kare — number dein'
+      : 'Callback ke liye number dein') + '</b>' +
       '<input name="name" placeholder="Your name" autocomplete="name">' +
       '<input name="phone" placeholder="Mobile number (03xx-xxxxxxx)" autocomplete="tel">' +
       '<button type="button">Request callback</button>';
@@ -165,7 +355,8 @@
         localStorage.setItem('botstudio_leads', JSON.stringify(leads));
       } catch (e) { /* storage unavailable */ }
       form.remove();
-      add('Shukriya ' + name + '! Aap ka number mil gaya hai, ' + business + ' ki team jald call karegi.', 'bot');
+      add('Shukriya ' + name + '! Aap ka number mil gaya hai, ' +
+        (isFahad ? 'Fahad' : business + ' ki team') + ' jald call karega.', 'bot');
     };
   }
 
@@ -175,13 +366,19 @@
     var typing = add('', 'bot');
     typing.innerHTML = '<span class="bs-typing"><i></i><i></i><i></i></span>';
     setTimeout(function () {
-      typing.textContent = answer(q);
+      typing.textContent = '';
+      linkify(typing, answer(q));
       msgs.scrollTop = msgs.scrollHeight;
-      if (/(call|phone|number|contact|whatsapp|rabta|admission|fee|fees|price)/i.test(q)) showLeadForm();
+      if (/(call|phone|number|contact|whatsapp|rabta|admission|fee|fees|price|hire|job|intern)/i.test(q))
+        showLeadForm();
     }, 650);
   }
 
-  var chips = ['Fees kitni hai?', 'Timings kya hain?', 'Admission kaise ho?', 'Callback chahiye'];
+  var chips = (Array.isArray(packed.chips) && packed.chips.length)
+    ? packed.chips.slice(0, 4)
+    : isFahad
+      ? ['Projects dekhao', 'Skills kya hain?', 'Hire kaise karun?', 'Contact']
+      : ['Fees kitni hai?', 'Timings kya hain?', 'Admission kaise ho?', 'Callback chahiye'];
   var chipBox = panel.querySelector('.bs-chips');
   chips.forEach(function (c) {
     var b = document.createElement('button');
@@ -200,6 +397,9 @@
     if (panel.classList.contains('open')) input.focus();
   };
   panel.querySelector('#bs-close').onclick = function () {
+    panel.classList.remove('open');
+  };
+  panel.querySelector('#bs-min').onclick = function () {
     panel.classList.remove('open');
   };
   panel.querySelector('#bs-send').onclick = function () {

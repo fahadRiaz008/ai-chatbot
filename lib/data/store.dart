@@ -48,14 +48,15 @@ class ChatbotStore extends ChangeNotifier {
 
   WidgetSettings widgetSettingsFor(
     String businessId,
-  ) => widgetSettings.putIfAbsent(businessId, () {
-    final business = businesses.firstWhere((b) => b.id == businessId);
-    return WidgetSettings(
-      welcomeText:
-          'Assalam o alaikum! I am ${business.botName} from ${business.name}. Ask me anything, or leave your number and we will call you back.',
-      accentColorValue: business.colorValue,
-    );
-  });
+  ) =>
+      widgetSettings.putIfAbsent(businessId, () {
+        final business = businesses.firstWhere((b) => b.id == businessId);
+        return WidgetSettings(
+          welcomeText:
+              'Assalam o alaikum! I am ${business.botName} from ${business.name}. Ask me anything, or leave your number and we will call you back.',
+          accentColorValue: business.colorValue,
+        );
+      });
 
   void selectBusiness(String id) {
     if (activeBusinessId == id) return;
@@ -241,14 +242,14 @@ class ChatbotStore extends ChangeNotifier {
   /// Saved colours from the old bright theme map to premium tones,
   /// so a returning owner's bot matches the new design.
   static int _premiumColor(int value) => switch (value) {
-    0xFFF59E0B => 0xFF0B5D4E,
-    0xFF178A55 => 0xFF0E6E63,
-    0xFFE5483B => 0xFFB45309,
-    0xFF0284C7 => 0xFF14532D,
-    0xFF7C3AED => 0xFF073F35,
-    0xFFDB2777 => 0xFFC98A1B,
-    _ => value,
-  };
+        0xFFF59E0B => 0xFF0B5D4E,
+        0xFF178A55 => 0xFF0E6E63,
+        0xFFE5483B => 0xFFB45309,
+        0xFF0284C7 => 0xFF14532D,
+        0xFF7C3AED => 0xFF073F35,
+        0xFFDB2777 => 0xFFC98A1B,
+        _ => value,
+      };
 
   /// Restored ids (kb-1042, lead-1077, …) must never collide with
   /// ids minted this session, so move the sequence past them.
@@ -385,8 +386,12 @@ class ChatbotStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Copy-paste embed code for the owner's website, generated from
-  /// the current widget settings. widget.js is hosted live at
+  /// Copy-paste embed code for the owner's website. Tailoring happens
+  /// here in BotStudio: the current My Shop customization (business/bot
+  /// name, colour, greeting) and every enabled My Answers entry are
+  /// encoded into data-config (base64url JSON), so widget.js answers
+  /// with the owner's own words. Edit answers in the app, copy the new
+  /// snippet, paste it over the old one. widget.js is hosted live at
   /// https://fahad-ai-chatbot.web.app/widget.js (web/widget.js).
   String embedSnippetFor(Business business) {
     final s = widgetSettingsFor(business.id);
@@ -394,14 +399,41 @@ class ChatbotStore extends ChangeNotifier {
         .replaceAll('&', '&amp;')
         .replaceAll('"', '&quot;')
         .replaceAll('<', '&lt;');
+    final config = <String, Object?>{
+      'v': 1,
+      'business': business.name,
+      'bot': business.botName,
+      'profile': business.type.name,
+      'owner': business.ownerName,
+      'tagline': business.tagline,
+      'greeting': business.greeting,
+      'color': s.accentHex,
+      'position': s.position.name,
+      'label': s.launcherLabel,
+      'welcome': s.welcomeText,
+      'chips': business.suggestedQuestions.take(4).toList(),
+      'answers': [
+        for (final e in knowledgeFor(business.id).where((e) => e.enabled))
+          {
+            'q': e.question,
+            'a': e.answer,
+            'k': e.keywords,
+            'c': e.category,
+          },
+      ],
+    };
+    final encoded =
+        base64UrlEncode(utf8.encode(jsonEncode(config))).replaceAll('=', '');
     return '<!-- ${business.botName} chat widget for ${business.name} -->\n'
         '<script async src="https://fahad-ai-chatbot.web.app/widget.js"\n'
         '  data-business="${esc(business.name)}"\n'
         '  data-bot="${esc(business.botName)}"\n'
+        '  data-profile="${business.type.name}"\n'
         '  data-color="${s.accentHex}"\n'
         '  data-position="${s.position.name}"\n'
         '  data-label="${esc(s.launcherLabel)}"\n'
-        '  data-welcome="${esc(s.welcomeText)}"></script>';
+        '  data-welcome="${esc(s.welcomeText)}"\n'
+        '  data-config="$encoded"></script>';
   }
 
   // ---- Knowledge base CRUD -------------------------------------------
@@ -594,9 +626,8 @@ class ChatbotStore extends ChangeNotifier {
       totalConversations: convs.length,
       totalBotTurns: botTurns,
       answeredPercent: botTurns == 0 ? 100 : answered * 100 / botTurns,
-      averageConfidence: confidenceCount == 0
-          ? 0
-          : confidenceSum / confidenceCount,
+      averageConfidence:
+          confidenceCount == 0 ? 0 : confidenceSum / confidenceCount,
       topTopics: topics,
       unansweredQuestions: unanswered,
       knowledgeCount: knowledgeFor(businessId).length,
@@ -614,8 +645,7 @@ class ChatbotStore extends ChangeNotifier {
         tagline: 'Admissions, fees and campus life — answered instantly.',
         botName: 'Nova',
         colorValue: 0xFF0B5D4E,
-        greeting:
-            'Assalam-o-Alaikum! I am Nova, the Bright Future School '
+        greeting: 'Assalam-o-Alaikum! I am Nova, the Bright Future School '
             'assistant. Ask me about admissions, fees, timings or transport.',
         suggestedQuestions: const [
           'How can I apply for admission?',
@@ -665,8 +695,7 @@ class ChatbotStore extends ChangeNotifier {
         tagline: 'Prices, stock and orders — answered instantly.',
         botName: 'Shop Dost',
         colorValue: 0xFF14532D,
-        greeting:
-            'Assalam o alaikum! I am Shop Dost from City Mobile '
+        greeting: 'Assalam o alaikum! I am Shop Dost from City Mobile '
             'Shop. Ask me about prices, stock or home delivery.',
         suggestedQuestions: const [
           'What is the price of Samsung A15?',
@@ -1379,11 +1408,11 @@ class LeadStats {
   final int closed;
 
   int countFor(LeadStatus status) => switch (status) {
-    LeadStatus.newLead => newCount,
-    LeadStatus.contacted => contacted,
-    LeadStatus.qualified => qualified,
-    LeadStatus.closed => closed,
-  };
+        LeadStatus.newLead => newCount,
+        LeadStatus.contacted => contacted,
+        LeadStatus.qualified => qualified,
+        LeadStatus.closed => closed,
+      };
 
   /// Share of leads that reached Qualified or Closed (0–100).
   double get conversionPercent =>

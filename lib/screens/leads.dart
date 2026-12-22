@@ -17,24 +17,24 @@ enum CustomersSection { chats, leads, widget }
 
 extension CustomersSectionLabel on CustomersSection {
   String get label => switch (this) {
-    CustomersSection.chats => 'Chats',
-    CustomersSection.leads => 'Leads',
-    CustomersSection.widget => 'Website widget',
-  };
+        CustomersSection.chats => 'Chats',
+        CustomersSection.leads => 'Leads',
+        CustomersSection.widget => 'Website widget',
+      };
 
   IconData get icon => switch (this) {
-    CustomersSection.chats => Icons.forum_rounded,
-    CustomersSection.leads => Icons.person_add_alt_1_rounded,
-    CustomersSection.widget => Icons.widgets_rounded,
-  };
+        CustomersSection.chats => Icons.forum_rounded,
+        CustomersSection.leads => Icons.person_add_alt_1_rounded,
+        CustomersSection.widget => Icons.widgets_rounded,
+      };
 }
 
 Color leadStatusColor(LeadStatus status) => switch (status) {
-  LeadStatus.newLead => AppColors.amber,
-  LeadStatus.contacted => AppColors.cyan,
-  LeadStatus.qualified => AppColors.emerald,
-  LeadStatus.closed => AppColors.slate,
-};
+      LeadStatus.newLead => AppColors.amber,
+      LeadStatus.contacted => AppColors.cyan,
+      LeadStatus.qualified => AppColors.emerald,
+      LeadStatus.closed => AppColors.slate,
+    };
 
 /// Animated follow-up pipeline: New → Contacted → Qualified →
 /// Closed, with a glowing progress line that fills as leads move.
@@ -915,9 +915,8 @@ class _WidgetSectionState extends State<WidgetSection> {
       trailing: Pill(
         label: settings.enabled ? 'Widget live' : 'Widget off',
         color: settings.enabled ? AppColors.mint : AppColors.slate,
-        icon: settings.enabled
-            ? Icons.public_rounded
-            : Icons.public_off_rounded,
+        icon:
+            settings.enabled ? Icons.public_rounded : Icons.public_off_rounded,
       ),
       child: _mockWebsite(),
     );
@@ -1822,14 +1821,28 @@ class _WidgetSectionState extends State<WidgetSection> {
   Widget _snippetCard() {
     return SectionCard(
       title: 'Add it to your website',
-      subtitle: 'One snippet, generated from your settings above',
+      subtitle:
+          'Tailor it here in BotStudio — My Shop + My Answers travel inside this code',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final (number, text) in const [
-            ('1', 'Copy the embed code below.'),
-            ('2', 'Paste it into your website just before </body>.'),
-            ('3', 'Visitors chat, and callback requests land in Leads.'),
+            (
+              '1',
+              'Make it yours in My Shop (name, bot, colour, greeting) and write your answers in My Answers.',
+            ),
+            (
+              '2',
+              'Copy the embed code below — your customization and answers are packed inside it.',
+            ),
+            (
+              '3',
+              'Paste it on ANY website you own: custom HTML / Flutter web — just before </body>; WordPress — theme footer or a Custom HTML block; Shopify — theme.liquid before </body>.',
+            ),
+            (
+              '4',
+              'Save / publish, refresh your site, and check the mascot bubble bottom-right. Changed an answer later? Copy the fresh code and paste it over the old one.',
+            ),
           ])
             Padding(
               padding: const EdgeInsets.only(bottom: 9),
@@ -1908,7 +1921,7 @@ class _WidgetSectionState extends State<WidgetSection> {
           ),
           const SizedBox(height: 10),
           const Text(
-            'Live widget: paste this code on any website and the mascot bubble appears bottom-right. Demo answers and callback leads save in the visitor browser for now.',
+            'Live widget: paste this code on any website you own — WordPress, Shopify, custom HTML, Flutter web — and the mascot bubble appears bottom-right, answering with your own My Answers. A portfolio is only one example. Callback leads save in the visitor browser for now.',
             style: TextStyle(
               color: AppColors.faint,
               fontSize: 12,

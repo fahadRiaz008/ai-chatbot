@@ -203,11 +203,36 @@ void main() {
       final snippet = store.embedSnippetFor(school);
       expect(snippet, contains('data-business="Bright Future School"'));
       expect(snippet, contains('data-bot="Nova"'));
+      expect(snippet, contains('data-profile="school"'));
       expect(snippet, contains('data-color="#0B5D4E"'));
       expect(snippet, contains('data-position="right"'));
       expect(snippet, contains('data-label="Chat with us"'));
       expect(snippet, contains('https://fahad-ai-chatbot.web.app/widget.js'));
       expect(snippet, isNot(contains('YOUR-DOMAIN')));
+    });
+
+    test('snippet packs My Shop + My Answers into data-config', () {
+      final school = store.businesses.firstWhere((b) => b.id == 'school');
+      final snippet = store.embedSnippetFor(school);
+      final match =
+          RegExp(r'data-config="([A-Za-z0-9_-]+)"').firstMatch(snippet);
+      expect(match, isNotNull);
+      var encoded = match!.group(1)!;
+      while (encoded.length % 4 != 0) {
+        encoded += '=';
+      }
+      final config = jsonDecode(
+        utf8.decode(base64Url.decode(encoded)),
+      ) as Map<String, dynamic>;
+      expect(config['business'], 'Bright Future School');
+      expect(config['bot'], 'Nova');
+      expect(config['profile'], 'school');
+      final answers = config['answers'] as List;
+      expect(answers, isNotEmpty);
+      expect(
+        answers.any((a) => (a as Map)['a'].toString().contains('6,500')),
+        isTrue,
+      );
     });
 
     test('snippet follows settings changes and escapes quotes', () {

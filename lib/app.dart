@@ -8,6 +8,7 @@ import 'screens/dashboard.dart';
 import 'screens/insights.dart';
 import 'screens/knowledge.dart';
 import 'screens/leads.dart';
+import 'screens/manual.dart';
 import 'widgets/animations.dart';
 
 class AiChatbotApp extends StatelessWidget {
@@ -37,6 +38,7 @@ const _navItems = [
   _NavItem('Customers', Icons.people_rounded),
   _NavItem('Reports', Icons.bar_chart_rounded),
   _NavItem('My Shop', Icons.storefront_rounded),
+  _NavItem('Manual', Icons.auto_stories_rounded),
 ];
 
 class StudioShell extends StatefulWidget {
@@ -61,9 +63,9 @@ class _StudioShellState extends State<StudioShell> {
 
   /// Dashboard entry point into Customers → Leads / Website widget.
   void _openCustomers(CustomersSection section) => setState(() {
-    _customersSection = section;
-    _index = 3;
-  });
+        _customersSection = section;
+        _index = 3;
+      });
 
   @override
   Widget build(BuildContext context) {
@@ -91,6 +93,7 @@ class _StudioShellState extends State<StudioShell> {
           ),
           AnalyticsScreen(store: _store),
           SettingsScreen(store: _store),
+          ManualScreen(onNavigate: _go, onOpenCustomers: _openCustomers),
         ];
         // Soft page transition (fade + gentle rise/scale) while every
         // page keeps its state and scroll position.
@@ -422,16 +425,16 @@ class _StudioShellState extends State<StudioShell> {
   }
 
   Widget _sideCircle(double size, double alpha) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: AppColors.amberLight.withValues(alpha: alpha),
-      border: Border.all(
-        color: AppColors.amberLight.withValues(alpha: alpha + 0.06),
-      ),
-    ),
-  );
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: AppColors.amberLight.withValues(alpha: alpha),
+          border: Border.all(
+            color: AppColors.amberLight.withValues(alpha: alpha + 0.06),
+          ),
+        ),
+      );
 
   Widget _sidebarItem(int i) {
     final selected = _index == i;
@@ -542,16 +545,15 @@ class _StudioShellState extends State<StudioShell> {
                   transitionBuilder: (child, anim) => FadeTransition(
                     opacity: anim,
                     child: SlideTransition(
-                      position:
-                          Tween(
-                            begin: const Offset(0, 0.35),
-                            end: Offset.zero,
-                          ).animate(
-                            CurvedAnimation(
-                              parent: anim,
-                              curve: Curves.easeOutCubic,
-                            ),
-                          ),
+                      position: Tween(
+                        begin: const Offset(0, 0.35),
+                        end: Offset.zero,
+                      ).animate(
+                        CurvedAnimation(
+                          parent: anim,
+                          curve: Curves.easeOutCubic,
+                        ),
+                      ),
                       child: child,
                     ),
                   ),
@@ -684,7 +686,7 @@ class _StudioShellState extends State<StudioShell> {
   Widget _mobileNav() {
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
+        padding: const EdgeInsets.fromLTRB(10, 6, 10, 12),
         child: Container(
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
@@ -720,7 +722,15 @@ class _StudioShellState extends State<StudioShell> {
     final selected = _index == i;
     final item = _navItems[i];
     // Short labels keep 360px clean.
-    const shortLabels = ['Home', 'Try', 'Answers', 'People', 'Report', 'Shop'];
+    const shortLabels = [
+      'Home',
+      'Try',
+      'Answers',
+      'People',
+      'Report',
+      'Shop',
+      'Manual',
+    ];
     return PressScale(
       scale: 0.92,
       child: InkWell(
@@ -730,7 +740,7 @@ class _StudioShellState extends State<StudioShell> {
           duration: const Duration(milliseconds: 280),
           curve: Curves.easeOutCubic,
           padding: EdgeInsets.symmetric(
-            horizontal: selected ? 13 : 9,
+            horizontal: selected ? 10 : 6,
             vertical: 9,
           ),
           decoration: BoxDecoration(
