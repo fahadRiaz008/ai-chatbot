@@ -1,0 +1,947 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../brain/chat_brain.dart';
+import '../core/theme.dart';
+import '../data/models.dart';
+import '../data/store.dart';
+import '../widgets/animations.dart';
+import '../widgets/common.dart';
+
+/// One guided, autosaving form that builds a chatbot for ANY website —
+/// a business, a personal site, a portfolio, anything. No templates,
+/// no categories: the owner simply fills the form top to bottom.
+class StudioScreen extends StatefulWidget {
+  const StudioScreen({super.key, required this.store});
+  final ChatbotStore store;
+
+  @override
+  State<StudioScreen> createState() => _StudioScreenState();
+}
+
+class _StudioScreenState extends State<StudioScreen> {
+  final _scroll = ScrollController();
+  final _qaKey = GlobalKey();
+  final Map<String, TextEditingController> _c = {};
+
+  Business get b => widget.store.activeBusiness;
+  WidgetSettings get s => widget.store.widgetSettingsFor(b.id);
+  List<KnowledgeEntry> get qa => widget.store.knowledgeFor(b.id);
+
+  TextEditingController _ctl(String key, String initial) =>
+      _c.putIfAbsent(key, () => TextEditingController(text: initial));
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    for (final c in _c.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  void _save() {
+    widget.store.updateBusiness(b);
+    widget.store.updateWidgetSettings(b.id);
+  }
+
+  int get _progress {
+    var done = 0;
+    const total = 8;
+    if (b.name.trim().isNotEmpty && b.name != 'My Website') done++;
+    if (b.botName.trim().isNotEmpty) done++;
+    if (b.about.trim().isNotEmpty) done++;
+    if (b.contactEmail.trim().isNotEmpty || b.ownerWhatsapp.trim().isNotEmpty) {
+      done++;
+    }
+    if (qa.where((e) => e.answer.trim().isNotEmpty).length >= 3) done++;
+    if (b.fallback.trim().isNotEmpty) done++;
+    if (b.mascotVariant.isNotEmpty) done++;
+    if (b.platform.isNotEmpty) done++;
+    return (done * 100 / total).round();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= 1100;
+    final form = SingleChildScrollView(
+      controller: _scroll,
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 90),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _hero(wide),
+          const SizedBox(height: 16),
+          _section(1, 'Basics', 'Name your website and your bot.', _basics()),
+          _section(2, 'Your Website',
+              'The important information visitors ask about.', _website()),
+          _section(
+              3,
+              'Questions & Answers',
+              'Add at least 3. The bot answers in your own words.',
+              _qaSection(),
+              key: _qaKey),
+          _section(4, 'Appearance', 'Pick a mascot, colour and position.',
+              _appearance()),
+          _section(
+              5,
+              'Test Your Bot',
+              'Chat like a visitor. Fix any answer you do not like.',
+              _testSection(wide)),
+          _section(6, 'Publish / Connect',
+              'Add the bot to your website in a few minutes.', _publish()),
+        ],
+      ),
+    );
+    if (!wide) return form;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: form),
+        SizedBox(
+          width: 380,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(0, 18, 18, 18),
+            child: _PreviewPanel(store: widget.store, onFixAnswer: _goQa),
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _goQa() {
+    final ctx = _qaKey.currentContext;
+    if (ctx != null) {
+      Scrollable.ensureVisible(ctx,
+          duration: const Duration(milliseconds: 500),
+          curve: Curves.easeOutCubic);
+    }
+  }
+
+  Widget _hero(bool wide) => Container(
+        padding: EdgeInsets.all(wide ? 22 : 16),
+        decoration: BoxDecoration(
+          gradient: AppColors.heroGradient,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: AppColors.softShadow,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                MascotVariantMark(variantId: b.mascotVariant, size: 62),
+                const SizedBox(width: 13),
+                Expanded(
+                  child: Text('Build your website chatbot',
+                      style: AppColors.display(size: 24, color: Colors.white)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            const Text(
+              'One simple form. Fill it in, test your bot, then add it to any website — business, personal or portfolio.',
+              style: TextStyle(color: Color(0xFFD8EDE3), height: 1.4),
+            ),
+            const SizedBox(height: 13),
+            Row(
+              children: [
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(99),
+                    child: LinearProgressIndicator(
+                      value: _progress / 100,
+                      minHeight: 8,
+                      backgroundColor: Colors.white24,
+                      color: AppColors.amberLight,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Text('$_progress% ready',
+                    style: const TextStyle(
+                        color: Colors.white, fontWeight: FontWeight.w700)),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                const Icon(Icons.cloud_done_rounded,
+                    size: 15, color: AppColors.amberLight),
+                const SizedBox(width: 5),
+                const Expanded(
+                  child: Text('Saved automatically as you type',
+                      style:
+                          TextStyle(color: Color(0xFFD8EDE3), fontSize: 12.5)),
+                ),
+                if (!wide)
+                  FilledButton.icon(
+                    onPressed: () => showModalBottomSheet<void>(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (_) => Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: _PreviewPanel(
+                            store: widget.store, onFixAnswer: _goQa),
+                      ),
+                    ),
+                    icon: const Icon(Icons.visibility_rounded, size: 17),
+                    label: const Text('Preview'),
+                    style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.amberLight,
+                        foregroundColor: AppColors.emeraldDeep),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      );
+
+  Widget _section(int n, String title, String subtitle, Widget child,
+          {Key? key}) =>
+      Padding(
+        key: key,
+        padding: const EdgeInsets.only(bottom: 16),
+        child: SectionCard(
+          title: '$n. $title',
+          subtitle: subtitle,
+          child: child,
+        ),
+      );
+
+  Widget _field(
+      String key, String label, String initial, void Function(String) onChanged,
+      {String? hint, int lines = 1, TextInputType? keyboard}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: TextField(
+        controller: _ctl(key, initial),
+        maxLines: lines,
+        keyboardType: keyboard,
+        onChanged: (v) {
+          onChanged(v);
+          _save();
+          setState(() {});
+        },
+        decoration: InputDecoration(labelText: label, hintText: hint),
+      ),
+    );
+  }
+
+  Widget _basics() => Column(
+        children: [
+          _field('name', 'Website name', b.name, (v) => b.name = v,
+              hint: 'e.g. Bright Smile Dental, or Fahad Riaz Portfolio'),
+          _field('url', 'Website URL (optional)', b.websiteUrl,
+              (v) => b.websiteUrl = v,
+              hint: 'https://your-website.com', keyboard: TextInputType.url),
+          _field('about', 'What is this website about?', b.about,
+              (v) => b.about = v,
+              hint: 'One or two lines a visitor should know first.', lines: 2),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _field(
+                    'bot', 'Bot name', b.botName, (v) => b.botName = v,
+                    hint: 'e.g. Nova'),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _field(
+                    'owner', 'Your name', b.ownerName, (v) => b.ownerName = v),
+              ),
+            ],
+          ),
+          _field('welcome', 'Welcome message', s.welcomeText, (v) {
+            s.welcomeText = v;
+            b.greeting = v;
+          }, hint: 'Hello! How can I help you today?', lines: 2),
+        ],
+      );
+
+  Widget _website() => Column(
+        children: [
+          _field('info', 'Important information', b.importantInfo,
+              (v) => b.importantInfo = v,
+              hint: 'Prices, services, offers — anything visitors must know.',
+              lines: 3),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _field('email', 'Contact email', b.contactEmail,
+                    (v) => b.contactEmail = v,
+                    keyboard: TextInputType.emailAddress),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _field(
+                    'phone', 'Phone number', b.phone, (v) => b.phone = v,
+                    keyboard: TextInputType.phone),
+              ),
+            ],
+          ),
+          _field('whatsapp', 'WhatsApp number (leads come here)',
+              b.ownerWhatsapp, (v) => b.ownerWhatsapp = v,
+              hint: 'e.g. 0319 4432153 — visitor leads open in your WhatsApp',
+              keyboard: TextInputType.phone),
+          _field('loc', 'Location & opening hours', b.locationHours,
+              (v) => b.locationHours = v,
+              hint: 'e.g. Main Road, Lahore · Mon–Sat 9 AM – 8 PM', lines: 2),
+          _field('links', 'Useful links', b.links, (v) => b.links = v,
+              hint: 'One link per line: label and URL', lines: 2),
+        ],
+      );
+
+  static const _suggestions = [
+    'What do you offer?',
+    'How much does it cost?',
+    'How can I contact you?',
+    'Where are you located?',
+    'What are your opening hours?',
+    'How do I get started?',
+    'Do you deliver?',
+    'Can I book an appointment?',
+  ];
+
+  Widget _qaSection() {
+    final answered = qa.where((e) => e.answer.trim().isNotEmpty).length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Pill(
+              label: '$answered of 3 answers ready',
+              color: answered >= 3 ? AppColors.mint : AppColors.amber,
+              icon: answered >= 3
+                  ? Icons.check_circle_rounded
+                  : Icons.info_rounded,
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        const Text('Tap a suggestion to add the question, then write '
+            'your answer:'),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final q in _suggestions)
+              ActionChip(
+                label: Text(q),
+                avatar: const Icon(Icons.add_rounded, size: 16),
+                onPressed: () {
+                  widget.store.addKnowledge(
+                    businessId: b.id,
+                    category: 'General',
+                    question: q,
+                    answer: '',
+                    keywords: ChatBrain.tokenize(q),
+                  );
+                  setState(() {});
+                },
+              ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        for (final e in qa) _qaCard(e),
+        OutlinedButton.icon(
+          onPressed: () {
+            widget.store.addKnowledge(
+              businessId: b.id,
+              category: 'General',
+              question: '',
+              answer: '',
+              keywords: const [],
+            );
+            setState(() {});
+          },
+          icon: const Icon(Icons.add_rounded),
+          label: const Text('Add a question'),
+        ),
+        const SizedBox(height: 16),
+        _field('fallback', 'If the bot does not know the answer, say:',
+            b.fallback, (v) => b.fallback = v,
+            lines: 2),
+      ],
+    );
+  }
+
+  Widget _qaCard(KnowledgeEntry e) => Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.cardSoft,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.stroke),
+        ),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.help_outline_rounded,
+                    color: AppColors.emerald, size: 19),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text('Question',
+                      style: TextStyle(fontWeight: FontWeight.w700)),
+                ),
+                Switch(
+                  value: e.enabled,
+                  onChanged: (v) {
+                    widget.store.toggleKnowledge(e.id, v);
+                    setState(() {});
+                  },
+                ),
+                IconButton(
+                  tooltip: 'Delete',
+                  icon: const Icon(Icons.delete_outline_rounded,
+                      color: AppColors.rust),
+                  onPressed: () {
+                    widget.store.deleteKnowledge(e.id);
+                    setState(() {});
+                  },
+                ),
+              ],
+            ),
+            _field('q-${e.id}', 'Visitor question', e.question, (v) {
+              e.question = v;
+              e.keywords = ChatBrain.tokenize('$v ${e.altPhrasings}');
+              widget.store.updateKnowledge(e);
+            }, hint: 'e.g. How much does it cost?'),
+            _field('alt-${e.id}', 'Other ways visitors may ask (optional)',
+                e.altPhrasings, (v) {
+              e.altPhrasings = v;
+              e.keywords = ChatBrain.tokenize('${e.question} $v');
+              widget.store.updateKnowledge(e);
+            }, hint: 'e.g. price, charges, rate'),
+            _field('a-${e.id}', 'Bot answer', e.answer, (v) {
+              e.answer = v;
+              widget.store.updateKnowledge(e);
+            },
+                hint: 'Write the exact reply your visitors should see.',
+                lines: 2),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: _field(
+                      'btn-${e.id}', 'Button label (optional)', e.buttonLabel,
+                      (v) {
+                    e.buttonLabel = v;
+                    widget.store.updateKnowledge(e);
+                  }, hint: 'e.g. See prices'),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _field(
+                      'url-${e.id}', 'Button link (optional)', e.buttonUrl,
+                      (v) {
+                    e.buttonUrl = v;
+                    widget.store.updateKnowledge(e);
+                  }, hint: 'https://…', keyboard: TextInputType.url),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+
+  static const _colors = [
+    0xFF0B5D4E,
+    0xFF0E7C86,
+    0xFFB45309,
+    0xFFC2410C,
+    0xFF7C5CBF,
+    0xFF1F2937,
+    0xFFBE185D,
+    0xFF1D4ED8,
+  ];
+
+  Widget _appearance() => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Choose your mascot',
+              style: TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              for (final v in MascotVariants.all)
+                InkWell(
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: () {
+                    b.mascotVariant = v.id;
+                    _save();
+                    setState(() {});
+                  },
+                  child: Container(
+                    width: 104,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: AppColors.card,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: b.mascotVariant == v.id
+                            ? AppColors.amber
+                            : AppColors.stroke,
+                        width: b.mascotVariant == v.id ? 2.4 : 1,
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        MascotVariantMark(variantId: v.id, size: 56),
+                        const SizedBox(height: 7),
+                        Text(v.label,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                                fontSize: 12, fontWeight: FontWeight.w700)),
+                        if (b.mascotVariant == v.id)
+                          const Icon(Icons.check_circle_rounded,
+                              color: AppColors.amber, size: 17),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          const Text('Bot colour',
+              style: TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 10,
+            children: [
+              for (final c in _colors)
+                InkWell(
+                  onTap: () {
+                    b.colorValue = c;
+                    s.accentColorValue = c;
+                    _save();
+                    setState(() {});
+                  },
+                  child: Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: Color(c),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: s.accentColorValue == c
+                            ? AppColors.amber
+                            : Colors.transparent,
+                        width: 3,
+                      ),
+                    ),
+                    child: s.accentColorValue == c
+                        ? const Icon(Icons.check_rounded, color: Colors.white)
+                        : null,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          const Text('Bubble position',
+              style: TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          SegmentedButton<WidgetPosition>(
+            segments: const [
+              ButtonSegment(
+                  value: WidgetPosition.left, label: Text('Bottom left')),
+              ButtonSegment(
+                  value: WidgetPosition.right, label: Text('Bottom right')),
+            ],
+            selected: {s.position},
+            onSelectionChanged: (v) {
+              s.position = v.first;
+              _save();
+              setState(() {});
+            },
+          ),
+          const SizedBox(height: 16),
+          _field(
+              'quick',
+              'Quick questions (one per line, up to 4)',
+              b.suggestedQuestions.join('\n'),
+              (v) => b.suggestedQuestions = v
+                  .split('\n')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .take(4)
+                  .toList(),
+              lines: 4),
+          _field('label', 'Bubble label', s.launcherLabel,
+              (v) => s.launcherLabel = v,
+              hint: 'e.g. Chat with us'),
+        ],
+      );
+
+  Widget _testSection(bool wide) {
+    final checks = <(String, bool)>[
+      ('Website name added', b.name.trim().isNotEmpty),
+      (
+        'At least 3 answers written',
+        qa.where((e) => e.answer.trim().isNotEmpty).length >= 3
+      ),
+      (
+        'WhatsApp number added for leads',
+        ChatbotStore.normalizeWhatsapp(b.ownerWhatsapp).isNotEmpty
+      ),
+      ('Welcome message written', s.welcomeText.trim().isNotEmpty),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (label, ok) in checks)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 7),
+            child: Row(
+              children: [
+                Icon(
+                    ok
+                        ? Icons.check_circle_rounded
+                        : Icons.radio_button_unchecked_rounded,
+                    color: ok ? AppColors.mint : AppColors.faint,
+                    size: 19),
+                const SizedBox(width: 8),
+                Expanded(child: Text(label)),
+              ],
+            ),
+          ),
+        const SizedBox(height: 8),
+        Text(wide
+            ? 'Use the live preview on the right. If an answer is wrong, tap "Fix this answer" and edit it in step 3.'
+            : 'Tap Preview at the top to chat with your bot. If an answer is wrong, use "Fix this answer" and edit it in step 3.'),
+        if (!wide) ...[
+          const SizedBox(height: 12),
+          _PreviewPanel(store: widget.store, onFixAnswer: _goQa),
+        ],
+      ],
+    );
+  }
+
+  static const _platforms = [
+    'Custom HTML',
+    'WordPress',
+    'Shopify',
+    'Wix',
+    'React',
+    'Next.js',
+    'Flutter Web',
+    'Other',
+  ];
+
+  List<String> _guide(String platform) => switch (platform) {
+        'WordPress' => const [
+            'Open your WordPress dashboard and go to Appearance → Theme File Editor, or install a free "header and footer scripts" plugin.',
+            'Open the footer scripts box (or footer.php).',
+            'Paste the copied code just before the closing </body> tag.',
+            'Save, then open your website and refresh — the mascot bubble appears in the corner.',
+          ],
+        'Shopify' => const [
+            'Open Shopify admin → Online Store → Themes.',
+            'Click the three dots on your theme → Edit code.',
+            'Open theme.liquid and paste the copied code just before </body>.',
+            'Save, open your store and refresh to see the bubble.',
+          ],
+        'Wix' => const [
+            'Open your Wix dashboard → Settings → Custom code.',
+            'Click "Add custom code" and paste the copied code.',
+            'Choose "Body — end", apply it to all pages, and publish.',
+            'Open your website and refresh to see the bubble.',
+          ],
+        'React' => const [
+            'Open public/index.html in your project.',
+            'Paste the copied code just before </body>.',
+            'Build and deploy your site as usual.',
+            'Open the live site and refresh to see the bubble.',
+          ],
+        'Next.js' => const [
+            'Open app/layout.tsx (or pages/_document.tsx).',
+            'Add the copied script inside the body, after your page content. Keep the data attributes exactly as copied.',
+            'Deploy your site as usual.',
+            'Open the live site and refresh to see the bubble.',
+          ],
+        'Flutter Web' => const [
+            'Open web/index.html in your Flutter project.',
+            'Paste the copied code just before </body>.',
+            'Commit and push, or rebuild and redeploy the web build.',
+            'Open the live site and hard-refresh (Ctrl+Shift+R) to see the bubble.',
+          ],
+        'Other' => const [
+            'Find where your website builder lets you add custom HTML or scripts — usually in site settings, a footer, or a "custom code" section.',
+            'Paste the copied code in the footer / before </body> area and apply it to all pages.',
+            'Save and publish your website.',
+            'Open the live site and refresh to see the bubble. If there is no custom-code option, send the code to whoever manages your website.',
+          ],
+        _ => const [
+            'Open the HTML file of your website (usually index.html).',
+            'Paste the copied code just before the closing </body> tag.',
+            'Save the file and upload / publish your website.',
+            'Open the live site and refresh — the mascot bubble appears in the corner.',
+          ],
+      };
+
+  Widget _publish() {
+    final snippet = widget.store.embedSnippetFor(b);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('Where is your website built?',
+            style: TextStyle(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final p in _platforms)
+              ChoiceChip(
+                label: Text(p),
+                selected: b.platform == p,
+                onSelected: (_) {
+                  b.platform = p;
+                  _save();
+                  setState(() {});
+                },
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Text('Add it to your ${b.platform} website:',
+            style: AppColors.heading(size: 15)),
+        const SizedBox(height: 10),
+        for (var i = 0; i < _guide(b.platform).length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CircleAvatar(
+                  radius: 13,
+                  backgroundColor: AppColors.emerald,
+                  child: Text('${i + 1}',
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800)),
+                ),
+                const SizedBox(width: 10),
+                Expanded(child: Text(_guide(b.platform)[i])),
+              ],
+            ),
+          ),
+        const SizedBox(height: 6),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppColors.emeraldDeep,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: SelectableText(
+            snippet,
+            style: const TextStyle(
+                color: Color(0xFFD8EDE3), fontSize: 11.5, height: 1.45),
+          ),
+        ),
+        const SizedBox(height: 12),
+        GradientButton(
+          label: 'Copy embed code',
+          icon: Icons.copy_rounded,
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: snippet));
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                    content: Text(
+                        'Code copied. Paste it into your website, then publish.')),
+              );
+            }
+          },
+        ),
+        const SizedBox(height: 10),
+        const Text(
+          'Changed an answer later? Edit it above, copy the new code, and paste it over the old code on your website.',
+          style: TextStyle(color: AppColors.muted, fontSize: 13),
+        ),
+      ],
+    );
+  }
+}
+
+/// Live visitor preview: exactly what the website bubble feels like.
+class _PreviewPanel extends StatefulWidget {
+  const _PreviewPanel({required this.store, required this.onFixAnswer});
+  final ChatbotStore store;
+  final VoidCallback onFixAnswer;
+
+  @override
+  State<_PreviewPanel> createState() => _PreviewPanelState();
+}
+
+class _PreviewPanelState extends State<_PreviewPanel> {
+  final List<(bool, String)> _msgs = [];
+  final _input = TextEditingController();
+  bool _lastUnanswered = false;
+
+  Business get b => widget.store.activeBusiness;
+
+  @override
+  void dispose() {
+    _input.dispose();
+    super.dispose();
+  }
+
+  void _ask(String text) {
+    final q = text.trim();
+    if (q.isEmpty) return;
+    final reply = const ChatBrain().respond(
+      q,
+      business: b,
+      knowledge: widget.store.knowledgeFor(b.id),
+    );
+    setState(() {
+      _msgs.add((true, q));
+      _msgs.add((false, reply.text));
+      _lastUnanswered = !reply.answered;
+      _input.clear();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.store.widgetSettingsFor(b.id);
+    return Container(
+      constraints: const BoxConstraints(maxHeight: 680),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF0A4A3E), Color(0xFF052E27)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: AppColors.softShadow,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                MascotVariantMark(variantId: b.mascotVariant, size: 46),
+                const SizedBox(width: 11),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('${b.botName} · ${b.name}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800)),
+                      const Text('Online · replies instantly',
+                          style: TextStyle(
+                              color: Color(0xFFBFE3D2), fontSize: 12)),
+                    ],
+                  ),
+                ),
+                const Pill(label: 'Live preview', color: AppColors.amberLight),
+              ],
+            ),
+          ),
+          Flexible(
+            child: ListView(
+              shrinkWrap: true,
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              children: [
+                _bubble(false, s.welcomeText),
+                for (final (mine, text) in _msgs) _bubble(mine, text),
+                if (_lastUnanswered)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: OutlinedButton.icon(
+                      onPressed: widget.onFixAnswer,
+                      icon: const Icon(Icons.edit_rounded, size: 16),
+                      label: const Text('Fix this answer'),
+                      style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.amberLight),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: Wrap(
+              spacing: 7,
+              runSpacing: 7,
+              children: [
+                for (final q in b.suggestedQuestions.take(4))
+                  ActionChip(
+                    label: Text(q),
+                    onPressed: () => _ask(q),
+                  ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _input,
+                    onSubmitted: _ask,
+                    decoration: const InputDecoration(
+                      hintText: 'Type your question…',
+                      isDense: true,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  onPressed: () => _ask(_input.text),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.amberLight,
+                    foregroundColor: AppColors.emeraldDeep,
+                    shape: const CircleBorder(),
+                    padding: const EdgeInsets.all(14),
+                  ),
+                  child: const Icon(Icons.send_rounded, size: 18),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _bubble(bool mine, String text) => Align(
+        alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+          constraints: const BoxConstraints(maxWidth: 300),
+          decoration: BoxDecoration(
+            color: mine ? AppColors.amberLight : const Color(0xFF12594A),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Text(
+            text,
+            style: TextStyle(
+              color: mine ? AppColors.emeraldDeep : Colors.white,
+              fontWeight: mine ? FontWeight.w600 : FontWeight.w400,
+              height: 1.35,
+            ),
+          ),
+        ),
+      );
+}

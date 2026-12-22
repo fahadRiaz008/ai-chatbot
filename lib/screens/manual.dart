@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../core/theme.dart';
 import '../widgets/animations.dart';
 import '../widgets/common.dart';
-import 'leads.dart' show CustomersSection;
 
 /// Complete in-app user manual — اردو (RTL) | English toggle.
 /// Every section: numbered steps, a worked example, and a
@@ -18,7 +17,7 @@ class ManualScreen extends StatefulWidget {
   /// Shell page index: 0 Home, 1 Try, 2 Answers, 3 Customers,
   /// 4 Reports, 5 My Shop, 6 Manual.
   final ValueChanged<int> onNavigate;
-  final ValueChanged<CustomersSection> onOpenCustomers;
+  final ValueChanged<int> onOpenCustomers;
 
   @override
   State<ManualScreen> createState() => _ManualScreenState();
@@ -55,273 +54,168 @@ class _Section {
 
 const _sections = <_Section>[
   _Section(
-    icon: Icons.home_rounded,
-    titleEn: 'Home — is my bot awake?',
-    titleUr: 'ہوم — کیا میرا بوٹ جاگ رہا ہے؟',
+    icon: Icons.edit_note_rounded,
+    titleEn: '1. Basics',
+    titleUr: '۱۔ بنیادی معلومات',
     introEn:
-        'Home shows your bot alive: the mascot hero, chats answered, new leads and live activity.',
+        'One simple form builds your chatbot. It saves automatically as you type — there is no Save button to remember.',
     introUr:
-        'ہوم پر آپ کا بوٹ زندہ نظر آتا ہے: ماسکوٹ کارڈ، جواب دی گئی چیٹس، نئی لیڈز اور لائیو سرگرمی۔',
+        'ایک آسان فارم سے آپ کا چیٹ بوٹ بنتا ہے۔ لکھتے ہی خود محفوظ ہو جاتا ہے — محفوظ کرنے کا بٹن یاد رکھنے کی ضرورت نہیں۔',
     stepsEn: [
-      'Open Home from the sidebar (or bottom bar on mobile).',
-      'The green "I\'m awake" card means your bot is live and answering.',
-      'Chats Answered % and New Leads cards show today\'s result.',
-      'Live activity shows the latest customer moments as they happen.',
-      'Tap any quick action — My Answers, Try My Bot, Customers, Reports.',
+      'Write your website name — a business, a personal site, a portfolio, anything.',
+      'Add your website URL if you have one (optional).',
+      'Write what the website is about in one or two lines.',
+      'Name your bot and write its welcome message in your own words.',
     ],
     stepsUr: [
-      'سائیڈ بار سے ہوم کھولیں (موبائل پر نیچے والی بار سے)۔',
-      'سبز "میں جاگ رہا ہوں" کارڈ کا مطلب ہے بوٹ لائیو ہے اور جواب دے رہا ہے۔',
-      'جواب دی گئی چیٹس اور نئی لیڈز والے کارڈ آج کا نتیجہ دکھاتے ہیں۔',
-      'لائیو سرگرمی میں گاہکوں کے تازہ لمحات اسی وقت نظر آتے ہیں۔',
-      'کوئی بھی کوئیک ایکشن دبائیں — میرے جواب، بوٹ آزمائیں، گاہک یا رپورٹس۔',
+      'اپنی ویب سائٹ کا نام لکھیں — کاروبار ہو، ذاتی سائٹ ہو یا پورٹ فولیو، کوئی بھی۔',
+      'اگر ویب سائٹ کا پتہ ہے تو لکھیں (اختیاری ہے)۔',
+      'ایک دو سطروں میں لکھیں کہ ویب سائٹ کس بارے میں ہے۔',
+      'بوٹ کا نام رکھیں اور خوش آمدید کا پیغام اپنے الفاظ میں لکھیں۔',
     ],
     exampleEn:
-        'Example: "88% chats answered, 2 new leads" means the bot handled most questions itself and 2 people are waiting for your call.',
+        'Example: Website "Bright Smile Dental", bot "Nova", welcome "Hello! Ask me about appointments and prices."',
     exampleUr:
-        'مثال: "۸۸٪ چیٹس کے جواب، ۲ نئی لیڈز" کا مطلب ہے بوٹ نے زیادہ تر سوال خود سنبھالے اور ۲ لوگ آپ کی کال کے منتظر ہیں۔',
+        'مثال: ویب سائٹ "برائٹ سمائل ڈینٹل"، بوٹ "نووا"، خوش آمدید "السلام علیکم! اپائنٹمنٹ اور قیمت کے بارے میں پوچھیں۔"',
     go: 0,
-  ),
-  _Section(
-    icon: Icons.swap_horiz_rounded,
-    titleEn: 'Setup wizard — build your own bot',
-    titleUr: 'سیٹ اپ — اپنا بوٹ خود بنائیں',
-    introEn:
-        'One generic chatbot, made yours in 5 steps. The four ready bots are only examples/templates.',
-    introUr:
-        'ایک ہی عام چیٹ بوٹ، ۵ مرحلوں میں آپ کا اپنا۔ چار تیار بوٹ صرف مثالیں ہیں۔',
-    stepsEn: [
-      'On Home, tap "Setup shuru karo" on the green card.',
-      'Step 1: pick your type — School, Clinic, Restaurant, Shop, or Other with your own type name.',
-      'Step 2: business/bot name, greeting, colour, Owner WhatsApp and your mascot (6 variants).',
-      'Step 3: write your own questions and answers (starter suggestions optional).',
-      'Step 4: test the bot like a customer. Step 5: copy the code and paste it on your own website.',
-    ],
-    stepsUr: [
-      'ہوم پر سبز کارڈ پر "سیٹ اپ شروع کرو" دبائیں۔',
-      'مرحلہ ۱: قسم چنیں — اسکول، کلینک، ریسٹورنٹ، دکان، یا دیگر میں اپنا نام لکھیں۔',
-      'مرحلہ ۲: کاروبار/بوٹ کا نام، سلام، رنگ، واٹس ایپ نمبر اور ماسکوٹ (۶ اقسام)۔',
-      'مرحلہ ۳: اپنے سوال اور جواب خود لکھیں (تیار تجاویز اختیاری ہیں)۔',
-      'مرحلہ ۴: گاہک بن کر بوٹ آزمائیں۔ مرحلہ ۵: کوڈ کاپی کر کے اپنی ویب سائٹ پر پیسٹ کریں۔',
-    ],
-    exampleEn:
-        'Example: a salon picks Other → "Salon", names the bot, picks the coral mascot, writes price/timing answers, pastes the code — done.',
-    exampleUr:
-        'مثال: سیلون والا دیگر ← "سیلون" چنے، بوٹ کا نام رکھے، مرجانی ماسکوٹ چنے، قیمت/اوقات کے جواب لکھے، کوڈ پیسٹ کرے — ہو گیا۔',
-    go: 0,
-  ),
-  _Section(
-    icon: Icons.storefront_rounded,
-    titleEn: 'My Shop — tailor it from the app',
-    titleUr: 'میری دکان — ایپ سے اپنے مطابق بنائیں',
-    introEn:
-        'This is where tailoring happens — no code. Your name, bot name, colour and greeting, saved in the app.',
-    introUr:
-        'اپنے مطابق بنانا یہیں سے ہوتا ہے — کوئی کوڈ نہیں۔ آپ کا نام، بوٹ کا نام، رنگ اور سلام، سب ایپ میں محفوظ۔',
-    stepsEn: [
-      'Open My Shop.',
-      'Write your business name, your name, and pick the business type.',
-      'Name your bot and write its greeting in your own words.',
-      'Pick a colour — the whole app and widget follow it.',
-      'Write your Owner WhatsApp number — website leads come straight to this WhatsApp.',
-      'Pick your mascot variant (emerald, amber, teal, coral, violet, mono) — live preview shows it.',
-      'Save. Refresh the page: your changes stay saved.',
-    ],
-    stepsUr: [
-      'میری دکان کھولیں۔',
-      'اپنے کاروبار کا نام اور اپنا نام لکھیں، کاروبار کی قسم چنیں۔',
-      'بوٹ کا نام رکھیں اور اس کا سلام اپنے الفاظ میں لکھیں۔',
-      'رنگ چنیں — پوری ایپ اور ویجیٹ اسی رنگ کے ہو جائیں گے۔',
-      'اپنا واٹس ایپ نمبر لکھیں — ویب سائٹ کی لیڈز سیدھی اسی واٹس ایپ پر آئیں گی۔',
-      'اپنا ماسکوٹ چنیں (زمرد، عنبر، نیلگوں، مرجانی، بنفشی، سادہ) — لائیو پیش نظارہ دکھائے گا۔',
-      'محفوظ کریں۔ صفحہ ریفریش کریں: تبدیلیاں برقرار رہیں گی۔',
-    ],
-    exampleEn:
-        'Example: "City Mobile Shop", bot "Shop Dost", greeting "Assalam o alaikum! Mobile chahiye ya repair?" — customers see exactly this.',
-    exampleUr:
-        'مثال: "سٹی موبائل شاپ"، بوٹ "شاپ دوست"، سلام "السلام علیکم! موبائل چاہیے یا مرمت؟" — گاہک کو بالکل یہی نظر آئے گا۔',
-    go: 5,
-  ),
-  _Section(
-    icon: Icons.menu_book_rounded,
-    titleEn: 'My Answers — teach your bot',
-    titleUr: 'میرے جواب — بوٹ کو سکھائیں',
-    introEn:
-        'Every answer your bot gives comes from here. Add, edit, pause — in simple words.',
-    introUr:
-        'بوٹ کا ہر جواب یہیں سے آتا ہے۔ شامل کریں، بدلیں، روکیں — آسان الفاظ میں۔',
-    stepsEn: [
-      'Open My Answers and tap "Add answer".',
-      'Write the question customers ask, e.g. "What is the monthly fee?"',
-      'Write the answer in your own words, e.g. "Rs 3,500 per month."',
-      'Add keywords customers might type: fee, fees, monthly, charges.',
-      'Save, then test it in Try My Bot. Use the toggle to pause an answer.',
-    ],
-    stepsUr: [
-      'میرے جواب کھولیں اور "جواب شامل کریں" دبائیں۔',
-      'وہ سوال لکھیں جو گاہک پوچھتے ہیں، مثلاً "ماہانہ فیس کتنی ہے؟"',
-      'جواب اپنے الفاظ میں لکھیں، مثلاً "ماہانہ ۳،۵۰۰ روپے۔"',
-      'وہ الفاظ شامل کریں جو گاہک لکھ سکتے ہیں: فیس، ماہانہ، چارجز۔',
-      'محفوظ کریں، پھر "بوٹ آزمائیں" میں آزمائیں۔ جواب روکنے کے لیے ٹوگل استعمال کریں۔',
-    ],
-    exampleEn:
-        'Example: customer types "fees kitni hai?" — keyword "fees" matches, bot replies with your exact answer.',
-    exampleUr:
-        'مثال: گاہک لکھے "فیس کتنی ہے؟" — لفظ "فیس" مل جائے گا اور بوٹ آپ کا لکھا ہوا جواب دے گا۔',
-    go: 2,
-  ),
-  _Section(
-    icon: Icons.chat_bubble_rounded,
-    titleEn: 'Try My Bot — test like a customer',
-    titleUr: 'بوٹ آزمائیں — گاہک بن کر آزمائیں',
-    introEn:
-        'Chat with your own bot exactly as a customer would, before anyone else sees it.',
-    introUr:
-        'اپنے بوٹ سے بالکل گاہک کی طرح بات کریں، اس سے پہلے کہ کوئی اور اسے دیکھے۔',
-    stepsEn: [
-      'Open Try My Bot.',
-      'Tap a quick question chip, or type your own question.',
-      'Watch the typing dots, then the answer with its intent and confidence.',
-      'Wrong or missing answer? Go to My Answers, fix it, test again.',
-    ],
-    stepsUr: [
-      'بوٹ آزمائیں کھولیں۔',
-      'کوئی تیار سوال دبائیں، یا اپنا سوال خود لکھیں۔',
-      'ٹائپنگ کے نقطے دیکھیں، پھر جواب اس کے ارادے اور اعتماد کے ساتھ آئے گا۔',
-      'جواب غلط یا غائب ہے؟ میرے جواب میں جا کر ٹھیک کریں، پھر دوبارہ آزمائیں۔',
-    ],
-    exampleEn:
-        'Example: type "timing kya hai?" — if the bot answers your saved timings, your customers will get the same.',
-    exampleUr:
-        'مثال: لکھیں "اوقات کیا ہیں؟" — اگر بوٹ آپ کے محفوظ اوقات بتا دے تو گاہک کو بھی یہی ملے گا۔',
-    go: 1,
-  ),
-  _Section(
-    icon: Icons.people_rounded,
-    titleEn: 'Customers & leads',
-    titleUr: 'گاہک اور لیڈز',
-    introEn:
-        'Every chat and every callback request lands here, ready for you to follow up.',
-    introUr:
-        'ہر چیٹ اور ہر کال بیک کی درخواست یہاں آتی ہے، آپ کے رابطے کے لیے تیار۔',
-    stepsEn: [
-      'Open Customers to see all chats; tap one to read the full conversation.',
-      'Open the Leads tab for people who left their name and number.',
-      'Call new leads first — they are marked "waiting for a reply".',
-      'Mark a lead done after you have spoken to them.',
-    ],
-    stepsUr: [
-      'گاہک کھولیں، ساری چیٹس دیکھیں؛ کسی ایک کو دبا کر پوری گفتگو پڑھیں۔',
-      'لیڈز ٹیب میں وہ لوگ ہیں جنہوں نے نام اور نمبر چھوڑا۔',
-      'نئی لیڈز کو پہلے کال کریں — ان پر "جواب کا منتظر" لکھا ہوتا ہے۔',
-      'بات ہو جائے تو لیڈ کو مکمل نشان زد کر دیں۔',
-    ],
-    exampleEn:
-        'Example: "Ayesha Khan — 03xx-xxxxxxx — asked about admission" is a lead: call her, she is already interested.',
-    exampleUr:
-        'مثال: "عائشہ خان — ۰۳xx-xxxxxxx — داخلے کے بارے میں پوچھا" یہ لیڈ ہے: اسے کال کریں، وہ پہلے سے دلچسپی رکھتی ہے۔',
-    go: -2,
   ),
   _Section(
     icon: Icons.language_rounded,
-    titleEn: 'Website Widget — put the bot on any site',
-    titleUr: 'ویب سائٹ ویجیٹ — بوٹ کسی بھی سائٹ پر لگائیں',
+    titleEn: '2. Your Website',
+    titleUr: '۲۔ آپ کی ویب سائٹ',
     introEn:
-        'One copy-paste code puts the sweet mascot bubble on ANY website you own — WordPress, Shopify, custom HTML, Flutter web, anything. Your My Shop settings and My Answers travel inside the code.',
-    introUr:
-        'ایک کاپی پیسٹ کوڈ سے پیارا ماسکوٹ ببل آپ کی کسی بھی ویب سائٹ پر آ جاتا ہے — ورڈپریس، شاپیفائی، کسٹم ایچ ٹی ایم ایل، فلٹر ویب، کوئی بھی۔ آپ کی دکان کی ترتیبات اور جواب اسی کوڈ کے اندر جاتے ہیں۔',
+        'The important information visitors ask about, plus how they can reach you.',
+    introUr: 'وہ اہم معلومات جو آنے والے پوچھتے ہیں، اور آپ سے رابطے کا طریقہ۔',
     stepsEn: [
-      'First tailor in My Shop and write answers in My Answers.',
-      'Open Customers → Website widget, set label/colour/position/welcome, tap "Copy embed code".',
-      'Paste it on your own website: custom HTML / Flutter web — just before </body>; WordPress — theme footer or a Custom HTML block; Shopify — theme.liquid before </body>.',
-      'Save / publish, then refresh your site and check the mascot bubble bottom-right.',
-      'Changed an answer later? Copy the fresh code from BotStudio and paste it over the old one — that is how updates reach your site.',
-      'When a visitor leaves name/number, the widget opens WhatsApp with the lead prefilled — one tap on Send and it reaches your WhatsApp.',
+      'Write important information: prices, services, offers.',
+      'Add contact email and phone number.',
+      'Write your WhatsApp number — visitor leads will open in your WhatsApp.',
+      'Add location, opening hours and useful links.',
     ],
     stepsUr: [
-      'پہلے میری دکان میں اپنے مطابق بنائیں اور میرے جواب میں جواب لکھیں۔',
-      'گاہک ← ویب سائٹ ویجیٹ کھولیں، لیبل/رنگ/جگہ/خوش آمدید مقرر کریں، "ایمبیڈ کوڈ کاپی کریں" دبائیں۔',
-      'کوڈ اپنی ویب سائٹ پر پیسٹ کریں: کسٹم ایچ ٹی ایم ایل / فلٹر ویب — </body> سے پہلے؛ ورڈپریس — تھیم فوٹر یا کسٹم ایچ ٹی ایم ایل بلاک؛ شاپیفائی — theme.liquid میں </body> سے پہلے۔',
-      'محفوظ / شائع کریں، پھر سائٹ ریفریش کر کے نیچے دائیں طرف ماسکوٹ ببل دیکھیں۔',
-      'بعد میں جواب بدلا؟ بوٹ اسٹوڈیو سے نیا کوڈ کاپی کر کے پرانے پر پیسٹ کر دیں — تبدیلی اسی طرح سائٹ تک پہنچتی ہے۔',
-      'جب کوئی نام/نمبر دے تو ویجیٹ واٹس ایپ کھول دیتا ہے، لیڈ پہلے سے لکھی ہوتی ہے — سینڈ دباتے ہی آپ کے واٹس ایپ پر آ جاتی ہے۔',
+      'اہم معلومات لکھیں: قیمتیں، خدمات، آفرز۔',
+      'رابطے کا ای میل اور فون نمبر لکھیں۔',
+      'اپنا واٹس ایپ نمبر لکھیں — آنے والوں کی لیڈز آپ کے واٹس ایپ میں کھلیں گی۔',
+      'پتہ، اوقات اور مفید لنکس شامل کریں۔',
     ],
     exampleEn:
-        'Example only (a portfolio): paste the code in web/index.html before </body>, push, and the bubble appears answering about your projects. The same code works on a shop, school or clinic website.',
+        'Example: WhatsApp 0319 4432153 — a visitor who leaves their number is handed straight to this WhatsApp.',
     exampleUr:
-        'صرف مثال (پورٹ فولیو): کوڈ web/index.html میں </body> سے پہلے پیسٹ کریں، پش کریں، اور ببل آ کر آپ کے پروجیکٹس کے جواب دے گا۔ یہی کوڈ دکان، اسکول یا کلینک کی ویب سائٹ پر بھی چلے گا۔',
-    go: -3,
+        'مثال: واٹس ایپ ۰۳۱۹ ۴۴۳۲۱۵۳ — نمبر دینے والا سیدھا اسی واٹس ایپ پر بھیج دیا جائے گا۔',
+    go: 0,
   ),
   _Section(
-    icon: Icons.bar_chart_rounded,
-    titleEn: 'Reports — what customers ask most',
-    titleUr: 'رپورٹس — گاہک سب سے زیادہ کیا پوچھتے ہیں',
+    icon: Icons.help_outline_rounded,
+    titleEn: '3. Questions & Answers',
+    titleUr: '۳۔ سوال اور جواب',
     introEn:
-        'See answered %, top topics and unanswered questions — so you know what to teach next.',
+        'Teach the bot at least 3 answers. It replies in your exact words.',
     introUr:
-        'جواب کی شرح، اہم موضوعات اور بے جواب سوال دیکھیں — تاکہ معلوم ہو آگے کیا سکھانا ہے۔',
+        'بوٹ کو کم از کم ۳ جواب سکھائیں۔ وہ آپ کے ہی الفاظ میں جواب دے گا۔',
     stepsEn: [
-      'Open Reports.',
-      'Check the answered % ring and top topics bars.',
-      'Read unanswered questions — each one is a missing answer.',
-      'Tap "Teach the bot" to add that answer in My Answers.',
+      'Tap a suggestion chip to add that question, or tap "Add a question".',
+      'Write the answer visitors should see.',
+      'Add other ways visitors may ask, e.g. price, charges, rate.',
+      'Optionally add a button label and link under an answer.',
+      'Write what the bot should say when it does not know.',
     ],
     stepsUr: [
-      'رپورٹس کھولیں۔',
-      'جواب کی شرح والا دائرہ اور اہم موضوعات کی سلاخیں دیکھیں۔',
-      'بے جواب سوال پڑھیں — ہر ایک غائب جواب ہے۔',
-      '"بوٹ کو سکھائیں" دبا کر وہ جواب میرے جواب میں شامل کریں۔',
+      'تجویز والے سوال کو دبا کر شامل کریں، یا "سوال شامل کریں" دبائیں۔',
+      'وہ جواب لکھیں جو آنے والوں کو نظر آنا چاہیے۔',
+      'وہ الفاظ بھی لکھیں جن سے لوگ پوچھ سکتے ہیں، مثلاً قیمت، چارجز، ریٹ۔',
+      'چاہیں تو جواب کے نیچے بٹن اور لنک بھی لگائیں۔',
+      'لکھیں کہ جب بوٹ کو جواب نہ آئے تو وہ کیا کہے۔',
     ],
     exampleEn:
-        'Example: many people ask "transport hai?" with no answer — add it once, and the bot answers everyone after that.',
+        'Example: Question "How much does it cost?" Answer "Prices start from Rs 2,500. Leave your number for an exact quote."',
     exampleUr:
-        'مثال: بہت سے لوگ پوچھیں "ٹرانسپورٹ ہے؟" اور جواب نہ ہو — ایک بار شامل کریں، پھر بوٹ سب کو جواب دے گا۔',
-    go: 4,
+        'مثال: سوال "قیمت کتنی ہے؟" جواب "قیمتیں ۲،۵۰۰ روپے سے شروع ہیں۔ درست قیمت کے لیے نمبر چھوڑ دیں۔"',
+    go: 0,
   ),
   _Section(
-    icon: Icons.chat_rounded,
-    titleEn: 'WhatsApp lead handoff — leads on your WhatsApp',
-    titleUr: 'واٹس ایپ لیڈ — لیڈ سیدھی آپ کے واٹس ایپ پر',
+    icon: Icons.palette_rounded,
+    titleEn: '4. Appearance',
+    titleUr: '۴۔ شکل و صورت',
     introEn:
-        'No lead gets lost: a visitor who leaves name/number is handed to your own WhatsApp, message prefilled.',
+        'Choose one of 6 mascots, a colour, the bubble position and quick questions.',
     introUr:
-        'کوئی لیڈ ضائع نہیں ہوتی: نام/نمبر دینے والا آپ کے اپنے واٹس ایپ پر بھیج دیا جاتا ہے، پیغام پہلے سے لکھا ہوتا ہے۔',
+        '۶ ماسکوٹس میں سے ایک چنیں، رنگ، ببل کی جگہ اور تیار سوال مقرر کریں۔',
     stepsEn: [
-      'In My Shop, write your Owner WhatsApp number (e.g. 0319-4432153) and Save.',
-      'Copy the fresh embed code (Customers → Website widget) and paste it on your site — your number travels inside the code.',
-      'Visitor taps Callback, writes name, number and message, taps "Send on WhatsApp".',
-      'WhatsApp opens with the lead prefilled; visitor taps Send and it lands on your WhatsApp.',
-      'Later, full WhatsApp auto-replies can come via Meta\'s WhatsApp Business API — same answers, same mascot.',
+      'Tap a mascot — the live preview changes immediately.',
+      'Pick a bot colour and bottom-left or bottom-right position.',
+      'Write up to 4 quick questions visitors can tap.',
+      'Set the bubble label, e.g. "Chat with us".',
     ],
     stepsUr: [
-      'میری دکان میں اپنا واٹس ایپ نمبر لکھیں (مثلاً ۰۳۱۹-۴۴۳۲۱۵۳) اور محفوظ کریں۔',
-      'نیا ایمبیڈ کوڈ کاپی کر کے (گاہک ← ویب سائٹ ویجیٹ) اپنی سائٹ پر پیسٹ کریں — نمبر کوڈ کے اندر جاتا ہے۔',
-      'آنے والا کال بیک دبائے، نام، نمبر اور پیغام لکھے، "واٹس ایپ پر بھیجیں" دبائے۔',
-      'واٹس ایپ کھلے گا، لیڈ پہلے سے لکھی ہوگی؛ سینڈ دباتے ہی آپ کے واٹس ایپ پر آ جائے گی۔',
-      'بعد میں مکمل واٹس ایپ خودکار جواب میٹا کے واٹس ایپ بزنس اے پی آئی سے آ سکتا ہے — وہی جواب، وہی ماسکوٹ۔',
+      'ماسکوٹ دبائیں — لائیو پیش نظارہ فوراً بدل جائے گا۔',
+      'بوٹ کا رنگ اور نیچے بائیں یا دائیں جگہ چنیں۔',
+      'زیادہ سے زیادہ ۴ تیار سوال لکھیں جو آنے والے دبا سکیں۔',
+      'ببل کا نام مقرر کریں، مثلاً "ہم سے بات کریں"۔',
     ],
     exampleEn:
-        'Example: at night a parent asks fees, leaves number, taps Send on WhatsApp — in the morning the lead is sitting in your WhatsApp.',
+        'Example: Emerald Sweet mascot, emerald colour, bottom right — the classic BotStudio look.',
     exampleUr:
-        'مثال: رات کو کوئی والد فیس پوچھے، نمبر دے، واٹس ایپ پر بھیجیں دبائے — صبح لیڈ آپ کے واٹس ایپ میں موجود ہوگی۔',
-    go: -3,
+        'مثال: زمردی ماسکوٹ، زمردی رنگ، نیچے دائیں — بوٹ اسٹوڈیو کی پہچان والی شکل۔',
+    go: 0,
+  ),
+  _Section(
+    icon: Icons.chat_bubble_rounded,
+    titleEn: '5. Test Your Bot',
+    titleUr: '۵۔ بوٹ آزمائیں',
+    introEn: 'Chat like a visitor in the live preview before you publish.',
+    introUr: 'شائع کرنے سے پہلے لائیو پیش نظارے میں آنے والے کی طرح بات کریں۔',
+    stepsEn: [
+      'Check the readiness list: name, 3 answers, WhatsApp, welcome message.',
+      'Tap a quick question or type your own in the preview.',
+      'If an answer is wrong or missing, tap "Fix this answer" and edit it in step 3.',
+      'Test again until every answer sounds right.',
+    ],
+    stepsUr: [
+      'تیاری کی فہرست دیکھیں: نام، ۳ جواب، واٹس ایپ، خوش آمدید پیغام۔',
+      'تیار سوال دبائیں یا پیش نظارے میں اپنا سوال لکھیں۔',
+      'جواب غلط یا غائب ہو تو "یہ جواب ٹھیک کریں" دبا کر مرحلہ ۳ میں بدلیں۔',
+      'ہر جواب درست ہونے تک دوبارہ آزمائیں۔',
+    ],
+    exampleEn:
+        'Example: ask "price?" — if the bot gives your saved price answer, visitors will get the same.',
+    exampleUr:
+        'مثال: پوچھیں "قیمت؟" — اگر بوٹ آپ کا محفوظ جواب دے تو آنے والوں کو بھی یہی ملے گا۔',
+    go: 0,
+  ),
+  _Section(
+    icon: Icons.rocket_launch_rounded,
+    titleEn: '6. Publish / Connect',
+    titleUr: '۶۔ شائع کریں / جوڑیں',
+    introEn:
+        'Add the bot to any website. Pick your platform and follow only its steps.',
+    introUr:
+        'بوٹ کسی بھی ویب سائٹ پر لگائیں۔ اپنا پلیٹ فارم چنیں اور صرف اسی کے مراحل پر عمل کریں۔',
+    stepsEn: [
+      'Choose where your website is built: Custom HTML, WordPress, Shopify, Wix, React, Next.js, Flutter Web or Other.',
+      'Tap "Copy embed code" — your answers and settings travel inside the code.',
+      'Follow the numbered steps shown for your platform only.',
+      'Publish, refresh your website, and tap the mascot bubble to test.',
+      'Changed an answer later? Copy the new code and paste it over the old one.',
+    ],
+    stepsUr: [
+      'چنیں کہ آپ کی ویب سائٹ کہاں بنی ہے: کسٹم ایچ ٹی ایم ایل، ورڈپریس، شاپیفائی، وکس، ری ایکٹ، نیکسٹ، فلٹر ویب یا دیگر۔',
+      '"ایمبیڈ کوڈ کاپی کریں" دبائیں — آپ کے جواب اور ترتیبات کوڈ کے اندر جاتی ہیں۔',
+      'صرف اپنے پلیٹ فارم کے نمبر وار مراحل پر عمل کریں۔',
+      'شائع کریں، ویب سائٹ ریفریش کریں اور ماسکوٹ ببل دبا کر آزمائیں۔',
+      'بعد میں جواب بدلا؟ نیا کوڈ کاپی کر کے پرانے پر پیسٹ کر دیں۔',
+    ],
+    exampleEn:
+        'Example: a WordPress owner pastes the code in the footer scripts box, publishes, and the bubble appears on every page.',
+    exampleUr:
+        'مثال: ورڈپریس والا کوڈ فوٹر اسکرپٹس میں پیسٹ کرے، شائع کرے، اور ببل ہر صفحے پر آ جائے گا۔',
+    go: 0,
   ),
 ];
 
 class _ManualScreenState extends State<ManualScreen> {
   bool _urdu = true;
 
-  void _takeMeThere(_Section s) {
-    if (s.go >= 0) {
-      widget.onNavigate(s.go);
-    } else {
-      widget.onOpenCustomers(switch (s.go) {
-        -2 => CustomersSection.leads,
-        -3 => CustomersSection.widget,
-        _ => CustomersSection.chats,
-      });
-    }
-  }
+  void _takeMeThere(_Section s) => widget.onNavigate(0);
 
   @override
   Widget build(BuildContext context) {

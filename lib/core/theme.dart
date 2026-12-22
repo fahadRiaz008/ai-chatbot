@@ -16,7 +16,7 @@ abstract final class AppColors {
   static const rust = Color(0xFFB4502E);
   static const slate = Color(0xFF4A5A55);
 
-  /// Owner-chosen bot colour (My Shop). Defaults to deep emerald;
+  /// Owner-chosen bot colour (the form). Defaults to deep emerald;
   /// the studio chrome stays emerald/amber/ivory around it.
   static Color primary = emerald;
 

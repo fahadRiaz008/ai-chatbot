@@ -27,6 +27,16 @@ class Business {
     this.customTypeName = '',
     this.mascotVariant = 'emerald',
     this.colorValue = 0xFF0B5D4E,
+    this.websiteUrl = '',
+    this.about = '',
+    this.importantInfo = '',
+    this.contactEmail = '',
+    this.phone = '',
+    this.locationHours = '',
+    this.links = '',
+    this.fallback =
+        'Sorry, I do not have an answer for that yet. Please leave your name and number and we will get back to you.',
+    this.platform = 'Custom HTML',
   });
 
   final String id;
@@ -35,7 +45,7 @@ class Business {
   String tagline;
   String greeting;
   String botName;
-  final List<String> suggestedQuestions;
+  List<String> suggestedQuestions;
   String ownerName;
 
   /// Owner WhatsApp (international digits) receiving widget leads.
@@ -56,6 +66,15 @@ class Business {
           ? customTypeName.trim()
           : type.label;
   int colorValue;
+  String websiteUrl;
+  String about;
+  String importantInfo;
+  String contactEmail;
+  String phone;
+  String locationHours;
+  String links;
+  String fallback;
+  String platform;
 }
 
 /// One teachable fact: a topic/question the bot can answer.
@@ -69,6 +88,9 @@ class KnowledgeEntry {
     required this.keywords,
     this.enabled = true,
     this.timesUsed = 0,
+    this.altPhrasings = '',
+    this.buttonLabel = '',
+    this.buttonUrl = '',
   });
 
   final String id;
@@ -79,6 +101,9 @@ class KnowledgeEntry {
   List<String> keywords;
   bool enabled;
   int timesUsed;
+  String altPhrasings;
+  String buttonLabel;
+  String buttonUrl;
 
   KnowledgeEntry copy() => KnowledgeEntry(
         id: id,
@@ -89,6 +114,9 @@ class KnowledgeEntry {
         keywords: List.of(keywords),
         enabled: enabled,
         timesUsed: timesUsed,
+        altPhrasings: altPhrasings,
+        buttonLabel: buttonLabel,
+        buttonUrl: buttonUrl,
       );
 }
 
@@ -236,7 +264,7 @@ class Conversation {
       messages.isEmpty ? '' : messages.last.text.replaceAll('\n', ' ');
 }
 
-/// Selectable mascot variants — user picks freely in Setup / My Shop.
+/// Selectable mascot variants — user picks freely in the form.
 /// [body] gradient + [bg] tile colours drive the drawn Flutter mascot;
 /// widget.js mirrors the same palette as an SVG bubble.
 class MascotVariant {
@@ -256,18 +284,14 @@ abstract final class MascotVariants {
         [0xFF17B98A, 0xFF0B7A5C, 0xFF075E47],
         [0xFF0A4A3E, 0xFF06332B],
         0xFFF2B134),
-    MascotVariant('amber', 'Amber Dost', [0xFFF6C453, 0xFFE39A1C, 0xFFB45309],
+    MascotVariant('amber', 'Amber Friend', [0xFFF6C453, 0xFFE39A1C, 0xFFB45309],
         [0xFF4A2E06, 0xFF2E1D04], 0xFF0B5D4E),
-    MascotVariant('teal', 'Teal Clinic', [0xFF2BB3C0, 0xFF0E7C86, 0xFF0A5A66],
+    MascotVariant('teal', 'Teal Wave', [0xFF2BB3C0, 0xFF0E7C86, 0xFF0A5A66],
         [0xFF083F4A, 0xFF052E38], 0xFFF2B134),
-    MascotVariant('coral', 'Coral Host', [0xFFF08A6B, 0xFFE15A3C, 0xFFB23A24],
+    MascotVariant('coral', 'Coral Glow', [0xFFF08A6B, 0xFFE15A3C, 0xFFB23A24],
         [0xFF4A1E12, 0xFF2E120A], 0xFFF6C453),
-    MascotVariant(
-        'violet',
-        'Violet Scholar',
-        [0xFF9B7EDE, 0xFF7C5CBF, 0xFF5B4396],
-        [0xFF37265E, 0xFF261A45],
-        0xFFF2B134),
+    MascotVariant('violet', 'Violet Star', [0xFF9B7EDE, 0xFF7C5CBF, 0xFF5B4396],
+        [0xFF37265E, 0xFF261A45], 0xFFF2B134),
     MascotVariant('mono', 'Mono Minimal', [0xFF9AA5A1, 0xFF5A6660, 0xFF39423E],
         [0xFF1E2422, 0xFF121614], 0xFFF2B134),
   ];

@@ -1,10 +1,10 @@
 /* BotStudio website chat widget — https://fahad-ai-chatbot.web.app/widget.js
    Install (paste before </body> on any website):
    <script async src="https://fahad-ai-chatbot.web.app/widget.js"
-     data-business="Bright Future School" data-bot="Nova"
-     data-profile="school" data-color="#0B5D4E" data-position="right"
+     data-business="My Website" data-bot="Nova"
+     data-color="#0B5D4E" data-position="right"
      data-label="Chat with us"
-     data-welcome="Assalam o alaikum! Main Nova hun."></script>
+     data-welcome="Hello! How can I help you?"></script>
    Portfolio mode: data-profile="fahad" (or a data-business containing
    "Portfolio") tailors answers to Fahad Riaz — projects, skills, hiring.
    Demo brain: answers fees / timings / admission / location / contact.
@@ -21,7 +21,7 @@
   var d = script.dataset || {};
   var cfg = window.BotStudio || {};
   // Tailoring comes from BotStudio: data-config is base64url JSON with
-  // the owner's My Shop customization + My Answers, encoded by the app
+  // the owner's the form customization + Questions & Answers, encoded by the app
   // when the snippet is copied. Edit answers in BotStudio, copy the new
   // snippet, paste it over the old one — no code editing needed.
   var packed = {};
@@ -36,7 +36,7 @@
     } catch (e) { packed = {}; }
   }
   var packedAnswers = Array.isArray(packed.answers) ? packed.answers : [];
-  var business = packed.business || d.business || cfg.businessName || 'Our Business';
+  var business = packed.business || d.business || cfg.businessName || 'My Website';
   var bot = packed.bot || d.bot || cfg.botName || 'Nova';
   var color = packed.color || d.color || cfg.accent || '#0B5D4E';
   var position = (packed.position || d.position || cfg.position || 'right') === 'left' ? 'left' : 'right';
@@ -55,12 +55,11 @@
     (isFahad ? '923194432153' : ''));
   var welcome = packed.welcome || d.welcome || cfg.welcome || '';
   if (isFahad && !/fahad|project|portfolio/i.test(welcome)) {
-    welcome = 'Assalam o alaikum! Main ' + bot + ' hun, Fahad Riaz ki ' +
-      'assistant. Us ke projects, skills ya hire karne ke baare mein ' +
-      'jo poochna hai, pooch lein.';
+    welcome = 'Hello! I am ' + bot + ', Fahad Riaz\'s assistant. ' +
+      'Ask me about his projects, skills, or hiring him.';
   } else if (!welcome) {
-    welcome = 'Assalam o alaikum! Main ' + bot + ' hun, ' + business +
-      ' ka assistant. Fees, timings ya admission — jo poochna hai pooch lein.';
+    welcome = 'Hello! I am ' + bot + ' from ' + business +
+      '. Ask me anything.';
   }
 
   var MASCOT_VARIANTS = {
@@ -267,59 +266,54 @@
   }
 
   function fahadAnswer(t) {
-    if (/(project|kaam|work|app|banaya|demo|portfolio)/.test(t))
-      return 'Fahad ke main projects ye hain:\n' +
-        '• AI Chatbot for Business — https://fahad-ai-chatbot.web.app\n' +
+    if (/(project|work|app|demo|portfolio|built)/.test(t))
+      return 'Here are Fahad\'s main projects:\n' +
+        '• AI Chatbot — https://fahad-ai-chatbot.web.app\n' +
         '• Phintech School LMS — https://phintech-school-lms.web.app\n' +
-        '• ChatFlow messenger (calls ke sath) — https://chatflow-cbcb1.web.app\n' +
+        '• ChatFlow messenger with calls — https://chatflow-cbcb1.web.app\n' +
         '• Inventory System — https://fahad-inventory.web.app\n' +
-        '• MessMaster — us ka Final Year Project (A+), hostel mess system\n' +
-        'Poori tafseel portfolio par hai: https://fahad-portfolio-547d5.web.app';
+        '• MessMaster — his Final Year Project (A+), a hostel mess system\n' +
+        'Full details: https://fahad-portfolio-547d5.web.app';
     if (/(skill|tech|stack|flutter|firebase|supabase|language|expert)/.test(t))
-      return 'Fahad Flutter developer hai — Dart/Flutter (mobile + web), ' +
-        'Firebase (Auth, Firestore, Hosting), Supabase (Postgres, RLS, Edge ' +
-        'Functions), GetX state management aur AI chatbot/automation ' +
-        'integration us ki khaas skills hain.';
-    if (/(hire|job|intern|role|vacancy|opportunity|kaam par|rakhna)/.test(t))
-      return 'Fahad software engineer / mobile app developer roles ke liye ' +
-        'open hai — on-site ya hybrid, Lahore / Faisalabad. Paid Flutter ' +
-        'internship ya job ho to email kar dein: riazfahad952@gmail.com — ' +
-        'ya yahin apna naam aur number de dein, wo khud rabta kar lega.';
-    if (/(contact|email|whatsapp|phone|number|rabta|call)/.test(t))
-      return 'Fahad se rabta asaan hai:\n' +
+      return 'Fahad is a Flutter developer — Dart/Flutter for mobile and ' +
+        'web, Firebase (Auth, Firestore, Hosting), Supabase (Postgres, ' +
+        'RLS, Edge Functions), GetX, and AI chatbot/automation integration.';
+    if (/(hire|job|intern|role|vacancy|opportunity)/.test(t))
+      return 'Fahad is open to software engineer / mobile app developer ' +
+        'roles, on-site or hybrid in Lahore / Faisalabad. Email him at ' +
+        'riazfahad952@gmail.com, or leave your name and number here.';
+    if (/(contact|email|whatsapp|phone|number|call)/.test(t))
+      return 'You can reach Fahad here:\n' +
         '• Email: riazfahad952@gmail.com\n' +
         '• WhatsApp: https://wa.me/923194432153\n' +
         '• Portfolio: https://fahad-portfolio-547d5.web.app';
     if (/(resume|cv)/.test(t))
-      return 'Fahad ka resume portfolio par "Download Resume" button se mil ' +
-        'jayega: https://fahad-portfolio-547d5.web.app — chahiye to email ' +
-        'par bhi bhej dega: riazfahad952@gmail.com';
+      return 'Use the "Download Resume" button on his portfolio: ' +
+        'https://fahad-portfolio-547d5.web.app';
     if (/(github|code|repo)/.test(t))
-      return 'Fahad ka GitHub: https://github.com/fahadRiaz008 — wahan us ke ' +
-        'projects ka code aur roz ki streak dekh sakte hain.';
-    if (/(education|degree|university|study|parhai|cgpa)/.test(t))
-      return 'Fahad ne BS Software Engineering University of Gujrat se ki ' +
-        'hai (2022–2026, CGPA 3.38). Us ka Final Year Project MessMaster ' +
-        'tha, jis par A+ mila.';
-    if (/(experience|tajurba|company|creattorz|devex)/.test(t))
-      return 'Fahad ko Creattorz mein trainee aur DevEx mein intern ka ' +
-        'tajurba hai, is ke ilawa wo apne live projects (Phintech, ChatFlow, ' +
-        'Inventory, AI Chatbot) khud bana kar deploy karta hai.';
-    if (/(price|rate|charge|cost|fees|kitne|kitni|website|app ban)/.test(t))
-      return 'App ya website banwani ho to rate kaam ke hisaab se hota hai. ' +
-        'Apna naam aur number de dein ya WhatsApp kar dein ' +
-        '(https://wa.me/923194432153), Fahad khud tafseel se bata dega.';
+      return 'Fahad\'s GitHub: https://github.com/fahadRiaz008';
+    if (/(education|degree|university|study|cgpa)/.test(t))
+      return 'Fahad completed his BS in Software Engineering at the ' +
+        'University of Gujrat (2022–2026, CGPA 3.38). His Final Year ' +
+        'Project, MessMaster, earned an A+.';
+    if (/(experience|company|creattorz|devex)/.test(t))
+      return 'Fahad trained at Creattorz and interned at DevEx, and he ' +
+        'builds and deploys his own live projects (Phintech, ChatFlow, ' +
+        'Inventory, AI Chatbot).';
+    if (/(price|rate|charge|cost|fee|website|build)/.test(t))
+      return 'Pricing depends on the project. Leave your name and number, ' +
+        'or message on WhatsApp (https://wa.me/923194432153) for a quote.';
     if (/(salam|hello|hi|hey)/.test(t))
-      return 'Wa alaikum assalam! Main ' + bot + ' hun. Fahad ke projects, ' +
-        'skills ya hire karne ke baare mein pooch lein.';
-    if (/(thank|shukriya)/.test(t))
-      return 'Bohat shukriya! Fahad ke baare mein aur kuch janna ho to main yahin hun.';
-    return 'Acha sawal hai! Main Fahad ke projects, skills, resume aur hire ' +
-      'karne ke baare mein bata sakti hun — ya seedha us se rabta kar lein: ' +
+      return 'Hello! I am ' + bot + '. Ask me about Fahad\'s projects, ' +
+        'skills, or hiring him.';
+    if (/(thank)/.test(t))
+      return 'You are welcome! Anything else about Fahad?';
+    return 'Great question! I can tell you about Fahad\'s projects, ' +
+      'skills, resume and hiring — or contact him directly: ' +
       'riazfahad952@gmail.com';
   }
 
-  // Owner's own My Answers (from BotStudio) win over every fallback.
+  // Owner's own Questions & Answers (from BotStudio) win over every fallback.
   function packedAnswer(t) {
     var words = t.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/)
       .filter(function (w) { return w.length > 2; });
@@ -332,45 +326,52 @@
         if (!k) return;
         if (t.indexOf(k) > -1) score += k.indexOf(' ') > -1 ? 4 : 3;
       });
-      var qWords = String(entry.q || '').toLowerCase()
+      var qWords = String((entry.q || '') + ' ' + (entry.alt || '')).toLowerCase()
         .replace(/[^a-z0-9\s]/g, ' ').split(/\s+/);
       words.forEach(function (w) {
         if (qWords.indexOf(w) > -1) score += 1;
       });
       if (score > bestScore) { bestScore = score; best = entry; }
     });
-    return bestScore >= 3 ? best.a : null;
+    return bestScore >= 3 ? best : null;
   }
 
   function answer(q) {
     var t = q.toLowerCase();
     var own = packedAnswer(t);
-    if (own) return own;
+    if (own) {
+      return own.btn && own.url
+        ? own.a + '\n' + own.btn + ': ' + own.url
+        : own.a;
+    }
     if (isFahad) return fahadAnswer(t);
-    if (/(fee|fees|price|cost|charge|kitni|kitne|rate)/.test(t))
-      return business + ' ki fees class/service ke hisaab se hoti hai — aam tor par Rs 3,500 per month se shuru. Exact fees ke liye apna naam aur number de dein, hum call karke bata denge.';
-    if (/(time|timing|hour|open|close|kab|schedule)/.test(t))
-      return 'Hum Monday se Saturday, subah 8:00 se dopahar 2:30 tak open hote hain. Sunday band hota hai.';
-    if (/(admission|admit|join|enroll|register|apply|dakhla)/.test(t))
-      return 'Admission open hai! Office visit karke form bhar dein, ya yahin apna naam aur mobile number de dein — hum aap ko call karke poora tareeqa bata denge.';
-    if (/(where|location|address|kahan|map)/.test(t))
-      return business + ' main road par hai, asaan location par. Visit se pehle call kar lein to hum guide kar denge.';
-    if (/(call|phone|number|contact|whatsapp|rabta)/.test(t))
-      return 'Bilkul! Apna naam aur mobile number neeche likh dein, hum jald call karenge.';
-    if (/(salam|hello|hi|hey)/.test(t))
-      return 'Wa alaikum assalam! ' + business + ' mein khush amdeed. Fees, timings ya admission — kya janna chahenge?';
-    if (/(thank|shukriya)/.test(t))
-      return 'Bohat shukriya! Aur kuch poochna ho to main yahin hun.';
-    return 'Acha sawal hai! Is ka exact jawab hamari team de degi. Apna naam aur number de dein, hum call karke bata denge — ya fees/timings/admission pooch lein.';
+    if (/(contact|email|phone|number|whatsapp|call)/.test(t)) {
+      var parts = [];
+      if (packed.email) parts.push('Email: ' + packed.email);
+      if (packed.phone) parts.push('Phone: ' + packed.phone);
+      if (ownerWhatsapp) parts.push('WhatsApp: https://wa.me/' + ownerWhatsapp);
+      return parts.length
+        ? 'You can reach ' + business + ' here:\n' + parts.join('\n')
+        : 'Leave your name and number below and we will get back to you.';
+    }
+    if (/(where|location|address|hour|timing|open|when)/.test(t) &&
+        packed.locationHours)
+      return packed.locationHours;
+    if (/(about|offer|service|product|what do you)/.test(t) &&
+        (packed.about || packed.importantInfo))
+      return [packed.about, packed.importantInfo].filter(Boolean).join('\n');
+    if (/(salam|hello|hi|hey)/.test(t)) return welcome;
+    if (/(thank)/.test(t)) return 'You are welcome! Anything else?';
+    return packed.fallback ||
+      'Sorry, I do not have an answer for that yet. Please leave your ' +
+      'name and number and we will get back to you.';
   }
 
   function showLeadForm() {
     if (panel.querySelector('.bs-lead')) return;
     var form = document.createElement('div');
     form.className = 'bs-lead';
-    form.innerHTML = '<b>' + (isFahad
-      ? 'Fahad aap se rabta kare — number dein'
-      : 'Callback ke liye number dein') + '</b>' +
+    form.innerHTML = '<b>Leave your number — we will get back to you</b>' +
       '<input name="name" placeholder="Your name" autocomplete="name">' +
       '<input name="phone" placeholder="Mobile number (03xx-xxxxxxx)" autocomplete="tel">' +
       '<input name="message" placeholder="Message (optional)">' +
@@ -383,7 +384,7 @@
       var phone = form.querySelector('[name=phone]').value.trim();
       var message = form.querySelector('[name=message]').value.trim();
       if (!name || phone.replace(/\D/g, '').length < 10) {
-        add('Meharbani karke sahi naam aur mobile number likhein.', 'bot');
+        add('Please enter your name and a valid mobile number.', 'bot');
         return;
       }
       try {
@@ -393,20 +394,20 @@
       } catch (e) { /* storage unavailable */ }
       form.remove();
       if (ownerWhatsapp) {
-        var text = 'Assalam o alaikum! Main ' + name + ' hun.\n' +
-          'Mera number: ' + phone + '\n' +
+        var text = 'Hello! I am ' + name + '.\n' +
+          'My number: ' + phone + '\n' +
           (message ? 'Message: ' + message + '\n' : '') +
-          'Website: ' + business + ' (bot ' + bot + ' se aya hun)';
+          'Website: ' + business + ' (via bot ' + bot + ')';
         var url = 'https://wa.me/' + ownerWhatsapp +
           '?text=' + encodeURIComponent(text);
-        add('Shukriya ' + name + '! WhatsApp khul raha hai — wahan Send ' +
-          'daba dein, aap ka message seedha ' +
-          (isFahad ? 'Fahad' : business) + ' ko mil jayega. ' +
-          'Na khule to yahan tap karein: ' + url, 'bot');
+        add('Thank you ' + name + '! WhatsApp is opening — tap Send ' +
+          'there and your message will reach ' +
+          (isFahad ? 'Fahad' : business) + ' directly. ' +
+          'If it does not open, tap here: ' + url, 'bot');
         window.open(url, '_blank', 'noopener');
       } else {
-        add('Shukriya ' + name + '! Aap ka number mil gaya hai, ' +
-          business + ' ki team jald call karega.', 'bot');
+        add('Thank you ' + name + '! We have your number and the ' +
+          business + ' team will call you soon.', 'bot');
       }
     };
   }
@@ -428,8 +429,8 @@
   var chips = (Array.isArray(packed.chips) && packed.chips.length)
     ? packed.chips.slice(0, 4)
     : isFahad
-      ? ['Projects dekhao', 'Skills kya hain?', 'Hire kaise karun?', 'Contact']
-      : ['Fees kitni hai?', 'Timings kya hain?', 'Admission kaise ho?', 'Callback chahiye'];
+      ? ['Show projects', 'What are his skills?', 'How can I hire him?', 'Contact']
+      : ['What do you offer?', 'How much does it cost?', 'How can I contact you?', 'Request a callback'];
   var chipBox = panel.querySelector('.bs-chips');
   chips.forEach(function (c) {
     var b = document.createElement('button');

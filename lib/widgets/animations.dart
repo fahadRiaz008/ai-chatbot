@@ -1482,7 +1482,7 @@ class AnimatedGradientBar extends StatelessWidget {
   }
 }
 
-/// User-chosen mascot variant (Setup / My Shop picker): same sweet
+/// User-chosen mascot variant (the form picker): same sweet
 /// drawn face, own body colours + accessory per variant.
 class MascotVariantMark extends StatefulWidget {
   const MascotVariantMark({

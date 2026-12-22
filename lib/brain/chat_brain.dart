@@ -276,7 +276,10 @@ class ChatBrain implements ChatResponder {
     var bestScore = 0.0;
     for (final entry in knowledge.where((e) => e.enabled)) {
       var score = 0.0;
-      final keywords = entry.keywords.map(normalize).toList();
+      final keywords = [
+        ...entry.keywords,
+        ...tokenize(entry.altPhrasings),
+      ].map(normalize).toList();
       for (final keyword in keywords) {
         if (keyword.contains(' ')) {
           if (raw.contains(keyword)) score += 3.5; // exact phrase
@@ -311,9 +314,7 @@ class ChatBrain implements ChatResponder {
     final confidence = bestScore <= 0 ? 0.0 : bestScore / (bestScore + 3.2);
     if (best == null || confidence < answerThreshold) {
       return BrainReply(
-        text: "I'm sorry, I don't have an answer for that yet — I've "
-            'noted your question for the ${business.name} team so they '
-            'can teach me. Meanwhile, I can help with these topics:',
+        text: business.fallback,
         intent: 'Unanswered',
         confidence: confidence,
         answered: false,

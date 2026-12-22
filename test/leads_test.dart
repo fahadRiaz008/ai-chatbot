@@ -67,23 +67,18 @@ void main() {
   });
 
   group('lead capture and pipeline', () {
-    test('every business is seeded with leads and widget settings', () {
-      for (final business in store.businesses.where((b) => !b.isMine)) {
-        expect(
-          store.leadsFor(business.id).length,
-          greaterThanOrEqualTo(4),
-          reason: business.id,
-        );
-        final settings = store.widgetSettingsFor(business.id);
-        expect(settings.launcherLabel, isNotEmpty);
-        expect(settings.welcomeText, contains(business.botName));
-      }
+    test('one generic bot with widget settings, no templates', () {
+      expect(store.businesses.length, 1);
+      final business = store.activeBusiness;
+      final settings = store.widgetSettingsFor(business.id);
+      expect(settings.launcherLabel, isNotEmpty);
+      expect(settings.welcomeText, contains(business.botName));
     });
 
     test('addLead stores a valid lead and rejects an invalid one', () {
-      final before = store.leadsFor('school').length;
+      final before = store.leadsFor('mine').length;
       final lead = store.addLead(
-        businessId: 'school',
+        businessId: 'mine',
         name: '  Test Visitor  ',
         contact: '0300-9998888',
         interest: 'Admissions',
@@ -92,22 +87,22 @@ void main() {
       expect(lead!.name, 'Test Visitor');
       expect(lead.status, LeadStatus.newLead);
       expect(lead.source, 'Website widget');
-      expect(store.leadsFor('school').length, before + 1);
+      expect(store.leadsFor('mine').length, before + 1);
       // Newest lead sorts first.
-      expect(store.leadsFor('school').first.id, lead.id);
+      expect(store.leadsFor('mine').first.id, lead.id);
 
       final rejected = store.addLead(
-        businessId: 'school',
+        businessId: 'mine',
         name: 'Bad Contact',
         contact: '123',
       );
       expect(rejected, isNull);
-      expect(store.leadsFor('school').length, before + 1);
+      expect(store.leadsFor('mine').length, before + 1);
     });
 
     test('blank interest falls back to General enquiry', () {
       final lead = store.addLead(
-        businessId: 'clinic',
+        businessId: 'mine',
         name: 'Walk In',
         contact: 'walkin@example.com',
       );
@@ -118,7 +113,7 @@ void main() {
 
     test('advanceLead walks the pipeline and stops at Closed', () {
       final lead = store.addLead(
-        businessId: 'shop',
+        businessId: 'mine',
         name: 'Pipeline Tester',
         contact: '0321-0001112',
       )!;
@@ -133,77 +128,56 @@ void main() {
     });
 
     test('setLeadStatus and deleteLead update the store', () {
-      final lead = store.leadsFor('restaurant').first;
+      final lead = store.addLead(
+        businessId: 'mine',
+        name: 'Delete Tester',
+        contact: '0321-5559999',
+      )!;
       store.setLeadStatus(lead.id, LeadStatus.qualified);
       expect(lead.status, LeadStatus.qualified);
-      final count = store.leadsFor('restaurant').length;
+      final count = store.leadsFor('mine').length;
       store.deleteLead(lead.id);
-      expect(store.leadsFor('restaurant').length, count - 1);
+      expect(store.leadsFor('mine').length, count - 1);
       expect(store.leads.any((l) => l.id == lead.id), isFalse);
     });
   });
 
   group('lead stats and search', () {
-    test('seed stats for school add up', () {
-      final stats = store.leadStatsFor('school');
-      expect(stats.total, 5);
-      expect(stats.newCount, 2);
-      expect(stats.contacted, 1);
-      expect(stats.qualified, 1);
-      expect(stats.closed, 1);
-      expect(stats.conversionPercent, 40);
-      expect(stats.respondedPercent, 60);
-      expect(stats.countFor(LeadStatus.newLead), stats.newCount);
-    });
-
-    test('stats react to a new lead', () {
+    test('stats and search react to leads', () {
       store.addLead(
-        businessId: 'school',
-        name: 'Fresh Lead',
-        contact: '0300-1212121',
-      );
-      final stats = store.leadStatsFor('school');
-      expect(stats.total, 6);
-      expect(stats.newCount, 3);
-    });
-
-    test('search matches name, contact, interest and note', () {
-      expect(
-        store.searchLeads('school', query: 'ayesha').single.name,
-        'Ayesha Khan',
-      );
-      expect(
-        store.searchLeads('school', query: '5551234').single.name,
-        'Ayesha Khan',
-      );
-      expect(store.searchLeads('school', query: 'fees').length, 2);
-      expect(
-        store.searchLeads('school', query: 'gulberg').single.name,
-        'Muhammad Ali',
-      );
-      expect(store.searchLeads('school', query: 'no such person'), isEmpty);
-    });
-
-    test('status filter combines with search', () {
-      final newLeads = store.searchLeads('school', status: LeadStatus.newLead);
-      expect(newLeads.length, 2);
-      expect(newLeads.every((l) => l.status == LeadStatus.newLead), isTrue);
-      final newFees = store.searchLeads(
-        'school',
-        query: 'fees',
-        status: LeadStatus.newLead,
-      );
-      expect(newFees.single.name, 'Hira Shahid');
+          businessId: 'mine',
+          name: 'Ayesha Khan',
+          contact: '0300-5551234',
+          interest: 'Fees',
+          note: 'Gulberg');
+      final hira = store.addLead(
+          businessId: 'mine',
+          name: 'Hira Shahid',
+          contact: '0321-5551234',
+          interest: 'Fees')!;
+      store.setLeadStatus(hira.id, LeadStatus.contacted);
+      final stats = store.leadStatsFor('mine');
+      expect(stats.total, 2);
+      expect(stats.newCount, 1);
+      expect(store.searchLeads('mine', query: 'ayesha').single.name,
+          'Ayesha Khan');
+      expect(store.searchLeads('mine', query: 'fees').length, 2);
+      expect(store.searchLeads('mine', query: 'gulberg').single.name,
+          'Ayesha Khan');
+      expect(store.searchLeads('mine', query: 'no such person'), isEmpty);
+      final newLeads =
+          store.searchLeads('mine', status: LeadStatus.newLead);
+      expect(newLeads.single.name, 'Ayesha Khan');
     });
   });
 
   group('embed snippet', () {
     test('snippet carries business, bot, colour and position', () {
-      final school = store.businesses.firstWhere((b) => b.id == 'school');
+      final school = store.activeBusiness;
       final snippet = store.embedSnippetFor(school);
-      expect(snippet, contains('data-business="Bright Future School"'));
+      expect(snippet, contains('data-business="My Website"'));
       expect(snippet, contains('data-bot="Nova"'));
-      expect(snippet, contains('data-profile="school"'));
+      expect(snippet, contains('data-profile="other"'));
       expect(snippet, contains('data-color="#0B5D4E"'));
       expect(snippet, contains('data-position="right"'));
       expect(snippet, contains('data-label="Chat with us"'));
@@ -212,7 +186,7 @@ void main() {
     });
 
     test('snippet packs My Shop + My Answers into data-config', () {
-      final school = store.businesses.firstWhere((b) => b.id == 'school');
+      final school = store.activeBusiness;
       final snippet = store.embedSnippetFor(school);
       final match =
           RegExp(r'data-config="([A-Za-z0-9_-]+)"').firstMatch(snippet);
@@ -224,13 +198,13 @@ void main() {
       final config = jsonDecode(
         utf8.decode(base64Url.decode(encoded)),
       ) as Map<String, dynamic>;
-      expect(config['business'], 'Bright Future School');
+      expect(config['business'], 'My Website');
       expect(config['bot'], 'Nova');
-      expect(config['profile'], 'school');
+      expect(config['profile'], 'other');
       final answers = config['answers'] as List;
       expect(answers, isNotEmpty);
       expect(
-        answers.any((a) => (a as Map)['a'].toString().contains('6,500')),
+        answers.any((a) => (a as Map)['a'].toString().contains('quote')),
         isTrue,
       );
     });
@@ -240,7 +214,7 @@ void main() {
       expect(ChatbotStore.normalizeWhatsapp('+92 319 4432153'), '923194432153');
       expect(ChatbotStore.normalizeWhatsapp('923194432153'), '923194432153');
       expect(ChatbotStore.normalizeWhatsapp('123'), '');
-      final school = store.businesses.firstWhere((b) => b.id == 'school')
+      final school = store.businesses.firstWhere((b) => b.id == 'mine')
         ..ownerWhatsapp = '0319-4432153';
       final snippet = store.embedSnippetFor(school);
       expect(snippet, contains('data-whatsapp="923194432153"'));
@@ -257,12 +231,12 @@ void main() {
     });
 
     test('snippet follows settings changes and escapes quotes', () {
-      final school = store.businesses.firstWhere((b) => b.id == 'school');
-      final settings = store.widgetSettingsFor('school')
+      final school = store.activeBusiness;
+      final settings = store.widgetSettingsFor('mine')
         ..position = WidgetPosition.left
         ..launcherLabel = 'Say "hello"'
         ..accentColorValue = 0xFFC98A1B;
-      store.updateWidgetSettings('school');
+      store.updateWidgetSettings('mine');
       final snippet = store.embedSnippetFor(school);
       expect(snippet, contains('data-position="left"'));
       expect(snippet, contains('data-label="Say &quot;hello&quot;"'));
@@ -275,17 +249,17 @@ void main() {
     test('old saves without leads/widget keys keep the seed data', () async {
       SharedPreferences.setMockInitialValues({
         'mera_counter_v1': jsonEncode({
-          'active': 'clinic',
+          'active': 'mine',
           'businesses': [],
           'knowledge': [],
         }),
       });
       final restored = ChatbotStore();
       await Future<void>.delayed(const Duration(milliseconds: 50));
-      expect(restored.activeBusinessId, 'clinic');
-      expect(restored.leadsFor('school').length, 5);
+      expect(restored.activeBusinessId, 'mine');
+      expect(restored.leadsFor('mine').length, 0);
       expect(
-        restored.widgetSettingsFor('school').launcherLabel,
+        restored.widgetSettingsFor('mine').launcherLabel,
         'Chat with us',
       );
     });
@@ -293,13 +267,13 @@ void main() {
     test('saved leads and widget settings replace the seed', () async {
       SharedPreferences.setMockInitialValues({
         'mera_counter_v1': jsonEncode({
-          'active': 'school',
+          'active': 'mine',
           'businesses': [],
           'knowledge': [],
           'leads': [
             {
               'id': 'lead-4242',
-              'businessId': 'school',
+              'businessId': 'mine',
               'name': 'Saved Person',
               'contact': '0300-4242424',
               'interest': 'Fees',
@@ -310,7 +284,7 @@ void main() {
             },
           ],
           'widget': {
-            'school': {
+            'mine': {
               'position': 'left',
               'launcherLabel': 'Ask Nova',
               'welcomeText': 'Welcome back!',
@@ -322,15 +296,15 @@ void main() {
       });
       final restored = ChatbotStore();
       await Future<void>.delayed(const Duration(milliseconds: 50));
-      expect(restored.leadsFor('school').single.name, 'Saved Person');
-      expect(restored.leadsFor('school').single.status, LeadStatus.qualified);
-      final settings = restored.widgetSettingsFor('school');
+      expect(restored.leadsFor('mine').single.name, 'Saved Person');
+      expect(restored.leadsFor('mine').single.status, LeadStatus.qualified);
+      final settings = restored.widgetSettingsFor('mine');
       expect(settings.position, WidgetPosition.left);
       expect(settings.launcherLabel, 'Ask Nova');
       expect(settings.enabled, isFalse);
       // New ids never collide with restored ones.
       final fresh = restored.addLead(
-        businessId: 'school',
+        businessId: 'mine',
         name: 'Another Person',
         contact: '0300-3434343',
       );
@@ -340,7 +314,7 @@ void main() {
     test('a saved empty leads list stays empty', () async {
       SharedPreferences.setMockInitialValues({
         'mera_counter_v1': jsonEncode({
-          'active': 'school',
+          'active': 'mine',
           'businesses': [],
           'knowledge': [],
           'leads': [],
@@ -349,8 +323,8 @@ void main() {
       final restored = ChatbotStore();
       await Future<void>.delayed(const Duration(milliseconds: 50));
       expect(restored.leads, isEmpty);
-      expect(restored.leadStatsFor('school').total, 0);
-      expect(restored.leadStatsFor('school').conversionPercent, 0);
+      expect(restored.leadStatsFor('mine').total, 0);
+      expect(restored.leadStatsFor('mine').conversionPercent, 0);
     });
   });
 }
