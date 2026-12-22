@@ -84,28 +84,30 @@ const _sections = <_Section>[
   ),
   _Section(
     icon: Icons.swap_horiz_rounded,
-    titleEn: 'Choose your business',
-    titleUr: 'اپنا کاروبار چنیں',
+    titleEn: 'Setup wizard — build your own bot',
+    titleUr: 'سیٹ اپ — اپنا بوٹ خود بنائیں',
     introEn:
-        'Four ready bots — School, Clinic, Restaurant and Shop. Pick one, then make it your own.',
+        'One generic chatbot, made yours in 5 steps. The four ready bots are only examples/templates.',
     introUr:
-        'چار تیار بوٹ ہیں — اسکول، کلینک، ریسٹورنٹ اور دکان۔ ایک چنیں، پھر اسے اپنا بنا لیں۔',
+        'ایک ہی عام چیٹ بوٹ، ۵ مرحلوں میں آپ کا اپنا۔ چار تیار بوٹ صرف مثالیں ہیں۔',
     stepsEn: [
-      'On Home, scroll to "Choose your business".',
-      'Tap a card — the selected bot gets a glowing ring and Live badge.',
-      'Or switch anytime from the sidebar mascots / top chips.',
-      'Everything — answers, customers, reports — follows the chosen business.',
+      'On Home, tap "Setup shuru karo" on the green card.',
+      'Step 1: pick your type — School, Clinic, Restaurant, Shop, or Other with your own type name.',
+      'Step 2: business/bot name, greeting, colour, Owner WhatsApp and your mascot (6 variants).',
+      'Step 3: write your own questions and answers (starter suggestions optional).',
+      'Step 4: test the bot like a customer. Step 5: copy the code and paste it on your own website.',
     ],
     stepsUr: [
-      'ہوم پر نیچے "اپنا کاروبار چنیں" تک جائیں۔',
-      'کسی کارڈ کو دبائیں — منتخب بوٹ پر چمکتا دائرہ اور لائیو بیج آ جائے گا۔',
-      'یا سائیڈ بار کے ماسکوٹس / اوپر والے چپس سے کسی بھی وقت بدل لیں۔',
-      'جواب، گاہک اور رپورٹس — سب منتخب کاروبار کے مطابق ہو جاتے ہیں۔',
+      'ہوم پر سبز کارڈ پر "سیٹ اپ شروع کرو" دبائیں۔',
+      'مرحلہ ۱: قسم چنیں — اسکول، کلینک، ریسٹورنٹ، دکان، یا دیگر میں اپنا نام لکھیں۔',
+      'مرحلہ ۲: کاروبار/بوٹ کا نام، سلام، رنگ، واٹس ایپ نمبر اور ماسکوٹ (۶ اقسام)۔',
+      'مرحلہ ۳: اپنے سوال اور جواب خود لکھیں (تیار تجاویز اختیاری ہیں)۔',
+      'مرحلہ ۴: گاہک بن کر بوٹ آزمائیں۔ مرحلہ ۵: کوڈ کاپی کر کے اپنی ویب سائٹ پر پیسٹ کریں۔',
     ],
     exampleEn:
-        'Example: a school owner picks Bright Future School (bot "Nova"), a mobile shop picks City Mobile Shop (bot "Shop Dost").',
+        'Example: a salon picks Other → "Salon", names the bot, picks the coral mascot, writes price/timing answers, pastes the code — done.',
     exampleUr:
-        'مثال: اسکول والا برائٹ فیوچر اسکول (بوٹ "نووا") چنے گا، موبائل دکان والا سٹی موبائل شاپ (بوٹ "شاپ دوست")۔',
+        'مثال: سیلون والا دیگر ← "سیلون" چنے، بوٹ کا نام رکھے، مرجانی ماسکوٹ چنے، قیمت/اوقات کے جواب لکھے، کوڈ پیسٹ کرے — ہو گیا۔',
     go: 0,
   ),
   _Section(
@@ -121,6 +123,8 @@ const _sections = <_Section>[
       'Write your business name, your name, and pick the business type.',
       'Name your bot and write its greeting in your own words.',
       'Pick a colour — the whole app and widget follow it.',
+      'Write your Owner WhatsApp number — website leads come straight to this WhatsApp.',
+      'Pick your mascot variant (emerald, amber, teal, coral, violet, mono) — live preview shows it.',
       'Save. Refresh the page: your changes stay saved.',
     ],
     stepsUr: [
@@ -128,6 +132,8 @@ const _sections = <_Section>[
       'اپنے کاروبار کا نام اور اپنا نام لکھیں، کاروبار کی قسم چنیں۔',
       'بوٹ کا نام رکھیں اور اس کا سلام اپنے الفاظ میں لکھیں۔',
       'رنگ چنیں — پوری ایپ اور ویجیٹ اسی رنگ کے ہو جائیں گے۔',
+      'اپنا واٹس ایپ نمبر لکھیں — ویب سائٹ کی لیڈز سیدھی اسی واٹس ایپ پر آئیں گی۔',
+      'اپنا ماسکوٹ چنیں (زمرد، عنبر، نیلگوں، مرجانی، بنفشی، سادہ) — لائیو پیش نظارہ دکھائے گا۔',
       'محفوظ کریں۔ صفحہ ریفریش کریں: تبدیلیاں برقرار رہیں گی۔',
     ],
     exampleEn:
@@ -230,6 +236,7 @@ const _sections = <_Section>[
       'Paste it on your own website: custom HTML / Flutter web — just before </body>; WordPress — theme footer or a Custom HTML block; Shopify — theme.liquid before </body>.',
       'Save / publish, then refresh your site and check the mascot bubble bottom-right.',
       'Changed an answer later? Copy the fresh code from BotStudio and paste it over the old one — that is how updates reach your site.',
+      'When a visitor leaves name/number, the widget opens WhatsApp with the lead prefilled — one tap on Send and it reaches your WhatsApp.',
     ],
     stepsUr: [
       'پہلے میری دکان میں اپنے مطابق بنائیں اور میرے جواب میں جواب لکھیں۔',
@@ -237,6 +244,7 @@ const _sections = <_Section>[
       'کوڈ اپنی ویب سائٹ پر پیسٹ کریں: کسٹم ایچ ٹی ایم ایل / فلٹر ویب — </body> سے پہلے؛ ورڈپریس — تھیم فوٹر یا کسٹم ایچ ٹی ایم ایل بلاک؛ شاپیفائی — theme.liquid میں </body> سے پہلے۔',
       'محفوظ / شائع کریں، پھر سائٹ ریفریش کر کے نیچے دائیں طرف ماسکوٹ ببل دیکھیں۔',
       'بعد میں جواب بدلا؟ بوٹ اسٹوڈیو سے نیا کوڈ کاپی کر کے پرانے پر پیسٹ کر دیں — تبدیلی اسی طرح سائٹ تک پہنچتی ہے۔',
+      'جب کوئی نام/نمبر دے تو ویجیٹ واٹس ایپ کھول دیتا ہے، لیڈ پہلے سے لکھی ہوتی ہے — سینڈ دباتے ہی آپ کے واٹس ایپ پر آ جاتی ہے۔',
     ],
     exampleEn:
         'Example only (a portfolio): paste the code in web/index.html before </body>, push, and the bubble appears answering about your projects. The same code works on a shop, school or clinic website.',
@@ -272,28 +280,30 @@ const _sections = <_Section>[
   ),
   _Section(
     icon: Icons.chat_rounded,
-    titleEn: 'WhatsApp — coming next',
-    titleUr: 'واٹس ایپ — جلد آ رہا ہے',
+    titleEn: 'WhatsApp lead handoff — leads on your WhatsApp',
+    titleUr: 'واٹس ایپ لیڈ — لیڈ سیدھی آپ کے واٹس ایپ پر',
     introEn:
-        'Today the bot lives on your website. WhatsApp is the next channel, through Meta\'s WhatsApp Business API.',
+        'No lead gets lost: a visitor who leaves name/number is handed to your own WhatsApp, message prefilled.',
     introUr:
-        'آج بوٹ آپ کی ویب سائٹ پر رہتا ہے۔ واٹس ایپ اگلا ذریعہ ہے، میٹا کے واٹس ایپ بزنس اے پی آئی کے ذریعے۔',
+        'کوئی لیڈ ضائع نہیں ہوتی: نام/نمبر دینے والا آپ کے اپنے واٹس ایپ پر بھیج دیا جاتا ہے، پیغام پہلے سے لکھا ہوتا ہے۔',
     stepsEn: [
-      'Keep teaching answers in My Answers — the same brain will serve WhatsApp.',
-      'When a real client is ready, their number is registered on Meta\'s WhatsApp Business API.',
-      'Customer messages WhatsApp, the server asks your bot, the reply goes back — same answers, same mascot.',
-      'Until then, the website widget and callback leads already capture customers.',
+      'In My Shop, write your Owner WhatsApp number (e.g. 0319-4432153) and Save.',
+      'Copy the fresh embed code (Customers → Website widget) and paste it on your site — your number travels inside the code.',
+      'Visitor taps Callback, writes name, number and message, taps "Send on WhatsApp".',
+      'WhatsApp opens with the lead prefilled; visitor taps Send and it lands on your WhatsApp.',
+      'Later, full WhatsApp auto-replies can come via Meta\'s WhatsApp Business API — same answers, same mascot.',
     ],
     stepsUr: [
-      'میرے جواب میں جواب سکھاتے رہیں — یہی دماغ واٹس ایپ پر بھی کام کرے گا۔',
-      'جب اصل گاہک تیار ہو تو اس کا نمبر میٹا کے واٹس ایپ بزنس اے پی آئی پر رجسٹر ہوگا۔',
-      'گاہک واٹس ایپ پر پیغام بھیجے گا، سرور آپ کے بوٹ سے پوچھے گا، جواب واپس جائے گا — وہی جواب، وہی ماسکوٹ۔',
-      'تب تک ویب سائٹ ویجیٹ اور کال بیک لیڈز گاہک پکڑ رہے ہیں۔',
+      'میری دکان میں اپنا واٹس ایپ نمبر لکھیں (مثلاً ۰۳۱۹-۴۴۳۲۱۵۳) اور محفوظ کریں۔',
+      'نیا ایمبیڈ کوڈ کاپی کر کے (گاہک ← ویب سائٹ ویجیٹ) اپنی سائٹ پر پیسٹ کریں — نمبر کوڈ کے اندر جاتا ہے۔',
+      'آنے والا کال بیک دبائے، نام، نمبر اور پیغام لکھے، "واٹس ایپ پر بھیجیں" دبائے۔',
+      'واٹس ایپ کھلے گا، لیڈ پہلے سے لکھی ہوگی؛ سینڈ دباتے ہی آپ کے واٹس ایپ پر آ جائے گی۔',
+      'بعد میں مکمل واٹس ایپ خودکار جواب میٹا کے واٹس ایپ بزنس اے پی آئی سے آ سکتا ہے — وہی جواب، وہی ماسکوٹ۔',
     ],
     exampleEn:
-        'Example: a parent WhatsApps "fees kitni hai?" at night — the bot replies instantly with your saved fees answer.',
+        'Example: at night a parent asks fees, leaves number, taps Send on WhatsApp — in the morning the lead is sitting in your WhatsApp.',
     exampleUr:
-        'مثال: کوئی والد رات کو واٹس ایپ کرے "فیس کتنی ہے؟" — بوٹ فوراً آپ کا محفوظ فیس والا جواب بھیج دے گا۔',
+        'مثال: رات کو کوئی والد فیس پوچھے، نمبر دے، واٹس ایپ پر بھیجیں دبائے — صبح لیڈ آپ کے واٹس ایپ میں موجود ہوگی۔',
     go: -3,
   ),
 ];

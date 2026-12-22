@@ -566,6 +566,11 @@ class _BusinessBotMarkState extends State<BusinessBotMark>
             const [Color(0xFFF08A4B), Color(0xFFD96C33), Color(0xFFB4502E)],
             const [Color(0xFF5C2A16), Color(0xFF3F1D0F)],
           ),
+        BusinessType.other => (
+            MascotAccessory.none,
+            const [Color(0xFF17B98A), Color(0xFF0B7A5C), Color(0xFF075E47)],
+            const [Color(0xFF0A4A3E), Color(0xFF06332B)],
+          ),
         BusinessType.shop => (
             MascotAccessory.bag,
             const [Color(0xFF9B7EDE), Color(0xFF7C5CBF), Color(0xFF5B4396)],
@@ -1473,6 +1478,91 @@ class AnimatedGradientBar extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// User-chosen mascot variant (Setup / My Shop picker): same sweet
+/// drawn face, own body colours + accessory per variant.
+class MascotVariantMark extends StatefulWidget {
+  const MascotVariantMark({
+    super.key,
+    required this.variantId,
+    this.size = 56,
+    this.still = false,
+  });
+  final String variantId;
+  final double size;
+  final bool still;
+  @override
+  State<MascotVariantMark> createState() => _MascotVariantMarkState();
+}
+
+class _MascotVariantMarkState extends State<MascotVariantMark>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 3000));
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.still) _c.repeat();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  MascotAccessory get _accessory => switch (widget.variantId) {
+        'amber' => MascotAccessory.bag,
+        'teal' => MascotAccessory.cross,
+        'coral' => MascotAccessory.cloche,
+        'violet' => MascotAccessory.cap,
+        _ => MascotAccessory.none,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final v = MascotVariants.byId(widget.variantId);
+    final size = widget.size;
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, child) {
+        final t = widget.still ? 0.0 : _c.value;
+        final bob = math.sin(t * math.pi * 2) * size * 0.035;
+        return Transform.translate(offset: Offset(0, bob), child: child);
+      },
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [for (final c in v.bg) Color(c)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(size * 0.30),
+          boxShadow: [
+            BoxShadow(
+              color: Color(v.bg.last).withValues(alpha: 0.45),
+              blurRadius: 14,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (context, _) => CustomPaint(
+            size: Size(size, size),
+            painter: _MascotPainter(
+              t: widget.still ? 0.25 : _c.value,
+              accessory: _accessory,
+              bodyColors: [for (final c in v.body) Color(c)],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -68,7 +68,7 @@ void main() {
 
   group('lead capture and pipeline', () {
     test('every business is seeded with leads and widget settings', () {
-      for (final business in store.businesses) {
+      for (final business in store.businesses.where((b) => !b.isMine)) {
         expect(
           store.leadsFor(business.id).length,
           greaterThanOrEqualTo(4),
@@ -233,6 +233,27 @@ void main() {
         answers.any((a) => (a as Map)['a'].toString().contains('6,500')),
         isTrue,
       );
+    });
+
+    test('owner WhatsApp normalizes and travels in snippet + config', () {
+      expect(ChatbotStore.normalizeWhatsapp('0319-4432153'), '923194432153');
+      expect(ChatbotStore.normalizeWhatsapp('+92 319 4432153'), '923194432153');
+      expect(ChatbotStore.normalizeWhatsapp('923194432153'), '923194432153');
+      expect(ChatbotStore.normalizeWhatsapp('123'), '');
+      final school = store.businesses.firstWhere((b) => b.id == 'school')
+        ..ownerWhatsapp = '0319-4432153';
+      final snippet = store.embedSnippetFor(school);
+      expect(snippet, contains('data-whatsapp="923194432153"'));
+      final match =
+          RegExp(r'data-config="([A-Za-z0-9_-]+)"').firstMatch(snippet);
+      var encoded = match!.group(1)!;
+      while (encoded.length % 4 != 0) {
+        encoded += '=';
+      }
+      final config = jsonDecode(
+        utf8.decode(base64Url.decode(encoded)),
+      ) as Map<String, dynamic>;
+      expect(config['whatsapp'], '923194432153');
     });
 
     test('snippet follows settings changes and escapes quotes', () {

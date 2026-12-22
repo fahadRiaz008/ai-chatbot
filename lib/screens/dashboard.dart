@@ -9,6 +9,7 @@ import '../data/store.dart';
 import '../widgets/animations.dart';
 import '../widgets/common.dart';
 import 'leads.dart';
+import 'setup.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({
@@ -38,6 +39,8 @@ class DashboardScreen extends StatelessWidget {
       children: [
         _greeting(context, business),
         const SizedBox(height: 18),
+        FadeSlideIn(child: _setupCard(context)),
+        const SizedBox(height: 16),
         // Hero first (Fahad, 2026-12-22): "I'm awake" card above stats.
         FadeSlideIn(
           delay: const Duration(milliseconds: 90),
@@ -59,8 +62,9 @@ class DashboardScreen extends StatelessWidget {
         const SizedBox(height: 20),
         ScrollReveal(
           child: SectionCard(
-            title: 'Choose your business',
-            subtitle: 'Pick a ready bot, then make it your own in My Shop.',
+            title: 'Examples / templates (optional)',
+            subtitle:
+                'Ready-made examples dekh lo — asal bot tumhara apna hai, upar Setup se banao.',
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final columns = constraints.maxWidth >= 980
@@ -72,7 +76,7 @@ class DashboardScreen extends StatelessWidget {
                   spacing: 12,
                   runSpacing: 12,
                   children: [
-                    for (final b in store.businesses)
+                    for (final b in store.businesses.where((b) => !b.isMine))
                       SizedBox(
                         width: itemWidth,
                         child: _businessCard(context, b),
@@ -121,8 +125,7 @@ class DashboardScreen extends StatelessWidget {
                                 ),
                                 Expanded(
                                   child: AnimatedGradientBar(
-                                    value:
-                                        topic.value /
+                                    value: topic.value /
                                         analytics.topTopics.first.value,
                                   ),
                                 ),
@@ -512,6 +515,79 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
+  Widget _setupCard(BuildContext context) {
+    final mine = store.businesses.firstWhere((b) => b.id == 'mine');
+    final answers = store.knowledgeFor('mine').length;
+    final done = [
+      mine.name != 'My Business',
+      mine.ownerWhatsapp.isNotEmpty,
+      answers > 0,
+    ].where((e) => e).length;
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF12805F), Color(0xFF0B5D4E), Color(0xFF06362D)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.emeraldDeep.withValues(alpha: 0.4),
+            blurRadius: 24,
+            offset: const Offset(0, 12),
+          ),
+        ],
+      ),
+      child: Wrap(
+        spacing: 16,
+        runSpacing: 14,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          MascotVariantMark(variantId: mine.mascotVariant, size: 72),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 460),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Apna chatbot banao',
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Ek generic bot — type, naam, mascot, apnay sawal-jawab, phir apni website par lagao. Setup $done/3 tayyar hai.',
+                  style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.88),
+                      fontSize: 13.5,
+                      height: 1.45),
+                ),
+              ],
+            ),
+          ),
+          ElevatedButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => SetupScreen(store: store)),
+            ),
+            icon: const Icon(Icons.rocket_launch_rounded),
+            label: const Text('Setup shuru karo'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.amber,
+              foregroundColor: AppColors.emeraldDeep,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+              textStyle:
+                  const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _greeting(BuildContext context, Business business) {
     final isWide = MediaQuery.sizeOf(context).width >= 700;
     return FadeSlideIn(
@@ -833,28 +909,28 @@ class DashboardScreen extends StatelessWidget {
     final stats = store.analyticsFor(business.id);
     final accent = businessAccent(business.type);
     Widget chip(IconData icon, String label) => Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-      decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: accent.withValues(alpha: 0.22)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 13, color: accent),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: TextStyle(
-              color: accent,
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
-            ),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+          decoration: BoxDecoration(
+            color: accent.withValues(alpha: 0.10),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: accent.withValues(alpha: 0.22)),
           ),
-        ],
-      ),
-    );
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 13, color: accent),
+              const SizedBox(width: 4),
+              Text(
+                label,
+                style: TextStyle(
+                  color: accent,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        );
     return HoverLift(
       child: PressScale(
         scale: 0.98,
@@ -1066,9 +1142,8 @@ class DashboardScreen extends StatelessWidget {
                             ),
                             const SizedBox(width: 6),
                             AnimatedSlide(
-                              offset: selected
-                                  ? Offset.zero
-                                  : const Offset(0, 0),
+                              offset:
+                                  selected ? Offset.zero : const Offset(0, 0),
                               duration: const Duration(milliseconds: 250),
                               child: Icon(
                                 selected
@@ -1093,14 +1168,15 @@ class DashboardScreen extends StatelessWidget {
   }
 
   Widget _bandCircle(double size, double alpha) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: Colors.white.withValues(alpha: alpha),
-      border: Border.all(color: Colors.white.withValues(alpha: alpha + 0.08)),
-    ),
-  );
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white.withValues(alpha: alpha),
+          border:
+              Border.all(color: Colors.white.withValues(alpha: alpha + 0.08)),
+        ),
+      );
 }
 
 /// Live activity feed: new customer moments appear one by one,
@@ -1208,16 +1284,15 @@ class _LiveActivityState extends State<_LiveActivity> {
               transitionBuilder: (child, anim) => FadeTransition(
                 opacity: anim,
                 child: SlideTransition(
-                  position:
-                      Tween(
-                        begin: const Offset(0, -0.35),
-                        end: Offset.zero,
-                      ).animate(
-                        CurvedAnimation(
-                          parent: anim,
-                          curve: Curves.easeOutCubic,
-                        ),
-                      ),
+                  position: Tween(
+                    begin: const Offset(0, -0.35),
+                    end: Offset.zero,
+                  ).animate(
+                    CurvedAnimation(
+                      parent: anim,
+                      curve: Curves.easeOutCubic,
+                    ),
+                  ),
                   child: child,
                 ),
               ),

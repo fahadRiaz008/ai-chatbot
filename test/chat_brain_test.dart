@@ -175,7 +175,7 @@ void main() {
     });
 
     test('each business has its own knowledge and suggestions', () {
-      for (final business in store.businesses) {
+      for (final business in store.businesses.where((b) => !b.isMine)) {
         expect(store.knowledgeFor(business.id).length, greaterThanOrEqualTo(8));
         expect(business.suggestedQuestions, isNotEmpty);
         expect(business.greeting, contains(business.botName));

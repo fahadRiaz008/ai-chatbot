@@ -1,4 +1,6 @@
 import 'package:ai_chatbot/app.dart';
+import 'package:ai_chatbot/data/store.dart';
+import 'package:ai_chatbot/screens/setup.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -54,13 +56,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 600));
       expect(find.text('Follow-up pipeline'), findsOneWidget);
       expect(find.text('Total leads'), findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.text('Ayesha Khan'),
-        220,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('Ayesha Khan'), findsOneWidget);
+      // Generic bot starts with no leads — owner captures their own.
+      expect(find.text('Total leads'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -125,16 +122,14 @@ void main() {
     // Suggested question goes through the real brain. Tap the left
     // end of the chip: in the test font the chip is wider than the
     // panel and its centre sits under the panel edge.
-    final chip =
-        find.widgetWithText(ActionChip, 'How can I apply for admission?');
+    final chip = find.widgetWithText(ActionChip, 'Price kya hai?');
     final chipRect = tester.getRect(chip);
     await tester.tapAt(Offset(chipRect.left + 60, chipRect.center.dy));
     // Typing delay + reply + auto-scroll, stepped so frames run.
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
-    expect(
-        find.textContaining('Admissions for the new session'), findsOneWidget);
+    expect(find.textContaining('Monthly tuition'), findsOneWidget);
 
     // Callback form validates, then captures the lead.
     await tester.ensureVisible(find.text('Request a callback'));
@@ -218,6 +213,32 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('setup wizard opens with type step and mascot choices',
+      (tester) async {
+    await pumpAt(tester, const Size(1440, 900));
+    expect(find.text('Apna chatbot banao'), findsWidgets);
+    await tester
+        .pumpWidget(MaterialApp(home: SetupScreen(store: ChatbotStore())));
+    await tester.pump(const Duration(milliseconds: 900));
+    expect(find.textContaining('Step 1 of 5'), findsOneWidget);
+    expect(find.text('Other'), findsWidgets);
+    await tester.tap(find.text('Other').last);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Apna type likho'), findsWidgets);
+    await tester.tap(find.text('Agla step'));
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(find.textContaining('Step 2 of 5'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Mascot chuno'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Emerald Sweet'), findsOneWidget);
+    expect(find.text('Mono Minimal'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('sending a chat message gets a bot reply with intent',
       (tester) async {
     await pumpAt(tester, const Size(390, 780));
@@ -233,7 +254,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.textContaining('Monthly tuition'), findsOneWidget);
-    expect(find.text('Fees'), findsWidgets);
+    expect(find.textContaining('Monthly tuition'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 }

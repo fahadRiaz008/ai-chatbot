@@ -647,8 +647,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late TextEditingController _tagline;
   late TextEditingController _greeting;
   late TextEditingController _owner;
+  late TextEditingController _whatsapp;
   BusinessType? _type;
   int? _color;
+  String? _mascot;
+  late TextEditingController _customType;
   String? _loadedBusinessId;
 
   ChatbotStore get store => widget.store;
@@ -662,8 +665,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _tagline = TextEditingController(text: business.tagline);
     _greeting = TextEditingController(text: business.greeting);
     _owner = TextEditingController(text: business.ownerName);
+    _whatsapp = TextEditingController(text: business.ownerWhatsapp);
     _type = business.type;
     _color = business.colorValue;
+    _mascot = business.mascotVariant;
+    _customType = TextEditingController(text: business.customTypeName);
   }
 
   @override
@@ -764,6 +770,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         labelText: 'Your name (owner)',
                         helperText:
                             'Home screen par Assalam o alaikum ke sath dikhega')),
+                const SizedBox(height: 12),
+                TextField(
+                    controller: _whatsapp,
+                    keyboardType: TextInputType.phone,
+                    decoration: const InputDecoration(
+                        labelText: 'Owner WhatsApp number',
+                        hintText: '0319-4432153',
+                        helperText:
+                            'Website widget leads seedha is WhatsApp par ayengi (Send on WhatsApp)',
+                        helperStyle: TextStyle(color: AppColors.faint))),
                 const SizedBox(height: 14),
                 const Text('Business type',
                     style:
@@ -782,6 +798,56 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             color: _type == t ? Colors.white : AppColors.text,
                             fontWeight: FontWeight.w700),
                         onSelected: (_) => setState(() => _type = t)),
+                ]),
+                if (_type == BusinessType.other) ...[
+                  const SizedBox(height: 12),
+                  TextField(
+                      controller: _customType,
+                      decoration: const InputDecoration(
+                          labelText: 'Apna type likho',
+                          hintText: 'Salon, Academy, Property…')),
+                ],
+                const SizedBox(height: 16),
+                const Text('Mascot chuno',
+                    style:
+                        TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                const SizedBox(height: 4),
+                const Text('Jo pasand aye wahi website bubble par ayega',
+                    style: TextStyle(color: AppColors.muted, fontSize: 13)),
+                const SizedBox(height: 10),
+                Wrap(spacing: 12, runSpacing: 12, children: [
+                  for (final v in MascotVariants.all)
+                    InkWell(
+                      onTap: () => setState(() => _mascot = v.id),
+                      borderRadius: BorderRadius.circular(20),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 260),
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: _mascot == v.id
+                              ? AppColors.emeraldSoft
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: _mascot == v.id
+                                ? AppColors.emerald
+                                : AppColors.stroke,
+                            width: _mascot == v.id ? 2 : 1,
+                          ),
+                        ),
+                        child:
+                            Column(mainAxisSize: MainAxisSize.min, children: [
+                          MascotVariantMark(
+                              variantId: v.id,
+                              size: 58,
+                              still: _mascot != v.id),
+                          const SizedBox(height: 7),
+                          Text(v.label,
+                              style: const TextStyle(
+                                  fontSize: 12, fontWeight: FontWeight.w700)),
+                        ]),
+                      ),
+                    ),
                 ]),
                 const SizedBox(height: 14),
                 const Text('Bot colour',
@@ -887,7 +953,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ..ownerName = _owner.text.trim().isEmpty
                             ? business.ownerName
                             : _owner.text.trim()
+                        ..ownerWhatsapp =
+                            ChatbotStore.normalizeWhatsapp(_whatsapp.text)
+                                    .isEmpty
+                                ? _whatsapp.text.trim()
+                                : ChatbotStore.normalizeWhatsapp(_whatsapp.text)
                         ..type = _type ?? business.type
+                        ..customTypeName = _customType.text.trim()
+                        ..mascotVariant = _mascot ?? business.mascotVariant
                         ..colorValue = _color ?? business.colorValue;
                       store.updateBusiness(business);
                       ScaffoldMessenger.of(context).showSnackBar(

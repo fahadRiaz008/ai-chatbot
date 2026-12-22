@@ -9,6 +9,7 @@ IconData businessIcon(BusinessType type) => switch (type) {
       BusinessType.clinic => Icons.local_hospital_rounded,
       BusinessType.restaurant => Icons.restaurant_rounded,
       BusinessType.shop => Icons.storefront_rounded,
+      BusinessType.other => Icons.auto_awesome_rounded,
     };
 
 /// Rich per-type identity: gradient band + accent for business cards.
@@ -29,6 +30,10 @@ LinearGradient businessGradient(BusinessType type) => switch (type) {
           colors: [Color(0xFF9B7EDE), Color(0xFF7C5CBF), Color(0xFF37265E)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight),
+      BusinessType.other => const LinearGradient(
+          colors: [Color(0xFF17B98A), Color(0xFF0B5D4E), Color(0xFF06362D)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight),
     };
 
 Color businessAccent(BusinessType type) => switch (type) {
@@ -36,6 +41,7 @@ Color businessAccent(BusinessType type) => switch (type) {
       BusinessType.clinic => const Color(0xFF0E7C86),
       BusinessType.restaurant => const Color(0xFFC65A2E),
       BusinessType.shop => const Color(0xFF7C5CBF),
+      BusinessType.other => AppColors.emerald,
     };
 
 Color categoryColor(String category) {

@@ -294,42 +294,46 @@ class _StudioShellState extends State<StudioShell> {
                           ],
                         ),
                         const SizedBox(height: 11),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            for (final b in _store.businesses)
-                              PressScale(
-                                scale: 0.9,
-                                child: InkWell(
-                                  onTap: () => _store.selectBusiness(b.id),
-                                  borderRadius: BorderRadius.circular(14),
-                                  child: AnimatedContainer(
-                                    duration: const Duration(milliseconds: 280),
-                                    curve: Curves.easeOutCubic,
-                                    padding: const EdgeInsets.all(3),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(14),
-                                      border: Border.all(
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              for (final b in _store.businesses)
+                                PressScale(
+                                  scale: 0.9,
+                                  child: InkWell(
+                                    onTap: () => _store.selectBusiness(b.id),
+                                    borderRadius: BorderRadius.circular(14),
+                                    child: AnimatedContainer(
+                                      duration:
+                                          const Duration(milliseconds: 280),
+                                      curve: Curves.easeOutCubic,
+                                      padding: const EdgeInsets.all(3),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(14),
+                                        border: Border.all(
+                                          color: b.id == business.id
+                                              ? AppColors.amberLight
+                                              : Colors.white.withValues(
+                                                  alpha: 0.18,
+                                                ),
+                                          width: b.id == business.id ? 2 : 1,
+                                        ),
                                         color: b.id == business.id
-                                            ? AppColors.amberLight
-                                            : Colors.white.withValues(
-                                                alpha: 0.18,
-                                              ),
-                                        width: b.id == business.id ? 2 : 1,
+                                            ? Colors.white
+                                                .withValues(alpha: 0.14)
+                                            : Colors.transparent,
                                       ),
-                                      color: b.id == business.id
-                                          ? Colors.white.withValues(alpha: 0.14)
-                                          : Colors.transparent,
-                                    ),
-                                    child: BusinessBotMark(
-                                      type: b.type,
-                                      size: 38,
-                                      still: true,
+                                      child: BusinessBotMark(
+                                        type: b.type,
+                                        size: 38,
+                                        still: true,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                          ],
+                            ],
+                          ),
                         ),
                       ],
                     ),

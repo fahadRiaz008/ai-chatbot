@@ -1,7 +1,7 @@
 /// Core domain models for the AI Chatbot studio.
 library;
 
-enum BusinessType { school, clinic, restaurant, shop }
+enum BusinessType { school, clinic, restaurant, shop, other }
 
 extension BusinessTypeLabel on BusinessType {
   String get label => switch (this) {
@@ -9,6 +9,7 @@ extension BusinessTypeLabel on BusinessType {
         BusinessType.clinic => 'Clinic',
         BusinessType.restaurant => 'Restaurant',
         BusinessType.shop => 'Shop',
+        BusinessType.other => 'Other',
       };
 }
 
@@ -22,6 +23,9 @@ class Business {
     required this.botName,
     required this.suggestedQuestions,
     this.ownerName = 'Fahad',
+    this.ownerWhatsapp = '',
+    this.customTypeName = '',
+    this.mascotVariant = 'emerald',
     this.colorValue = 0xFF0B5D4E,
   });
 
@@ -33,6 +37,24 @@ class Business {
   String botName;
   final List<String> suggestedQuestions;
   String ownerName;
+
+  /// Owner WhatsApp (international digits) receiving widget leads.
+  String ownerWhatsapp;
+
+  /// Free-text type when [type] is [BusinessType.other], e.g. Salon.
+  String customTypeName;
+
+  /// The owner's own generic chatbot (main flow); the four seeded
+  /// businesses are examples/templates only.
+  bool get isMine => id == 'mine';
+
+  /// Chosen mascot variant id (see [MascotVariants]).
+  String mascotVariant;
+
+  String get typeLabel =>
+      type == BusinessType.other && customTypeName.trim().isNotEmpty
+          ? customTypeName.trim()
+          : type.label;
   int colorValue;
 }
 
@@ -212,4 +234,44 @@ class Conversation {
   int get botTurns => messages.where((m) => m.sender == Sender.bot).length;
   String get preview =>
       messages.isEmpty ? '' : messages.last.text.replaceAll('\n', ' ');
+}
+
+/// Selectable mascot variants — user picks freely in Setup / My Shop.
+/// [body] gradient + [bg] tile colours drive the drawn Flutter mascot;
+/// widget.js mirrors the same palette as an SVG bubble.
+class MascotVariant {
+  const MascotVariant(this.id, this.label, this.body, this.bg, this.accent);
+  final String id;
+  final String label;
+  final List<int> body;
+  final List<int> bg;
+  final int accent;
+}
+
+abstract final class MascotVariants {
+  static const all = <MascotVariant>[
+    MascotVariant(
+        'emerald',
+        'Emerald Sweet',
+        [0xFF17B98A, 0xFF0B7A5C, 0xFF075E47],
+        [0xFF0A4A3E, 0xFF06332B],
+        0xFFF2B134),
+    MascotVariant('amber', 'Amber Dost', [0xFFF6C453, 0xFFE39A1C, 0xFFB45309],
+        [0xFF4A2E06, 0xFF2E1D04], 0xFF0B5D4E),
+    MascotVariant('teal', 'Teal Clinic', [0xFF2BB3C0, 0xFF0E7C86, 0xFF0A5A66],
+        [0xFF083F4A, 0xFF052E38], 0xFFF2B134),
+    MascotVariant('coral', 'Coral Host', [0xFFF08A6B, 0xFFE15A3C, 0xFFB23A24],
+        [0xFF4A1E12, 0xFF2E120A], 0xFFF6C453),
+    MascotVariant(
+        'violet',
+        'Violet Scholar',
+        [0xFF9B7EDE, 0xFF7C5CBF, 0xFF5B4396],
+        [0xFF37265E, 0xFF261A45],
+        0xFFF2B134),
+    MascotVariant('mono', 'Mono Minimal', [0xFF9AA5A1, 0xFF5A6660, 0xFF39423E],
+        [0xFF1E2422, 0xFF121614], 0xFFF2B134),
+  ];
+
+  static MascotVariant byId(String id) =>
+      all.firstWhere((v) => v.id == id, orElse: () => all.first);
 }

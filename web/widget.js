@@ -8,7 +8,9 @@
    Portfolio mode: data-profile="fahad" (or a data-business containing
    "Portfolio") tailors answers to Fahad Riaz — projects, skills, hiring.
    Demo brain: answers fees / timings / admission / location / contact.
-   Callback leads are saved in the visitor's localStorage (botstudio_leads).
+   Callback leads: data-whatsapp / data-config whatsapp = owner's
+   WhatsApp; submit opens wa.me with the lead prefilled (Send on
+   WhatsApp), so the lead reaches the owner. Also kept in localStorage.
 */
 (function () {
   'use strict';
@@ -42,6 +44,15 @@
   var isFahad = profile === 'fahad' || /portfolio/i.test(business);
   var label = packed.label || d.label || cfg.launcherLabel || '';
   if (!label || label === 'Chat with us') label = 'Meet ' + bot + ' ✨';
+  function normalizeWhatsapp(raw) {
+    var digits = String(raw || '').replace(/\D/g, '');
+    if (digits.indexOf('00') === 0) digits = digits.slice(2);
+    if (digits.charAt(0) === '0') digits = '92' + digits.slice(1);
+    return digits.length >= 10 && digits.length <= 15 ? digits : '';
+  }
+  var ownerWhatsapp = normalizeWhatsapp(
+    packed.whatsapp || d.whatsapp || cfg.whatsapp ||
+    (isFahad ? '923194432153' : ''));
   var welcome = packed.welcome || d.welcome || cfg.welcome || '';
   if (isFahad && !/fahad|project|portfolio/i.test(welcome)) {
     welcome = 'Assalam o alaikum! Main ' + bot + ' hun, Fahad Riaz ki ' +
@@ -52,7 +63,32 @@
       ' ka assistant. Fees, timings ya admission — jo poochna hai pooch lein.';
   }
 
-  var MASCOT = 'https://fahad-ai-chatbot.web.app/icons/Icon-512.png';
+  var MASCOT_VARIANTS = {
+    emerald: ['#17b98a', '#0b7a5c', '#075e47', '#f2b134'],
+    amber: ['#f6c453', '#e39a1c', '#b45309', '#0b5d4e'],
+    teal: ['#2bb3c0', '#0e7c86', '#0a5a66', '#f2b134'],
+    coral: ['#f08a6b', '#e15a3c', '#b23a24', '#f6c453'],
+    violet: ['#9b7ede', '#7c5cbf', '#5b4396', '#f2b134'],
+    mono: ['#9aa5a1', '#5a6660', '#39423e', '#f2b134']
+  };
+  var mascotId = String(packed.mascot || d.mascot || cfg.mascot || 'emerald').toLowerCase();
+  var mv = MASCOT_VARIANTS[mascotId] || MASCOT_VARIANTS.emerald;
+  function mascotSvg() {
+    return '<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">' +
+      '<defs><linearGradient id="bsg" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="' + mv[0] + '"/>' +
+      '<stop offset=".55" stop-color="' + mv[1] + '"/>' +
+      '<stop offset="1" stop-color="' + mv[2] + '"/></linearGradient></defs>' +
+      '<line x1="50" y1="16" x2="50" y2="6" stroke="' + mv[1] + '" stroke-width="3.5" stroke-linecap="round"/>' +
+      '<circle cx="50" cy="5" r="4.5" fill="' + mv[3] + '"/>' +
+      '<path d="M14 30 Q14 16 30 16 L70 16 Q86 16 86 30 L86 58 Q86 72 70 72 L58 72 L46 88 Q43 91 42 86 L41 72 L30 72 Q14 72 14 58 Z" fill="url(#bsg)"/>' +
+      '<ellipse cx="34" cy="27" rx="13" ry="6" fill="rgba(255,255,255,.35)"/>' +
+      '<circle cx="37" cy="44" r="6.5" fill="#12211c"/><circle cx="63" cy="44" r="6.5" fill="#12211c"/>' +
+      '<circle cx="39.5" cy="41.5" r="2.2" fill="#fff"/><circle cx="65.5" cy="41.5" r="2.2" fill="#fff"/>' +
+      '<ellipse cx="27" cy="55" rx="5" ry="3" fill="rgba(255,150,170,.75)"/>' +
+      '<ellipse cx="73" cy="55" rx="5" ry="3" fill="rgba(255,150,170,.75)"/>' +
+      '<path d="M42 56 Q50 63 58 56" fill="none" stroke="#12211c" stroke-width="3" stroke-linecap="round"/></svg>';
+  }
   var side = position + ':18px';
   var css =
     '#bs-launcher{position:fixed;bottom:20px;' + side + ';z-index:2147483000;' +
@@ -66,9 +102,8 @@
     'border:3px solid rgba(242,177,52,.85);animation:bs-pulse 2.4s ease-out infinite}' +
     '.bs-face:after{content:"";position:absolute;inset:-2px;border-radius:50%;' +
     'box-shadow:0 18px 38px rgba(4,36,30,.5),0 0 28px rgba(242,177,52,.5);' +
-    'border:3px solid #f2b134}' +
-    '.bs-face img{width:100%;height:100%;display:block;border-radius:50%;' +
-    'object-fit:cover;object-position:center 42%;transform:scale(1.18)}' +
+    'border:none}' +
+    '.bs-face svg{display:block;filter:drop-shadow(0 14px 22px rgba(4,36,30,.45))}' +
     '.bs-online{position:absolute;right:1px;bottom:5px;width:15px;height:15px;z-index:2;' +
     'border-radius:50%;background:#2ee66b;border:3px solid #fff;' +
     'box-shadow:0 2px 8px rgba(0,0,0,.35)}' +
@@ -107,8 +142,7 @@
     '.bs-avatar{position:relative;width:56px;height:56px;flex:none;border-radius:50%;' +
     'border:2.5px solid #f2b134;box-shadow:0 8px 20px rgba(0,0,0,.4),' +
     '0 0 20px rgba(242,177,52,.55);animation:bs-bob 3.4s ease-in-out infinite}' +
-    '.bs-avatar img{width:100%;height:100%;display:block;border-radius:50%;' +
-    'object-fit:cover;object-position:center 42%;transform:scale(1.18)}' +
+    '.bs-avatar svg{display:block}' +
     '.bs-head b{font-size:16.5px;letter-spacing:.1px}' +
     '.bs-head small{display:block;opacity:.9;font-size:12.5px}' +
     '.bs-dot{display:inline-block;width:8px;height:8px;border-radius:50%;' +
@@ -171,7 +205,7 @@
   document.head.appendChild(style);
 
   function face(cls) {
-    return '<span class="' + cls + '"><img src="' + MASCOT + '" alt="">' +
+    return '<span class="' + cls + '">' + mascotSvg() +
       (cls === 'bs-face' ? '<span class="bs-online"></span>' : '') + '</span>';
   }
 
@@ -339,24 +373,41 @@
       : 'Callback ke liye number dein') + '</b>' +
       '<input name="name" placeholder="Your name" autocomplete="name">' +
       '<input name="phone" placeholder="Mobile number (03xx-xxxxxxx)" autocomplete="tel">' +
-      '<button type="button">Request callback</button>';
+      '<input name="message" placeholder="Message (optional)">' +
+      '<button type="button">' +
+      (ownerWhatsapp ? 'Send on WhatsApp' : 'Request callback') + '</button>';
     msgs.appendChild(form);
     msgs.scrollTop = msgs.scrollHeight;
     form.querySelector('button').onclick = function () {
       var name = form.querySelector('[name=name]').value.trim();
       var phone = form.querySelector('[name=phone]').value.trim();
+      var message = form.querySelector('[name=message]').value.trim();
       if (!name || phone.replace(/\D/g, '').length < 10) {
         add('Meharbani karke sahi naam aur mobile number likhein.', 'bot');
         return;
       }
       try {
         var leads = JSON.parse(localStorage.getItem('botstudio_leads') || '[]');
-        leads.push({ name: name, phone: phone, business: business, bot: bot, at: new Date().toISOString() });
+        leads.push({ name: name, phone: phone, message: message, business: business, bot: bot, at: new Date().toISOString() });
         localStorage.setItem('botstudio_leads', JSON.stringify(leads));
       } catch (e) { /* storage unavailable */ }
       form.remove();
-      add('Shukriya ' + name + '! Aap ka number mil gaya hai, ' +
-        (isFahad ? 'Fahad' : business + ' ki team') + ' jald call karega.', 'bot');
+      if (ownerWhatsapp) {
+        var text = 'Assalam o alaikum! Main ' + name + ' hun.\n' +
+          'Mera number: ' + phone + '\n' +
+          (message ? 'Message: ' + message + '\n' : '') +
+          'Website: ' + business + ' (bot ' + bot + ' se aya hun)';
+        var url = 'https://wa.me/' + ownerWhatsapp +
+          '?text=' + encodeURIComponent(text);
+        add('Shukriya ' + name + '! WhatsApp khul raha hai — wahan Send ' +
+          'daba dein, aap ka message seedha ' +
+          (isFahad ? 'Fahad' : business) + ' ko mil jayega. ' +
+          'Na khule to yahan tap karein: ' + url, 'bot');
+        window.open(url, '_blank', 'noopener');
+      } else {
+        add('Shukriya ' + name + '! Aap ka number mil gaya hai, ' +
+          business + ' ki team jald call karega.', 'bot');
+      }
     };
   }
 

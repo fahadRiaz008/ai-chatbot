@@ -28,7 +28,7 @@ class ChatbotStore extends ChangeNotifier {
   /// Website-widget settings per business id.
   final Map<String, WidgetSettings> widgetSettings = {};
 
-  String activeBusinessId = 'school';
+  String activeBusinessId = 'mine';
   int _seq = 1000;
   String _nextId(String prefix) => '$prefix-${_seq++}';
 
@@ -91,6 +91,9 @@ class ChatbotStore extends ChangeNotifier {
           ..tagline = m['tagline'] ?? b.tagline
           ..greeting = m['greeting'] ?? b.greeting
           ..ownerName = m['ownerName'] ?? b.ownerName
+          ..ownerWhatsapp = m['ownerWhatsapp'] ?? b.ownerWhatsapp
+          ..customTypeName = m['customTypeName'] ?? b.customTypeName
+          ..mascotVariant = m['mascotVariant'] ?? b.mascotVariant
           ..colorValue = _premiumColor(m['colorValue'] ?? b.colorValue)
           ..type = BusinessType.values.firstWhere(
             (t) => t.name == m['type'],
@@ -191,6 +194,9 @@ class ChatbotStore extends ChangeNotifier {
                 'tagline': b.tagline,
                 'greeting': b.greeting,
                 'ownerName': b.ownerName,
+                'ownerWhatsapp': b.ownerWhatsapp,
+                'customTypeName': b.customTypeName,
+                'mascotVariant': b.mascotVariant,
                 'colorValue': b.colorValue,
                 'type': b.type.name,
               },
@@ -393,6 +399,17 @@ class ChatbotStore extends ChangeNotifier {
   /// with the owner's own words. Edit answers in the app, copy the new
   /// snippet, paste it over the old one. widget.js is hosted live at
   /// https://fahad-ai-chatbot.web.app/widget.js (web/widget.js).
+  /// Normalizes a WhatsApp number to international digits for wa.me:
+  /// 0319-4432153 / +92 319 4432153 / 923194432153 all become
+  /// 923194432153. Returns '' when it cannot be a real number.
+  static String normalizeWhatsapp(String raw) {
+    var digits = raw.replaceAll(RegExp(r'\D'), '');
+    if (digits.startsWith('00')) digits = digits.substring(2);
+    if (digits.startsWith('0')) digits = '92${digits.substring(1)}';
+    if (digits.length < 10 || digits.length > 15) return '';
+    return digits;
+  }
+
   String embedSnippetFor(Business business) {
     final s = widgetSettingsFor(business.id);
     String esc(String value) => value
@@ -405,6 +422,9 @@ class ChatbotStore extends ChangeNotifier {
       'bot': business.botName,
       'profile': business.type.name,
       'owner': business.ownerName,
+      'whatsapp': normalizeWhatsapp(business.ownerWhatsapp),
+      'mascot': business.mascotVariant,
+      'customType': business.customTypeName,
       'tagline': business.tagline,
       'greeting': business.greeting,
       'color': s.accentHex,
@@ -433,6 +453,8 @@ class ChatbotStore extends ChangeNotifier {
         '  data-position="${s.position.name}"\n'
         '  data-label="${esc(s.launcherLabel)}"\n'
         '  data-welcome="${esc(s.welcomeText)}"\n'
+        '${normalizeWhatsapp(business.ownerWhatsapp).isEmpty ? '' : '  data-whatsapp="${normalizeWhatsapp(business.ownerWhatsapp)}"\n'}'
+        '  data-mascot="${business.mascotVariant}"\n'
         '  data-config="$encoded"></script>';
   }
 
@@ -638,6 +660,24 @@ class ChatbotStore extends ChangeNotifier {
 
   void _seed() {
     businesses.addAll([
+      // The owner's OWN generic chatbot — main flow. Setup wizard
+      // tailors this one; the four below are examples/templates.
+      Business(
+        id: 'mine',
+        type: BusinessType.other,
+        name: 'My Business',
+        tagline: 'Your own bot — set it up your way.',
+        botName: 'Nova',
+        colorValue: 0xFF0B5D4E,
+        greeting: 'Assalam o alaikum! Main Nova hun. Jo poochna hai, '
+            'pooch lein — main foran jawab dunga.',
+        suggestedQuestions: const [
+          'Price kya hai?',
+          'Timings kya hain?',
+          'Location kahan hai?',
+          'Callback chahiye',
+        ],
+      ),
       Business(
         id: 'school',
         type: BusinessType.school,
@@ -726,6 +766,29 @@ class ChatbotStore extends ChangeNotifier {
         ),
       );
     }
+
+    // My Business (generic starter answers — owner edits/deletes)
+    kb(
+        'mine',
+        'General',
+        'Price kya hai?',
+        'Monthly tuition / price kaam ke hisaab se hai — tafseel ke liye apna number de dein, hum call karke bata denge.',
+        ['price', 'fee', 'fees', 'monthly', 'cost', 'rate'],
+        0);
+    kb(
+        'mine',
+        'General',
+        'Timings kya hain?',
+        'Hum Monday–Saturday, 9 AM – 8 PM open hote hain.',
+        ['timing', 'timings', 'time', 'open', 'hours'],
+        0);
+    kb(
+        'mine',
+        'General',
+        'Location kahan hai?',
+        'Hum main road par hain, asaan location par.',
+        ['location', 'address', 'kahan', 'where'],
+        0);
 
     // School
     kb(
