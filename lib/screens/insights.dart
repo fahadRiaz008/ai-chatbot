@@ -7,17 +7,27 @@ import '../data/store.dart';
 import '../widgets/animations.dart';
 import '../widgets/common.dart';
 import 'knowledge.dart';
+import 'leads.dart';
 
-/// Conversation history for the active business.
+/// Customers: chat history, captured leads and the website widget
+/// studio for the active business.
 class ConversationsScreen extends StatelessWidget {
-  const ConversationsScreen({super.key, required this.store});
+  const ConversationsScreen({
+    super.key,
+    required this.store,
+    required this.section,
+    required this.onSectionChanged,
+  });
 
   final ChatbotStore store;
+  final CustomersSection section;
+  final void Function(CustomersSection section) onSectionChanged;
 
   @override
   Widget build(BuildContext context) {
     final business = store.activeBusiness;
     final conversations = store.conversationsFor(business.id);
+    final leadStats = store.leadStatsFor(business.id);
     final isWide = MediaQuery.sizeOf(context).width >= 1024;
 
     return ListView(
@@ -26,117 +36,235 @@ class ConversationsScreen extends StatelessWidget {
         Text('Customers', style: AppColors.display(size: 28)),
         const SizedBox(height: 3),
         Text(
-          'Every chat ${business.botName} has handled for ${business.name}.',
+          switch (section) {
+            CustomersSection.chats =>
+              'Every chat ${business.botName} has handled for ${business.name}.',
+            CustomersSection.leads =>
+              'People who left their number for ${business.name} — follow up and close them.',
+            CustomersSection.widget =>
+              'Put ${business.botName} on your website and capture leads while you sleep.',
+          },
           style: const TextStyle(color: AppColors.muted, fontSize: 13.5),
         ),
+        const SizedBox(height: 16),
+        _sectionPicker(leadStats.newCount),
         const SizedBox(height: 18),
-        if (conversations.isEmpty)
-          const SectionCard(
-            title: 'No customers yet',
-            child: EmptyState(
-              icon: Icons.forum_rounded,
-              title: 'Quiet so far',
-              message: 'Try My Bot and be the first customer.',
-            ),
+        if (section == CustomersSection.leads)
+          LeadsSection(
+            key: ValueKey('leads-${business.id}'),
+            store: store,
           )
-        else
-          for (var ci = 0; ci < conversations.length; ci++)
-            Builder(builder: (context) {
-              final conversation = conversations[ci];
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: HoverLift(
-                  delay: Duration(milliseconds: (ci % 6) * 70),
-                  child: InkWell(
-                    onTap: () => _showTranscript(context, conversation),
-                    borderRadius: BorderRadius.circular(20),
-                    child: Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppColors.card,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: AppColors.stroke),
-                        boxShadow: AppColors.softShadow,
-                      ),
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            radius: 23,
-                            backgroundColor: AppColors.emeraldSoft,
-                            child: Text(
-                              conversation.customerName.characters.first,
-                              style: const TextStyle(
-                                  color: AppColors.emerald,
-                                  fontWeight: FontWeight.w800),
+        else if (section == CustomersSection.widget)
+          WidgetSection(
+            key: ValueKey('widget-${business.id}'),
+            store: store,
+          )
+        else ...[
+          if (conversations.isEmpty)
+            const SectionCard(
+              title: 'No customers yet',
+              child: EmptyState(
+                icon: Icons.forum_rounded,
+                title: 'Quiet so far',
+                message: 'Try My Bot and be the first customer.',
+              ),
+            )
+          else
+            for (var ci = 0; ci < conversations.length; ci++)
+              Builder(builder: (context) {
+                final conversation = conversations[ci];
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: HoverLift(
+                    delay: Duration(milliseconds: (ci % 6) * 70),
+                    child: InkWell(
+                      onTap: () => _showTranscript(context, conversation),
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: AppColors.card,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: AppColors.stroke),
+                          boxShadow: AppColors.softShadow,
+                        ),
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 23,
+                              backgroundColor: AppColors.emeraldSoft,
+                              child: Text(
+                                conversation.customerName.characters.first,
+                                style: const TextStyle(
+                                    color: AppColors.emerald,
+                                    fontWeight: FontWeight.w800),
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 13),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(conversation.customerName,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: AppColors.heading(size: 15)),
-                                    ),
-                                    Text(timeLabel(conversation.startedAt),
-                                        style: const TextStyle(
-                                            color: AppColors.faint,
-                                            fontSize: 12)),
-                                  ],
-                                ),
-                                const SizedBox(height: 3),
-                                Text(conversation.preview,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                        color: AppColors.muted, fontSize: 13)),
-                                const SizedBox(height: 9),
-                                Wrap(
-                                  spacing: 6,
-                                  runSpacing: 6,
-                                  children: [
-                                    Pill(
-                                        label: conversation.channel,
-                                        color: AppColors.amber,
-                                        icon: Icons.public_rounded),
-                                    Pill(
-                                        label:
-                                            '${conversation.userTurns} questions',
-                                        color: AppColors.emerald,
-                                        icon:
-                                            Icons.chat_bubble_outline_rounded),
-                                    Pill(
-                                      label: conversation.answeredTurns ==
-                                              conversation.botTurns
-                                          ? 'Fully answered'
-                                          : '${conversation.botTurns - conversation.answeredTurns} unanswered',
-                                      color: conversation.answeredTurns ==
-                                              conversation.botTurns
-                                          ? AppColors.mint
-                                          : AppColors.rose,
-                                      icon: conversation.answeredTurns ==
-                                              conversation.botTurns
-                                          ? Icons.check_circle_rounded
-                                          : Icons.help_outline_rounded,
-                                    ),
-                                  ],
-                                ),
-                              ],
+                            const SizedBox(width: 13),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(conversation.customerName,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: AppColors.heading(size: 15)),
+                                      ),
+                                      Text(timeLabel(conversation.startedAt),
+                                          style: const TextStyle(
+                                              color: AppColors.faint,
+                                              fontSize: 12)),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(conversation.preview,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                          color: AppColors.muted,
+                                          fontSize: 13)),
+                                  const SizedBox(height: 9),
+                                  Wrap(
+                                    spacing: 6,
+                                    runSpacing: 6,
+                                    children: [
+                                      Pill(
+                                          label: conversation.channel,
+                                          color: AppColors.amber,
+                                          icon: Icons.public_rounded),
+                                      Pill(
+                                          label:
+                                              '${conversation.userTurns} questions',
+                                          color: AppColors.emerald,
+                                          icon: Icons
+                                              .chat_bubble_outline_rounded),
+                                      Pill(
+                                        label: conversation.answeredTurns ==
+                                                conversation.botTurns
+                                            ? 'Fully answered'
+                                            : '${conversation.botTurns - conversation.answeredTurns} unanswered',
+                                        color: conversation.answeredTurns ==
+                                                conversation.botTurns
+                                            ? AppColors.mint
+                                            : AppColors.rose,
+                                        icon: conversation.answeredTurns ==
+                                                conversation.botTurns
+                                            ? Icons.check_circle_rounded
+                                            : Icons.help_outline_rounded,
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-              );
-            }),
+                );
+              }),
+        ],
       ],
+    );
+  }
+
+  /// Animated segmented picker: Chats / Leads / Website widget,
+  /// with a live badge on new leads waiting for a reply.
+  Widget _sectionPicker(int newLeads) {
+    return Container(
+      padding: const EdgeInsets.all(5),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: AppColors.stroke),
+        boxShadow: AppColors.softShadow,
+      ),
+      child: Row(
+        children: [
+          for (final item in CustomersSection.values)
+            Expanded(
+              child: PressScale(
+                scale: 0.96,
+                child: InkWell(
+                  onTap: () => onSectionChanged(item),
+                  borderRadius: BorderRadius.circular(999),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeOutCubic,
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 11),
+                    decoration: BoxDecoration(
+                      gradient:
+                          section == item ? AppColors.accentGradient : null,
+                      borderRadius: BorderRadius.circular(999),
+                      boxShadow: section == item
+                          ? [
+                              BoxShadow(
+                                color:
+                                    AppColors.emerald.withValues(alpha: 0.35),
+                                blurRadius: 14,
+                                offset: const Offset(0, 5),
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          item.icon,
+                          size: 17,
+                          color:
+                              section == item ? Colors.white : AppColors.muted,
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            item == CustomersSection.widget
+                                ? 'Widget'
+                                : item.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: section == item
+                                  ? Colors.white
+                                  : AppColors.muted,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                        if (item == CustomersSection.leads && newLeads > 0) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 7, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: AppColors.amber,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              '$newLeads',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -349,6 +477,21 @@ class AnalyticsScreen extends StatelessWidget {
                     value: analytics.answeredPercent / 100, height: 14),
               ],
             ),
+          ),
+        ),
+        const SizedBox(height: 20),
+        ScrollReveal(
+          child: SectionCard(
+            title: 'Website leads',
+            subtitle:
+                'Callback requests captured by the widget for ${business.name}',
+            trailing: Pill(
+              label:
+                  '${store.leadStatsFor(business.id).conversionPercent.round()}% conversion',
+              color: AppColors.emerald,
+              icon: Icons.trending_up_rounded,
+            ),
+            child: LeadPipeline(stats: store.leadStatsFor(business.id)),
           ),
         ),
         const SizedBox(height: 20),

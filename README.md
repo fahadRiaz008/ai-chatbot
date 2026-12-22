@@ -49,10 +49,25 @@ persist in the browser, so each buyer gets their own bot.
 - **Customers** — history across channels (website widget,
   WhatsApp, Instagram DM) with full transcripts and answered/
   unanswered badges.
+- **Website widget + lead capture** — a live preview of the
+  embeddable chat widget on a mock website: breathing launcher with
+  a pulse ring that morphs open into a working mini chat (same local
+  brain, suggested questions, typing wave). Widget settings —
+  position (bottom left/right), launcher label, welcome message,
+  accent colour, on/off — update the preview instantly and generate
+  a copyable embed snippet. Visitors can **request a callback**;
+  name + phone/email are validated and saved as a lead.
+- **Leads pipeline** — every captured lead with interest, source and
+  note, moving New → Contacted → Qualified → Closed on an animated
+  glowing pipeline. Search + status filters, add/advance/delete,
+  total / new-waiting / qualified / conversion stats, and a
+  new-leads badge on the Customers tab. Leads and widget settings
+  persist in the browser alongside the bot customisation.
 - **Reports** — conversations, bot replies, answered rate,
-  average confidence, top topics chart, and a **Teach the bot** list:
-  every unanswered customer question can become a knowledge entry in
-  one tap, which also fixes the stored conversation.
+  average confidence, top topics chart, website-leads pipeline with
+  conversion, and a **Teach the bot** list: every unanswered
+  customer question can become a knowledge entry in one tap, which
+  also fixes the stored conversation.
 - **Bot settings** — business name, bot name, tagline and greeting.
 - **Responsive** — desktop sidebar + full multi-column layout;
   mobile gets a compact floating pill nav and a full-height chat
@@ -78,11 +93,15 @@ flutter run -d chrome \
 The app runs in demo mode with realistic seed data. When a Supabase
 project is connected, run [`supabase/schema.sql`](supabase/schema.sql)
 in the SQL editor: it creates `chatbot_businesses`,
-`chatbot_knowledge`, `chatbot_conversations` and `chatbot_messages`
-(intent + confidence + answered flag), indexes, an `updated_at`
-trigger, row-level security (owners manage their data; the public
-widget can read enabled knowledge and insert chats), and seeds the
-three demo businesses.
+`chatbot_knowledge`, `chatbot_conversations`, `chatbot_messages`
+(intent + confidence + answered flag), `chatbot_leads` (widget
+callback capture with a new → contacted → qualified → closed
+pipeline) and `chatbot_widget_settings` (position, launcher label,
+welcome text, accent colour), indexes, `updated_at` triggers,
+row-level security (owners manage their data; the public widget can
+read enabled knowledge/settings, insert chats and drop in brand-new
+leads — never read them back), and seeds the demo businesses,
+widget settings and a few leads.
 
 ## Tech stack
 
@@ -119,9 +138,9 @@ lib/
   app.dart             studio shell (sidebar / mobile pill nav)
   core/theme.dart      BotStudio emerald/amber/ivory theme
   brain/chat_brain.dart  intent engine + optional AI API hook
-  data/models.dart     Business, KnowledgeEntry, Conversation, ...
-  data/store.dart      demo store, seed data, analytics
-  screens/             dashboard, chat, knowledge, insights
+  data/models.dart     Business, KnowledgeEntry, Lead, WidgetSettings, ...
+  data/store.dart      demo store, seed data, analytics, leads, snippet
+  screens/             dashboard, chat, knowledge, insights, leads (widget studio)
   widgets/             glass scene, ring gauges, shared UI
 supabase/schema.sql    chatbot_* tables + RLS + seed
 docs/                  Firebase Hosting workflow (add via web UI)

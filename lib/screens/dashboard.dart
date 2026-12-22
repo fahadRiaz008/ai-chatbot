@@ -8,18 +8,23 @@ import '../data/models.dart';
 import '../data/store.dart';
 import '../widgets/animations.dart';
 import '../widgets/common.dart';
+import 'leads.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({
     super.key,
     required this.store,
     required this.onNavigate,
+    required this.onOpenCustomers,
   });
 
   final ChatbotStore store;
 
   /// 1 = Live Chat, 2 = Knowledge, 4 = Analytics (shell indices).
   final void Function(int index) onNavigate;
+
+  /// Opens Customers on a specific section (Leads / Website widget).
+  final void Function(CustomersSection section) onOpenCustomers;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +45,8 @@ class DashboardScreen extends StatelessWidget {
         FadeSlideIn(
             delay: const Duration(milliseconds: 180),
             child: _hero(context, business)),
+        const SizedBox(height: 16),
+        ScrollReveal(child: _widgetLeadsCard(context, business)),
         const SizedBox(height: 20),
         ScrollReveal(child: _LiveActivity(business: business)),
         const SizedBox(height: 22),
@@ -192,6 +199,179 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
+  /// Entry point to the website widget + lead capture studio
+  /// (Customers → Leads / Website widget), with live lead numbers.
+  Widget _widgetLeadsCard(BuildContext context, Business business) {
+    final stats = store.leadStatsFor(business.id);
+    final settings = store.widgetSettingsFor(business.id);
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFFFFF6E0), Color(0xFFF7F3EA), AppColors.emeraldSoft],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppColors.amberLight.withValues(alpha: 0.65)),
+        boxShadow: AppColors.softShadow,
+      ),
+      child: LayoutBuilder(builder: (context, constraints) {
+        final sideBySide = constraints.maxWidth >= 640;
+        final copy = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(9),
+                  decoration: BoxDecoration(
+                    gradient: AppColors.accentGradient,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.emerald.withValues(alpha: 0.35),
+                        blurRadius: 12,
+                        offset: const Offset(0, 5),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(Icons.widgets_rounded,
+                      color: Colors.white, size: 20),
+                ),
+                const SizedBox(width: 11),
+                Expanded(
+                  child: Text(
+                    'Put ${business.botName} on your website',
+                    style: AppColors.heading(size: 17),
+                  ),
+                ),
+                Pill(
+                  label: settings.enabled ? 'Widget live' : 'Widget off',
+                  color: settings.enabled ? AppColors.mint : AppColors.slate,
+                  icon: Icons.public_rounded,
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'Visitors chat with ${business.botName}, leave their number, and land in your leads — even while you sleep.',
+              style: const TextStyle(
+                  color: AppColors.muted, fontSize: 13.5, height: 1.45),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 7,
+              runSpacing: 7,
+              children: [
+                Pill(
+                  label: '${stats.newCount} new leads waiting',
+                  color: AppColors.amber,
+                  icon: Icons.schedule_rounded,
+                ),
+                Pill(
+                  label: '${stats.total} captured',
+                  color: AppColors.emerald,
+                  icon: Icons.person_add_alt_1_rounded,
+                ),
+                Pill(
+                  label: '${stats.conversionPercent.round()}% conversion',
+                  color: AppColors.cyan,
+                  icon: Icons.trending_up_rounded,
+                ),
+              ],
+            ),
+            const SizedBox(height: 15),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                GradientButton(
+                  label: 'Set up widget',
+                  icon: Icons.widgets_rounded,
+                  onPressed: () => onOpenCustomers(CustomersSection.widget),
+                ),
+                PressScale(
+                  child: OutlinedButton.icon(
+                    onPressed: () => onOpenCustomers(CustomersSection.leads),
+                    icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
+                    label: const Text('View leads'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.emerald,
+                      side: const BorderSide(color: AppColors.emerald),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 18, vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        );
+        if (!sideBySide) return copy;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(child: copy),
+            const SizedBox(width: 18),
+            // Mini launcher mock, breathing beside the copy.
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Mascot(size: 104),
+                const SizedBox(height: 6),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                  decoration: BoxDecoration(
+                    color: Color(settings.accentColorValue),
+                    borderRadius: BorderRadius.circular(999),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Color(settings.accentColorValue)
+                            .withValues(alpha: 0.45),
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.chat_bubble_rounded,
+                          color: Colors.white, size: 16),
+                      const SizedBox(width: 7),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 130),
+                        child: Text(
+                          settings.launcherLabel.trim().isEmpty
+                              ? 'Chat with us'
+                              : settings.launcherLabel.trim(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 7),
+                      const LiveDot(size: 8),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        );
+      }),
+    );
+  }
+
   Widget _bigTiles(BuildContext context, Business business, dynamic analytics) {
     final items = <(IconData, String, String, Color, int)>[
       (
@@ -307,10 +487,16 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  /// Mockup stat pair: Chats Answered % (with sparkline) + New Leads.
+  /// Stat pair: Chats Answered % (with sparkline) + real New Leads
+  /// captured by the website widget.
   Widget _statRow(dynamic analytics) {
     final answered = (analytics.answeredPercent as double).round();
-    final leads = analytics.totalConversations as int;
+    final leadStats = store.leadStatsFor(store.activeBusinessId);
+    final newestLeads = store
+        .leadsFor(store.activeBusinessId)
+        .where((l) => l.status == LeadStatus.newLead)
+        .take(3)
+        .toList();
     Widget card({
       required String label,
       required double value,
@@ -371,27 +557,37 @@ class DashboardScreen extends StatelessWidget {
         ),
         card(
           label: 'New leads',
-          value: leads.toDouble(),
+          value: leadStats.newCount.toDouble(),
           format: (v) => '${v.round()}',
           delayMs: 280,
-          caption: 'from AI conversations',
+          caption:
+              'waiting for a reply · ${leadStats.total} captured by your widget',
           footer: Row(
             children: [
-              for (final initials in ['AK', 'SR', 'MT'])
+              for (final lead in newestLeads)
                 Padding(
                   padding: const EdgeInsets.only(right: 6),
                   child: CircleAvatar(
                     radius: 14,
                     backgroundColor: AppColors.emeraldSoft,
-                    child: Text(initials,
+                    child: Text(lead.initials,
                         style: const TextStyle(
                             color: AppColors.emerald,
                             fontSize: 10,
                             fontWeight: FontWeight.w700)),
                   ),
                 ),
-              const Text('Customers',
-                  style: TextStyle(color: AppColors.muted, fontSize: 12.5)),
+              Expanded(
+                child: Text(
+                  newestLeads.isEmpty
+                      ? 'No one waiting — all caught up'
+                      : newestLeads.first.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style:
+                      const TextStyle(color: AppColors.muted, fontSize: 12.5),
+                ),
+              ),
             ],
           ),
         ),

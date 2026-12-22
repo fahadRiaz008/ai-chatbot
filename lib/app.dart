@@ -7,6 +7,7 @@ import 'screens/chat.dart';
 import 'screens/dashboard.dart';
 import 'screens/insights.dart';
 import 'screens/knowledge.dart';
+import 'screens/leads.dart';
 import 'widgets/animations.dart';
 
 class AiChatbotApp extends StatelessWidget {
@@ -48,6 +49,7 @@ class StudioShell extends StatefulWidget {
 class _StudioShellState extends State<StudioShell> {
   final ChatbotStore _store = ChatbotStore();
   int _index = 0;
+  CustomersSection _customersSection = CustomersSection.chats;
 
   @override
   void dispose() {
@@ -57,6 +59,12 @@ class _StudioShellState extends State<StudioShell> {
 
   void _go(int index) => setState(() => _index = index);
 
+  /// Dashboard entry point into Customers → Leads / Website widget.
+  void _openCustomers(CustomersSection section) => setState(() {
+        _customersSection = section;
+        _index = 3;
+      });
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -64,14 +72,23 @@ class _StudioShellState extends State<StudioShell> {
       builder: (context, _) {
         final isWide = MediaQuery.sizeOf(context).width >= 1024;
         final pages = [
-          DashboardScreen(store: _store, onNavigate: _go),
+          DashboardScreen(
+            store: _store,
+            onNavigate: _go,
+            onOpenCustomers: _openCustomers,
+          ),
           // Keyed by business so switching business starts a fresh chat.
           ChatScreen(
             key: ValueKey('chat-${_store.activeBusinessId}'),
             store: _store,
           ),
           KnowledgeScreen(store: _store),
-          ConversationsScreen(store: _store),
+          ConversationsScreen(
+            store: _store,
+            section: _customersSection,
+            onSectionChanged: (section) =>
+                setState(() => _customersSection = section),
+          ),
           AnalyticsScreen(store: _store),
           SettingsScreen(store: _store),
         ];
@@ -345,7 +362,7 @@ class _StudioShellState extends State<StudioShell> {
                       Text(
                         '${analytics.knowledgeCount} answers · '
                         '${analytics.totalConversations} chats · '
-                        '${analytics.unansweredQuestions.length} to teach',
+                        '${_store.leadStatsFor(business.id).newCount} new leads',
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.82),
                           fontSize: 11.5,

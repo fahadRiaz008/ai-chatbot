@@ -23,6 +23,10 @@ class ChatbotStore extends ChangeNotifier {
   final List<Business> businesses = [];
   final List<KnowledgeEntry> knowledge = [];
   final List<Conversation> conversations = [];
+  final List<Lead> leads = [];
+
+  /// Website-widget settings per business id.
+  final Map<String, WidgetSettings> widgetSettings = {};
 
   String activeBusinessId = 'school';
   int _seq = 1000;
@@ -37,6 +41,20 @@ class ChatbotStore extends ChangeNotifier {
   List<Conversation> conversationsFor(String businessId) =>
       conversations.where((c) => c.businessId == businessId).toList()
         ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
+
+  List<Lead> leadsFor(String businessId) =>
+      leads.where((l) => l.businessId == businessId).toList()
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
+  WidgetSettings widgetSettingsFor(String businessId) =>
+      widgetSettings.putIfAbsent(businessId, () {
+        final business = businesses.firstWhere((b) => b.id == businessId);
+        return WidgetSettings(
+          welcomeText:
+              'Assalam o alaikum! I am ${business.botName} from ${business.name}. Ask me anything, or leave your number and we will call you back.',
+          accentColorValue: business.colorValue,
+        );
+      });
 
   void selectBusiness(String id) {
     if (activeBusinessId == id) return;
@@ -93,6 +111,48 @@ class ChatbotStore extends ChangeNotifier {
             );
           }));
       }
+      // Leads + widget settings (added later; older saves simply do
+      // not have these keys and keep the seed data). A saved empty
+      // leads list is respected — the owner deleted them all.
+      final savedLeads = data['leads'] as List?;
+      if (savedLeads != null) {
+        leads
+          ..clear()
+          ..addAll(savedLeads.map((item) {
+            final m = item as Map<String, dynamic>;
+            return Lead(
+              id: m['id'],
+              businessId: m['businessId'],
+              name: m['name'] ?? '',
+              contact: m['contact'] ?? '',
+              interest: m['interest'] ?? 'General enquiry',
+              note: m['note'] ?? '',
+              source: m['source'] ?? 'Website widget',
+              status: LeadStatus.values.firstWhere((s) => s.name == m['status'],
+                  orElse: () => LeadStatus.newLead),
+              createdAt:
+                  DateTime.tryParse(m['createdAt'] ?? '') ?? DateTime.now(),
+            );
+          }));
+      }
+      final savedWidget = data['widget'] as Map<String, dynamic>?;
+      if (savedWidget != null) {
+        for (final entry in savedWidget.entries) {
+          if (!businesses.any((b) => b.id == entry.key)) continue;
+          final m = entry.value as Map<String, dynamic>;
+          final settings = widgetSettingsFor(entry.key);
+          settings
+            ..position = WidgetPosition.values.firstWhere(
+                (p) => p.name == m['position'],
+                orElse: () => settings.position)
+            ..launcherLabel = m['launcherLabel'] ?? settings.launcherLabel
+            ..welcomeText = m['welcomeText'] ?? settings.welcomeText
+            ..accentColorValue =
+                m['accentColorValue'] ?? settings.accentColorValue
+            ..enabled = m['enabled'] ?? settings.enabled;
+        }
+      }
+      _bumpSeqPastRestoredIds();
       activeBusinessId = data['active'] ?? activeBusinessId;
       if (!businesses.any((b) => b.id == activeBusinessId)) {
         activeBusinessId = businesses.first.id;
@@ -135,6 +195,30 @@ class ChatbotStore extends ChangeNotifier {
                   'timesUsed': e.timesUsed,
                 }
             ],
+            'leads': [
+              for (final l in leads)
+                {
+                  'id': l.id,
+                  'businessId': l.businessId,
+                  'name': l.name,
+                  'contact': l.contact,
+                  'interest': l.interest,
+                  'note': l.note,
+                  'source': l.source,
+                  'status': l.status.name,
+                  'createdAt': l.createdAt.toIso8601String(),
+                }
+            ],
+            'widget': {
+              for (final entry in widgetSettings.entries)
+                entry.key: {
+                  'position': entry.value.position.name,
+                  'launcherLabel': entry.value.launcherLabel,
+                  'welcomeText': entry.value.welcomeText,
+                  'accentColorValue': entry.value.accentColorValue,
+                  'enabled': entry.value.enabled,
+                }
+            },
           }));
     } catch (_) {}
   }
@@ -152,6 +236,161 @@ class ChatbotStore extends ChangeNotifier {
         0xFFDB2777 => 0xFFC98A1B,
         _ => value,
       };
+
+  /// Restored ids (kb-1042, lead-1077, …) must never collide with
+  /// ids minted this session, so move the sequence past them.
+  void _bumpSeqPastRestoredIds() {
+    for (final id in [
+      for (final e in knowledge) e.id,
+      for (final l in leads) l.id,
+      for (final c in conversations) c.id,
+    ]) {
+      final suffix = int.tryParse(id.split('-').last);
+      if (suffix != null && suffix >= _seq) _seq = suffix + 1;
+    }
+  }
+
+  // ---- Leads (website widget capture) --------------------------------
+
+  static final _emailPattern =
+      RegExp(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$');
+
+  /// A contact is valid when it is a real-looking email, or a phone
+  /// number with 10–15 digits (spaces, dashes and a leading + are
+  /// ignored, so 0300-1234567 and +92 300 1234567 both pass).
+  static bool isValidContact(String contact) {
+    final value = contact.trim();
+    if (value.isEmpty) return false;
+    if (value.contains('@')) return _emailPattern.hasMatch(value);
+    final digits = value.replaceAll(RegExp(r'[\s\-()]'), '');
+    return RegExp(r'^\+?\d{10,15}$').hasMatch(digits);
+  }
+
+  /// First validation problem for a lead form, or null when valid.
+  static String? leadValidationError({
+    required String name,
+    required String contact,
+  }) {
+    if (name.trim().length < 2) return 'Please enter the customer name.';
+    if (contact.trim().isEmpty) {
+      return 'Please enter a phone number or email.';
+    }
+    if (!isValidContact(contact)) {
+      return contact.contains('@')
+          ? 'That email does not look complete.'
+          : 'Enter a valid phone number, e.g. 0300-1234567.';
+    }
+    return null;
+  }
+
+  /// Captures a lead. Returns null (and changes nothing) when the
+  /// name/contact fail [leadValidationError].
+  Lead? addLead({
+    required String businessId,
+    required String name,
+    required String contact,
+    String interest = '',
+    String note = '',
+    String source = 'Website widget',
+  }) {
+    if (leadValidationError(name: name, contact: contact) != null) {
+      return null;
+    }
+    final lead = Lead(
+      id: _nextId('lead'),
+      businessId: businessId,
+      name: name.trim(),
+      contact: contact.trim(),
+      interest: interest.trim().isEmpty ? 'General enquiry' : interest.trim(),
+      note: note.trim(),
+      source: source,
+      createdAt: DateTime.now(),
+    );
+    leads.add(lead);
+    _persist();
+    notifyListeners();
+    return lead;
+  }
+
+  void setLeadStatus(String leadId, LeadStatus status) {
+    final matches = leads.where((l) => l.id == leadId);
+    if (matches.isEmpty || matches.first.status == status) return;
+    matches.first.status = status;
+    _persist();
+    notifyListeners();
+  }
+
+  /// Moves a lead one stage forward in the pipeline.
+  void advanceLead(String leadId) {
+    final matches = leads.where((l) => l.id == leadId);
+    if (matches.isEmpty) return;
+    final next = matches.first.status.next;
+    if (next != null) setLeadStatus(leadId, next);
+  }
+
+  void deleteLead(String leadId) {
+    leads.removeWhere((l) => l.id == leadId);
+    _persist();
+    notifyListeners();
+  }
+
+  /// Leads for a business, newest first, optionally filtered by a
+  /// search query (name / contact / interest / note) and status.
+  List<Lead> searchLeads(
+    String businessId, {
+    String query = '',
+    LeadStatus? status,
+  }) {
+    final q = query.trim().toLowerCase();
+    return leadsFor(businessId).where((lead) {
+      if (status != null && lead.status != status) return false;
+      if (q.isEmpty) return true;
+      return lead.name.toLowerCase().contains(q) ||
+          lead.contact.toLowerCase().contains(q) ||
+          lead.interest.toLowerCase().contains(q) ||
+          lead.note.toLowerCase().contains(q);
+    }).toList();
+  }
+
+  LeadStats leadStatsFor(String businessId) {
+    final mine = leadsFor(businessId);
+    int count(LeadStatus s) => mine.where((l) => l.status == s).length;
+    return LeadStats(
+      total: mine.length,
+      newCount: count(LeadStatus.newLead),
+      contacted: count(LeadStatus.contacted),
+      qualified: count(LeadStatus.qualified),
+      closed: count(LeadStatus.closed),
+    );
+  }
+
+  void updateWidgetSettings(String businessId) {
+    // Settings object is mutated by the UI; persist + repaint.
+    widgetSettingsFor(businessId);
+    _persist();
+    notifyListeners();
+  }
+
+  /// Copy-paste embed code for the owner's website, generated from
+  /// the current widget settings. The script host is a placeholder
+  /// until widget.js is deployed on the owner's own domain.
+  String embedSnippetFor(Business business) {
+    final s = widgetSettingsFor(business.id);
+    String esc(String value) =>
+        value.replaceAll('\\', '\\\\').replaceAll('"', '\\"');
+    return '<!-- ${business.botName} chat widget for ${business.name} -->\n'
+        '<script>\n'
+        '  window.BotStudio = {\n'
+        '    businessId: "${esc(business.id)}",\n'
+        '    botName: "${esc(business.botName)}",\n'
+        '    accent: "${s.accentHex}",\n'
+        '    position: "${s.position.name}",\n'
+        '    launcherLabel: "${esc(s.launcherLabel)}",\n'
+        '    welcome: "${esc(s.welcomeText)}"\n'
+        '  };\n'
+        '</script>\n'
+        '<script async src="https://YOUR-DOMAIN/widget.js"></script>';
+  }
 
   // ---- Knowledge base CRUD -------------------------------------------
 
@@ -707,7 +946,100 @@ class ChatbotStore extends ChangeNotifier {
         'Yes, screen and battery repair is available. Most repairs are done the same day.',
         ['repair', 'screen', 'battery'],
         5);
+    for (final business in businesses) {
+      widgetSettingsFor(business.id);
+    }
     _seedConversations();
+    _seedLeads();
+  }
+
+  void _seedLeads() {
+    final now = DateTime.now();
+    void lead(String businessId, String name, String contact, String interest,
+        String note, LeadStatus status, int hoursAgo) {
+      leads.add(Lead(
+        id: _nextId('lead'),
+        businessId: businessId,
+        name: name,
+        contact: contact,
+        interest: interest,
+        note: note,
+        status: status,
+        createdAt: now.subtract(Duration(hours: hoursAgo)),
+      ));
+    }
+
+    // School
+    lead(
+        'school',
+        'Ayesha Khan',
+        '0300-5551234',
+        'Admissions',
+        'Wants admission for Grade 6, asked about the assessment date.',
+        LeadStatus.newLead,
+        2);
+    lead('school', 'Muhammad Ali', '0321-5559876', 'Transport',
+        'Needs bus route for Gulberg, two children.', LeadStatus.contacted, 9);
+    lead(
+        'school',
+        'Fatima Noor',
+        'fatima.noor@example.com',
+        'Fees',
+        'Asked about sibling discount for three kids.',
+        LeadStatus.qualified,
+        30);
+    lead('school', 'Bilal Ahmed', '0333-5552468', 'Admissions',
+        'Visited campus, documents submitted.', LeadStatus.closed, 74);
+    lead('school', 'Hira Shahid', '0345-5551357', 'Fees',
+        'Requested the full fee structure on WhatsApp.', LeadStatus.newLead, 5);
+
+    // Clinic
+    lead(
+        'clinic',
+        'Hassan Raza',
+        '0301-5557788',
+        'Appointments',
+        'Wants Dr. Sara slot this week, evening preferred.',
+        LeadStatus.newLead,
+        3);
+    lead('clinic', 'Maryam Aslam', 'maryam.aslam@example.com', 'Lab tests',
+        'Asked about full body checkup package.', LeadStatus.contacted, 14);
+    lead('clinic', 'Usman Ghani', '0322-5553344', 'Consultation fee',
+        'Cardiology follow-up, reports ready.', LeadStatus.qualified, 40);
+    lead('clinic', 'Sana Tariq', '0336-5559900', 'Appointments',
+        'Booked and visited, very satisfied.', LeadStatus.closed, 96);
+
+    // Restaurant
+    lead('restaurant', 'Usman Tariq', '0300-5556677', 'Table booking',
+        'Table for 6 tonight, family section.', LeadStatus.newLead, 1);
+    lead('restaurant', 'Zainab Iqbal', 'zainab.iqbal@example.com', 'Delivery',
+        'Asked about delivery to DHA Phase 5.', LeadStatus.contacted, 8);
+    lead(
+        'restaurant',
+        'Ali Hamza',
+        '0344-5552211',
+        'Birthday party',
+        'Hall for 40 guests next Friday, needs menu quote.',
+        LeadStatus.qualified,
+        28);
+    lead('restaurant', 'Noor Fatima', '0312-5554433', 'Offers',
+        'Redeemed the biryani offer, happy customer.', LeadStatus.closed, 60);
+
+    // Shop
+    lead('shop', 'Ahmed Raza', '0300-5551122', 'Samsung A15 price',
+        'Asked about installment plan for 12 months.', LeadStatus.newLead, 4);
+    lead(
+        'shop',
+        'Kiran Shah',
+        'kiran.shah@example.com',
+        'Stock',
+        'Wants iPhone 13 in blue, asked to reserve one.',
+        LeadStatus.contacted,
+        18);
+    lead('shop', 'Danish Iqbal', '0323-5558899', 'Repair',
+        'Screen replacement quote accepted.', LeadStatus.qualified, 46);
+    lead('shop', 'Mahnoor Asif', '0331-5557766', 'Discount',
+        'Bought a phone with the weekend discount.', LeadStatus.closed, 120);
   }
 
   void _seedConversations() {
@@ -862,6 +1194,38 @@ class ChatbotStore extends ChangeNotifier {
       ),
     ]);
   }
+}
+
+/// Lead pipeline numbers for one business.
+class LeadStats {
+  const LeadStats({
+    required this.total,
+    required this.newCount,
+    required this.contacted,
+    required this.qualified,
+    required this.closed,
+  });
+
+  final int total;
+  final int newCount;
+  final int contacted;
+  final int qualified;
+  final int closed;
+
+  int countFor(LeadStatus status) => switch (status) {
+        LeadStatus.newLead => newCount,
+        LeadStatus.contacted => contacted,
+        LeadStatus.qualified => qualified,
+        LeadStatus.closed => closed,
+      };
+
+  /// Share of leads that reached Qualified or Closed (0–100).
+  double get conversionPercent =>
+      total == 0 ? 0 : (qualified + closed) * 100 / total;
+
+  /// Share of leads the owner has replied to (0–100).
+  double get respondedPercent =>
+      total == 0 ? 0 : (total - newCount) * 100 / total;
 }
 
 class Analytics {
