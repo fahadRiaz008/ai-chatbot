@@ -109,8 +109,7 @@ class _StudioScreenState extends State<StudioScreen> {
                 backgroundColor: Colors.transparent,
                 builder: (_) => Padding(
                   padding: const EdgeInsets.all(14),
-                  child:
-                      _PreviewPanel(store: widget.store, onFixAnswer: _goQa),
+                  child: _PreviewPanel(store: widget.store, onFixAnswer: _goQa),
                 ),
               ),
               icon: MascotVariantMark(variantId: b.mascotVariant, size: 26),
@@ -234,24 +233,6 @@ class _StudioScreenState extends State<StudioScreen> {
                       style:
                           TextStyle(color: Color(0xFFD8EDE3), fontSize: 12.5)),
                 ),
-                if (!wide)
-                  FilledButton.icon(
-                    onPressed: () => showModalBottomSheet<void>(
-                      context: context,
-                      isScrollControlled: true,
-                      backgroundColor: Colors.transparent,
-                      builder: (_) => Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: _PreviewPanel(
-                            store: widget.store, onFixAnswer: _goQa),
-                      ),
-                    ),
-                    icon: const Icon(Icons.visibility_rounded, size: 17),
-                    label: const Text('Preview'),
-                    style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.amberLight,
-                        foregroundColor: AppColors.emeraldDeep),
-                  ),
               ],
             ),
           ],
@@ -768,10 +749,8 @@ class _StudioScreenState extends State<StudioScreen> {
           const SizedBox(height: 8),
           SegmentedButton<WidgetPosition>(
             segments: const [
-              ButtonSegment(
-                  value: WidgetPosition.left, label: Text('Bottom left')),
-              ButtonSegment(
-                  value: WidgetPosition.right, label: Text('Bottom right')),
+              ButtonSegment(value: WidgetPosition.left, label: Text('Left')),
+              ButtonSegment(value: WidgetPosition.right, label: Text('Right')),
             ],
             selected: {s.position},
             onSelectionChanged: (v) {
@@ -1221,7 +1200,9 @@ class _PreviewPanelState extends State<_PreviewPanel> {
                     ],
                   ),
                 ),
-                const Pill(label: 'Live preview', color: AppColors.amberLight),
+                const Flexible(
+                    child: Pill(
+                        label: 'Live preview', color: AppColors.amberLight)),
               ],
             ),
           ),
@@ -1295,30 +1276,20 @@ class _PreviewPanelState extends State<_PreviewPanel> {
                 if (s.position == WidgetPosition.left) ...[
                   MascotVariantMark(variantId: b.mascotVariant, size: 30),
                   const SizedBox(width: 7),
-                  Flexible(
-                    child: Text(s.launcherLabel,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            color: Color(0xFFBFE3D2), fontSize: 11.5)),
-                  ),
                 ],
                 const Spacer(),
-                Text(
-                    s.position == WidgetPosition.left
-                        ? 'Bubble: bottom left'
-                        : 'Bubble: bottom right',
-                    style: const TextStyle(
-                        color: Color(0xFFBFE3D2), fontSize: 11.5)),
+                Flexible(
+                  child: Text(
+                      s.position == WidgetPosition.left
+                          ? 'Bubble: bottom left'
+                          : 'Bubble: bottom right',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          color: Color(0xFFBFE3D2), fontSize: 11.5)),
+                ),
                 if (s.position == WidgetPosition.right) ...[
                   const SizedBox(width: 7),
-                  Flexible(
-                    child: Text(s.launcherLabel,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            color: Color(0xFFBFE3D2), fontSize: 11.5)),
-                  ),
                   const SizedBox(width: 7),
                   MascotVariantMark(variantId: b.mascotVariant, size: 30),
                 ],

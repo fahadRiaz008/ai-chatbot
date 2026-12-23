@@ -314,17 +314,19 @@ class _StudioShellState extends State<StudioShell> {
                     border:
                         Border.all(color: Colors.white.withValues(alpha: 0.16)),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.cloud_done_rounded,
+                      const Icon(Icons.cloud_done_rounded,
                           color: AppColors.amberLight, size: 15),
-                      SizedBox(width: 5),
-                      Text('Autosaved',
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700)),
+                      if (MediaQuery.sizeOf(context).width >= 430) ...[
+                        const SizedBox(width: 5),
+                        const Text('Autosaved',
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700)),
+                      ],
                     ],
                   ),
                 ),

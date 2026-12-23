@@ -16,7 +16,7 @@ void main() {
     testWidgets('guided form renders at ${width.toInt()}px', (tester) async {
       await pumpAt(tester, Size(width, 780));
       expect(find.text('Build your website chatbot'), findsOneWidget);
-      expect(find.text('Preview'), findsWidgets);
+      expect(find.text('Live preview'), findsWidgets);
       expect(tester.takeException(), isNull);
       for (var i = 0; i < 14; i++) {
         await tester.drag(find.byType(SingleChildScrollView).first, const Offset(0, -700));
