@@ -234,6 +234,7 @@
     'align-self:flex-end;box-shadow:0 7px 18px rgba(227,154,28,.35)}' +
     '.bs-msg a{color:#f6c453;font-weight:700;text-decoration:underline;' +
     'text-underline-offset:2px}.bs-user a{color:#5a3c04}' +
+    '.bs-action{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:11px;padding:11px 14px;border-radius:999px;background:linear-gradient(135deg,#25d366,#128c4a);color:#fff!important;font:800 13.5px system-ui;text-decoration:none!important;box-shadow:0 8px 18px rgba(37,211,102,.35);transition:transform .2s}.bs-action:hover{transform:translateY(-2px) scale(1.02)}' +
     '.bs-chips{display:flex;gap:7px;flex-wrap:nowrap;overflow-x:auto;' +
     'padding:2px 14px 11px;scrollbar-width:none}.bs-chips::-webkit-scrollbar{display:none}' +
     '.bs-chip{flex:none;border:1.5px solid rgba(246,196,83,.65);color:#f6c453;' +
@@ -354,7 +355,7 @@
     if (/(contact|email|whatsapp|phone|number|call|rabta)/.test(t))
       return 'You can reach Fahad here:\n' +
         '• Email: riazfahad952@gmail.com\n' +
-        '• WhatsApp: https://wa.me/923194432153\n' +
+        '• WhatsApp / call: 03194432153\n' +
         '• Portfolio: https://fahad-portfolio-547d5.web.app';
     if (/(resume|cv|download)/.test(t))
       return 'Use the "Download Resume" button on his portfolio: ' +
@@ -449,35 +450,31 @@
     return bestScore >= 2.5 ? best : null;
   }
 
-  function answer(q) {
+  function answerInfo(q) {
     var t = q.toLowerCase();
     var own = packedAnswer(t);
     if (own) {
-      return own.btn && own.url
-        ? own.a + '\n' + own.btn + ': ' + own.url
-        : own.a;
+      return { text: own.a, btn: own.btn || '', url: own.url || '' };
     }
-    if (isFahad) return fahadAnswer(t);
+    if (isFahad) return { text: fahadAnswer(t), btn: /(contact|whatsapp|rabta|number|phone|call)/.test(t) ? 'Chat on WhatsApp · 03194432153' : '', url: /(contact|whatsapp|rabta|number|phone|call)/.test(t) ? 'https://wa.me/923194432153' : '' };
     if (/(contact|email|phone|number|whatsapp|call|rabta)/.test(t)) {
       var parts = [];
       if (packed.email) parts.push('Email: ' + packed.email);
       if (packed.phone) parts.push('Phone: ' + packed.phone);
       if (ownerWhatsapp) parts.push('WhatsApp: https://wa.me/' + ownerWhatsapp);
-      return parts.length
-        ? 'You can reach ' + business + ' here:\n' + parts.join('\n')
-        : 'Leave your name and number below and we will get back to you.';
+      return { text: parts.length ? 'You can reach ' + business + ' here:\n' + parts.join('\n') : 'Leave your name and number below and we will get back to you.', btn: ownerWhatsapp ? 'Chat on WhatsApp' : '', url: ownerWhatsapp ? 'https://wa.me/' + ownerWhatsapp : '' };
     }
     if (/(where|location|address|hour|timing|open|when|pata|kahan|waqt|khulta|band)/.test(t) &&
         packed.locationHours)
-      return packed.locationHours;
+      return { text: packed.locationHours, btn: '', url: '' };
     if (/(about|offer|service|product|what do you|kya karte|khadmat)/.test(t) &&
         (packed.about || packed.importantInfo))
-      return [packed.about, packed.importantInfo].filter(Boolean).join('\n');
-    if (/(salam|hello|hi|hey|aoa)/.test(t)) return welcome;
-    if (/(thank|shukriya)/.test(t)) return 'You are welcome! Anything else?';
-    return packed.fallback ||
+      return { text: [packed.about, packed.importantInfo].filter(Boolean).join('\n'), btn: '', url: '' };
+    if (/(salam|hello|hi|hey|aoa)/.test(t)) return { text: welcome, btn: '', url: '' };
+    if (/(thank|shukriya)/.test(t)) return { text: 'You are welcome! Anything else?', btn: '', url: '' };
+    return { text: packed.fallback ||
       'Sorry, I do not have an answer for that yet. Please leave your ' +
-      'name and number and we will get back to you.';
+      'name and number and we will get back to you.', btn: '', url: '' };
   }
 
   function showLeadForm() {
@@ -532,7 +529,17 @@
     typing.innerHTML = '<span class="bs-typing"><i></i><i></i><i></i></span>';
     setTimeout(function () {
       typing.textContent = '';
-      linkify(typing, answer(q));
+      var info = answerInfo(q);
+      linkify(typing, info.text);
+      if (info.btn && info.url) {
+        var act = document.createElement('a');
+        act.className = 'bs-action';
+        act.href = info.url;
+        act.target = '_blank';
+        act.rel = 'noopener';
+        act.textContent = (/wa\.me|whatsapp/i.test(info.url + info.btn) ? '💬 ' : '') + info.btn;
+        typing.appendChild(act);
+      }
       msgs.scrollTop = msgs.scrollHeight;
       if (/(call|phone|number|contact|whatsapp|rabta|admission|dakhla|fee|fees|price|qeemat|hire|job|nokri|intern|chatbot)/i.test(q))
         showLeadForm();
