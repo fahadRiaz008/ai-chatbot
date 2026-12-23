@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/theme.dart';
 import '../widgets/animations.dart';
 import '../widgets/common.dart';
 
-/// Complete in-app user manual — اردو (RTL) | English toggle.
+/// Complete in-app user manual — English first, اردو (RTL) toggle.
+/// The language choice is remembered for next time.
 /// Every section: numbered steps, a worked example, and a
 /// "Take me there / وہاں لے چلو" button that jumps to that screen.
 class ManualScreen extends StatefulWidget {
@@ -214,8 +216,10 @@ const _sections = <_Section>[
     icon: Icons.chat_rounded,
     titleEn: '7. WhatsApp Bot — how it works',
     titleUr: '۷۔ واٹس ایپ بوٹ — یہ کیسے کام کرتا ہے',
-    introEn: 'Two different things: (1) WhatsApp lead handoff — already live in your widget; (2) a bot that replies inside WhatsApp itself — a later Meta setup.',
-    introUr: 'دو الگ چیزیں ہیں: (۱) واٹس ایپ لیڈ — آپ کے وِجٹ میں پہلے سے موجود ہے؛ (۲) بوٹ جو واٹس ایپ کے اندر خود جواب دے — یہ بعد میں میٹا سیٹ اپ سے ہوگا۔',
+    introEn:
+        'Two different things: (1) WhatsApp lead handoff — already live in your widget; (2) a bot that replies inside WhatsApp itself — a later Meta setup.',
+    introUr:
+        'دو الگ چیزیں ہیں: (۱) واٹس ایپ لیڈ — آپ کے وِجٹ میں پہلے سے موجود ہے؛ (۲) بوٹ جو واٹس ایپ کے اندر خود جواب دے — یہ بعد میں میٹا سیٹ اپ سے ہوگا۔',
     stepsEn: [
       'Now (free): visitor leaves name/number in the website bot, taps Send on WhatsApp, and the lead lands on your WhatsApp. The real lead always reaches WhatsApp first.',
       'Later (Meta WhatsApp Business API): register a dedicated number with Meta, connect a server (webhook) that receives messages and replies using your BotStudio answers.',
@@ -228,14 +232,39 @@ const _sections = <_Section>[
       'میٹا کچھ مفت گفتگو دیتا ہے، پھر فی گفتگو چارج کرتا ہے — اس لیے یہ تب آن کریں جب کوئی ادائیگی والا کلائنٹ مانگے۔',
       'دونوں جگہ وہی جوابات چلیں گے: ویب سائٹ بوٹ اور واٹس ایپ بوٹ صرف آپ کی معلومات سے جواب دیں گے۔',
     ],
-    exampleEn: 'Example: a school gets admission questions on WhatsApp at night; the bot answers fees/timings from BotStudio, and interested parents become leads on the owner WhatsApp.',
-    exampleUr: 'مثال: اسکول کو رات کو واٹس ایپ پر داخلے کے سوال آئیں؛ بوٹ بوٹ اسٹوڈیو سے فیس/اوقات بتا دے، اور دلچسپی والے والدین مالک کے واٹس ایپ پر لیڈ بن جائیں۔',
+    exampleEn:
+        'Example: a school gets admission questions on WhatsApp at night; the bot answers fees/timings from BotStudio, and interested parents become leads on the owner WhatsApp.',
+    exampleUr:
+        'مثال: اسکول کو رات کو واٹس ایپ پر داخلے کے سوال آئیں؛ بوٹ بوٹ اسٹوڈیو سے فیس/اوقات بتا دے، اور دلچسپی والے والدین مالک کے واٹس ایپ پر لیڈ بن جائیں۔',
     go: 0,
   ),
 ];
 
 class _ManualScreenState extends State<ManualScreen> {
-  bool _urdu = true;
+  static const _languageKey = 'manual_language_urdu';
+
+  /// English the first time; afterwards the saved choice.
+  bool _urdu = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLanguage();
+  }
+
+  Future<void> _loadLanguage() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getBool(_languageKey);
+    if (saved != null && mounted && saved != _urdu) {
+      setState(() => _urdu = saved);
+    }
+  }
+
+  Future<void> _setLanguage(bool urdu) async {
+    setState(() => _urdu = urdu);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_languageKey, urdu);
+  }
 
   void _takeMeThere(_Section s) => widget.onNavigate(0);
 
@@ -330,7 +359,7 @@ class _ManualScreenState extends State<ManualScreen> {
       return PressScale(
         scale: 0.94,
         child: InkWell(
-          onTap: () => setState(() => _urdu = urdu),
+          onTap: () => _setLanguage(urdu),
           borderRadius: BorderRadius.circular(999),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 260),
@@ -367,7 +396,7 @@ class _ManualScreenState extends State<ManualScreen> {
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        children: [option('اردو', true), option('English', false)],
+        children: [option('English', false), option('اردو', true)],
       ),
     );
   }
