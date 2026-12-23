@@ -30,8 +30,17 @@ class _StudioScreenState extends State<StudioScreen> {
   WidgetSettings get s => widget.store.widgetSettingsFor(b.id);
   List<KnowledgeEntry> get qa => widget.store.knowledgeFor(b.id);
 
-  TextEditingController _ctl(String key, String initial) =>
-      _c.putIfAbsent(key, () => TextEditingController(text: initial));
+  TextEditingController _ctl(String key, String initial) {
+    final ctl = _c.putIfAbsent(key, () => TextEditingController(text: initial));
+    // Saved data restores asynchronously after first build; keep the
+    // field showing the real saved value, not the seed default.
+    if (ctl.text != initial && !_dirty.contains(key)) {
+      ctl.text = initial;
+    }
+    return ctl;
+  }
+
+  final Set<String> _dirty = {};
 
   @override
   void dispose() {
@@ -68,7 +77,7 @@ class _StudioScreenState extends State<StudioScreen> {
     final wide = MediaQuery.sizeOf(context).width >= 1100;
     final form = SingleChildScrollView(
       controller: _scroll,
-      padding: const EdgeInsets.fromLTRB(18, 104, 18, 90),
+      padding: const EdgeInsets.fromLTRB(18, 96, 18, 90),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -134,7 +143,7 @@ class _StudioScreenState extends State<StudioScreen> {
         SizedBox(
           width: 380,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(0, 104, 18, 18),
+            padding: const EdgeInsets.fromLTRB(0, 96, 18, 18),
             child: _PreviewPanel(store: widget.store, onFixAnswer: _goQa),
           ),
         ),
@@ -202,23 +211,41 @@ class _StudioScreenState extends State<StudioScreen> {
               runSpacing: 7,
               children: [
                 for (var i = 0; i < _stepNames.length; i++)
-                  ActionChip(
-                    label: Text('${i + 1} ${_stepNames[i]}'),
-                    avatar: Icon(
-                      i == 5
-                          ? Icons.rocket_launch_rounded
-                          : Icons.circle_outlined,
-                      size: 14,
-                      color: AppColors.amberLight,
+                  Material(
+                    color: const Color(0xFF0A4A3E),
+                    borderRadius: BorderRadius.circular(99),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(99),
+                      onTap: () => _goSection(i + 1),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(99),
+                          border: Border.all(
+                              color:
+                                  AppColors.amberLight.withValues(alpha: 0.55)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              i == 5
+                                  ? Icons.rocket_launch_rounded
+                                  : Icons.circle_outlined,
+                              size: 14,
+                              color: AppColors.amberLight,
+                            ),
+                            const SizedBox(width: 6),
+                            Text('${i + 1} ${_stepNames[i]}',
+                                style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700)),
+                          ],
+                        ),
+                      ),
                     ),
-                    backgroundColor: Colors.white.withValues(alpha: 0.10),
-                    side:
-                        BorderSide(color: Colors.white.withValues(alpha: 0.22)),
-                    labelStyle: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700),
-                    onPressed: () => _goSection(i + 1),
                   ),
               ],
             ),
@@ -254,7 +281,7 @@ class _StudioScreenState extends State<StudioScreen> {
       Scrollable.ensureVisible(ctx,
           duration: const Duration(milliseconds: 550),
           curve: Curves.easeOutCubic,
-          alignment: 0.02);
+          alignment: 0.12);
     }
   }
 
@@ -362,6 +389,7 @@ class _StudioScreenState extends State<StudioScreen> {
             keyboardType: keyboard,
             style: const TextStyle(fontSize: 16),
             onChanged: (v) {
+              _dirty.add(key);
               onChanged(v);
               _save();
               setState(() {});
@@ -1211,7 +1239,11 @@ class _PreviewPanelState extends State<_PreviewPanel> {
               shrinkWrap: true,
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               children: [
-                _bubble(false, s.welcomeText),
+                _bubble(
+                    false,
+                    s.welcomeText
+                        .replaceAll('My Business', b.name)
+                        .replaceAll('My Website', b.name)),
                 for (final (mine, text) in _msgs) _bubble(mine, text),
                 if (_lastUnanswered)
                   Padding(

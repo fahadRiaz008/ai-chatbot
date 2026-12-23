@@ -180,6 +180,17 @@ class ChatbotStore extends ChangeNotifier {
             ..enabled = m['enabled'] ?? settings.enabled;
         }
       }
+      for (final b in businesses) {
+        b.greeting = b.greeting
+            .replaceAll('My Business', b.name)
+            .replaceAll('My Website', b.name);
+        final w = widgetSettings[b.id];
+        if (w != null) {
+          w.welcomeText = w.welcomeText
+              .replaceAll('My Business', b.name)
+              .replaceAll('My Website', b.name);
+        }
+      }
       _bumpSeqPastRestoredIds();
       activeBusinessId = data['active'] ?? activeBusinessId;
       if (!businesses.any((b) => b.id == activeBusinessId)) {

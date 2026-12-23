@@ -50,7 +50,7 @@ void main() {
       await tester.drag(find.byType(SingleChildScrollView).first, const Offset(0, -700));
       await tester.pump(const Duration(milliseconds: 120));
     }
-    await tester.ensureVisible(find.text('WordPress'));
+    await Scrollable.ensureVisible(tester.element(find.text('WordPress')), alignment: 0.35);
     await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.text('WordPress'));
     await tester.pump(const Duration(milliseconds: 500));
