@@ -11,12 +11,23 @@ import '../data/models.dart';
 /// and implement [RemoteAiResponder] with your provider's HTTP call.
 /// The key is read only from the build environment, never hard-coded.
 abstract final class AiApiConfig {
-  static const apiKey = String.fromEnvironment('AI_API_KEY');
+  /// Optional server endpoint that holds the real LLM key server-side.
+  /// No API key ever ships in the client. Empty = grounded local brain.
   static const endpoint = String.fromEnvironment('AI_API_ENDPOINT');
-  static const model = String.fromEnvironment('AI_MODEL');
-  static bool get isConfigured => apiKey.isNotEmpty && endpoint.isNotEmpty;
-  static String get modeLabel =>
-      isConfigured ? 'Remote AI API (configured)' : 'Local demo brain';
+  static bool get isConfigured => endpoint.isNotEmpty;
+  static String get modeLabel => isConfigured
+      ? 'Grounded AI (server endpoint)'
+      : 'Grounded smart brain (owner info only)';
+
+  /// Instruction sent to a future LLM endpoint: answer ONLY from the
+  /// owner's information, otherwise hand off to WhatsApp.
+  static String groundedPrompt(Business b, List<KnowledgeEntry> kb) =>
+      'You are ${b.botName}, assistant for ${b.name}. Answer ONLY from '
+      'this owner information. If the answer is not in it, say you do '
+      'not know and offer WhatsApp contact. Never invent prices, '
+      'timings or services.\nAbout: ${b.about}\nInfo: '
+      '${b.importantInfo}\nQ&A:\n' +
+      kb.where((e) => e.enabled).map((e) => 'Q: ${e.question}\nA: ${e.answer}').join('\n');
 }
 
 /// Anything that can turn a user message into a bot reply.
@@ -527,6 +538,10 @@ class ChatBrain implements ChatResponder {
 
     final confidence = bestScore <= 0 ? 0.0 : bestScore / (bestScore + 3.2);
     if (best == null || confidence < answerThreshold) {
+      // Grounded compose: answer from the owner's own info sentences
+      // (about / important info / location) — never outside it.
+      final composed = _composeFromInfo(tokens, expanded, business);
+      if (composed != null) return composed;
       return BrainReply(
         text: business.fallback,
         intent: 'Unanswered',
@@ -544,6 +559,42 @@ class ChatBrain implements ChatResponder {
       matchedEntry: best,
       quickReplies: _relatedQuestions(best, knowledge),
     );
+  }
+
+  BrainReply? _composeFromInfo(
+      List<String> tokens, Set<String> expanded, Business b) {
+    if (tokens.isEmpty) return null;
+    // Contact compose from owner fields.
+    if (expanded.intersection(
+        {'contact','phone','whatsapp','email','rabta','number','call'}).isNotEmpty &&
+        (b.contactEmail.isNotEmpty || b.ownerWhatsapp.isNotEmpty || b.phone.isNotEmpty)) {
+      final parts = [
+        if (b.contactEmail.isNotEmpty) 'Email: ${b.contactEmail}',
+        if (b.phone.isNotEmpty) 'Phone: ${b.phone}',
+        if (b.ownerWhatsapp.isNotEmpty) 'WhatsApp: ${b.ownerWhatsapp}',
+      ];
+      return BrainReply(text: 'You can reach ${b.name} here:\n${parts.join('\n')}',
+          intent: 'Contact', confidence: 0.9, answered: true,
+          quickReplies: b.suggestedQuestions.take(3).toList());
+    }
+    final sentences = [b.about, b.importantInfo, b.locationHours]
+        .join(' ')
+        .split(RegExp(r'(?<=[.!?])\s+|\n+'))
+        .map((e) => e.trim())
+        .where((e) => e.length > 12)
+        .toList();
+    String? bestS; var bestHit = 0;
+    for (final sent in sentences) {
+      final words = expand(tokenize(sent));
+      final hit = tokens.where(words.contains).length;
+      if (hit > bestHit) { bestHit = hit; bestS = sent; }
+    }
+    if (bestS != null && bestHit >= 2) {
+      return BrainReply(text: bestS, intent: 'From owner info',
+          confidence: 0.72, answered: true,
+          quickReplies: b.suggestedQuestions.take(3).toList());
+    }
+    return null;
   }
 
   bool _matchesAny(String raw, List<String> phrases) {

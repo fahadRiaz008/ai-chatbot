@@ -470,6 +470,18 @@
     if (/(about|offer|service|product|what do you|kya karte|khadmat)/.test(t) &&
         (packed.about || packed.importantInfo))
       return { text: [packed.about, packed.importantInfo].filter(Boolean).join('\n'), btn: '', url: '' };
+    // Grounded compose: best-matching sentence from owner info only.
+    var infoText = [packed.about, packed.importantInfo, packed.locationHours].filter(Boolean).join(' ');
+    if (infoText) {
+      var qWords = expandWords(t.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(function(w){return w.length>2;}));
+      var bestSent = '', bestHit = 0;
+      infoText.split(/(?<=[.!?])\s+|\n+/).forEach(function(sent){
+        var hit = 0;
+        sent.toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/).forEach(function(w){ if (qWords[w]) hit++; });
+        if (hit > bestHit) { bestHit = hit; bestSent = sent.trim(); }
+      });
+      if (bestSent && bestHit >= 2) return { text: bestSent, btn: '', url: '' };
+    }
     if (/(salam|hello|hi|hey|aoa)/.test(t)) return { text: welcome, btn: '', url: '' };
     if (/(thank|shukriya)/.test(t)) return { text: 'You are welcome! Anything else?', btn: '', url: '' };
     return { text: packed.fallback ||
@@ -501,6 +513,13 @@
         var leads = JSON.parse(localStorage.getItem('botstudio_leads') || '[]');
         leads.push({ name: name, phone: phone, message: message, business: business, bot: bot, at: new Date().toISOString() });
         localStorage.setItem('botstudio_leads', JSON.stringify(leads));
+        // Optional copy to owner's lead endpoint (dashboard backend).
+        // WhatsApp handoff below stays the primary route.
+        var leadEndpoint = d.leadEndpoint || packed.leadEndpoint || '';
+        if (leadEndpoint) {
+          try { fetch(leadEndpoint, { method: 'POST', headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({ name: name, phone: phone, message: message, business: business, bot: bot, at: new Date().toISOString() }) }); } catch (e) {}
+        }
       } catch (e) { /* storage unavailable */ }
       form.remove();
       if (ownerWhatsapp) {

@@ -210,6 +210,28 @@ const _sections = <_Section>[
         'مثال: ورڈپریس والا کوڈ فوٹر اسکرپٹس میں پیسٹ کرے، شائع کرے، اور ببل ہر صفحے پر آ جائے گا۔',
     go: 0,
   ),
+  _Section(
+    icon: Icons.chat_rounded,
+    titleEn: '7. WhatsApp Bot — how it works',
+    titleUr: '۷۔ واٹس ایپ بوٹ — یہ کیسے کام کرتا ہے',
+    introEn: 'Two different things: (1) WhatsApp lead handoff — already live in your widget; (2) a bot that replies inside WhatsApp itself — a later Meta setup.',
+    introUr: 'دو الگ چیزیں ہیں: (۱) واٹس ایپ لیڈ — آپ کے وِجٹ میں پہلے سے موجود ہے؛ (۲) بوٹ جو واٹس ایپ کے اندر خود جواب دے — یہ بعد میں میٹا سیٹ اپ سے ہوگا۔',
+    stepsEn: [
+      'Now (free): visitor leaves name/number in the website bot, taps Send on WhatsApp, and the lead lands on your WhatsApp. The real lead always reaches WhatsApp first.',
+      'Later (Meta WhatsApp Business API): register a dedicated number with Meta, connect a server (webhook) that receives messages and replies using your BotStudio answers.',
+      'Meta gives some free service conversations, then charges per conversation — so switch it on when a paying client asks.',
+      'The same answers power both: website bot and WhatsApp bot stay grounded in your information only.',
+    ],
+    stepsUr: [
+      'ابھی (مفت): وزیٹر ویب سائٹ بوٹ میں نام/نمبر دیتا ہے، واٹس ایپ پر بھیجیں دباتا ہے، اور لیڈ آپ کے واٹس ایپ پر آ جاتی ہے۔ اصل لیڈ ہمیشہ پہلے واٹس ایپ پر آتی ہے۔',
+      'بعد میں (میٹا واٹس ایپ بزنس اے پی آئی): ایک الگ نمبر میٹا کے ساتھ رجسٹر کریں، سرور جوڑیں جو پیغام وصول کر کے آپ کے بوٹ اسٹوڈیو جوابات سے جواب دے۔',
+      'میٹا کچھ مفت گفتگو دیتا ہے، پھر فی گفتگو چارج کرتا ہے — اس لیے یہ تب آن کریں جب کوئی ادائیگی والا کلائنٹ مانگے۔',
+      'دونوں جگہ وہی جوابات چلیں گے: ویب سائٹ بوٹ اور واٹس ایپ بوٹ صرف آپ کی معلومات سے جواب دیں گے۔',
+    ],
+    exampleEn: 'Example: a school gets admission questions on WhatsApp at night; the bot answers fees/timings from BotStudio, and interested parents become leads on the owner WhatsApp.',
+    exampleUr: 'مثال: اسکول کو رات کو واٹس ایپ پر داخلے کے سوال آئیں؛ بوٹ بوٹ اسٹوڈیو سے فیس/اوقات بتا دے، اور دلچسپی والے والدین مالک کے واٹس ایپ پر لیڈ بن جائیں۔',
+    go: 0,
+  ),
 ];
 
 class _ManualScreenState extends State<ManualScreen> {

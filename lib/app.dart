@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'core/theme.dart';
 import 'data/models.dart';
 import 'data/store.dart';
+import 'screens/leads.dart';
 import 'screens/manual.dart';
 import 'screens/studio.dart';
 import 'widgets/animations.dart';
@@ -36,6 +37,7 @@ class _StudioShellState extends State<StudioShell> {
 
   static const _items = [
     ('Create Bot', Icons.auto_awesome_rounded),
+    ('Leads', Icons.people_alt_rounded),
     ('Manual', Icons.auto_stories_rounded),
   ];
 
@@ -53,6 +55,7 @@ class _StudioShellState extends State<StudioShell> {
         final wide = MediaQuery.sizeOf(context).width >= 900;
         final pages = [
           StudioScreen(store: _store),
+          LeadsScreen(store: _store),
           ManualScreen(
             onNavigate: (_) => setState(() => _index = 0),
             onOpenCustomers: (_) => setState(() => _index = 0),

@@ -1,4 +1,5 @@
 import 'package:ai_chatbot/brain/chat_brain.dart';
+import 'package:ai_chatbot/data/models.dart';
 import 'package:ai_chatbot/data/store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -193,10 +194,29 @@ void main() {
     });
   });
 
+  group('grounded smart brain', () {
+    test('composes answer only from owner info, unknown falls back', () {
+      final b = Business(id:'x', type:BusinessType.other, name:'City Gym',
+        tagline:'', greeting:'Hi', botName:'Nova', suggestedQuestions:[],
+        about:'City Gym has a swimming pool and sauna for members.',
+        importantInfo:'Personal training sessions run every morning.',
+        fallback:'FALLBACK', ownerWhatsapp:'923001234567');
+      const brain = ChatBrain();
+      final r1 = brain.respond('swimming pool hai?', business:b, knowledge:[]);
+      expect(r1.answered, isTrue);
+      expect(r1.text, contains('swimming pool'));
+      final r2 = brain.respond('do you sell cars and bikes?', business:b, knowledge:[]);
+      expect(r2.answered, isFalse);
+      expect(r2.text, 'FALLBACK');
+      final r3 = brain.respond('rabta number', business:b, knowledge:[]);
+      expect(r3.text, contains('923001234567'));
+    });
+  });
+
   group('remote AI hook', () {
     test('is off by default (no key baked in)', () {
       expect(AiApiConfig.isConfigured, isFalse);
-      expect(AiApiConfig.modeLabel, contains('Local'));
+      expect(AiApiConfig.modeLabel, contains('Grounded'));
     });
   });
 }
