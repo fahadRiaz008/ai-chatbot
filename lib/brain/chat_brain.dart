@@ -332,6 +332,9 @@ class ChatBrain implements ChatResponder {
     ],
     [
       'education',
+      'qualification',
+      'qualifications',
+      'qualified',
       'degree',
       'university',
       'study',
@@ -437,6 +440,7 @@ class ChatBrain implements ChatResponder {
       'hello',
       'hey',
       'assalam',
+      'salaam',
       'salam',
       'good morning',
       'good afternoon',
@@ -446,7 +450,7 @@ class ChatBrain implements ChatResponder {
       'walaikum',
     ])) {
       return BrainReply(
-        text: business.greeting,
+        text: 'Wa alaikum assalam! ${business.greeting}',
         intent: 'Greeting',
         confidence: 0.97,
         answered: true,
@@ -542,8 +546,19 @@ class ChatBrain implements ChatResponder {
       // (about / important info / location) — never outside it.
       final composed = _composeFromInfo(tokens, expanded, business);
       if (composed != null) return composed;
+      final fb = StringBuffer(business.fallback);
+      if (business.contactEmail.isNotEmpty &&
+          !business.fallback.contains(business.contactEmail)) {
+        fb.write('\n• Email: ${business.contactEmail}');
+      }
+      final wa = business.phone.isNotEmpty
+          ? business.phone
+          : business.ownerWhatsapp;
+      if (wa.isNotEmpty && !business.fallback.contains(wa)) {
+        fb.write('\n• WhatsApp: $wa');
+      }
       return BrainReply(
-        text: business.fallback,
+        text: fb.toString(),
         intent: 'Unanswered',
         confidence: confidence,
         answered: false,

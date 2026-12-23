@@ -362,7 +362,7 @@
         'https://fahad-portfolio-547d5.web.app';
     if (/(github|code|repo)/.test(t))
       return 'Fahad\'s GitHub: https://github.com/fahadRiaz008';
-    if (/(education|degree|university|study|cgpa|taleem|parhai)/.test(t))
+    if (/(education|degree|university|study|cgpa|taleem|parhai|qualification|qualified)/.test(t))
       return 'Fahad completed his BS in Software Engineering at the ' +
         'University of Gujrat (2022–2026, CGPA 3.38). His Final Year ' +
         'Project, MessMaster, earned an A+.';
@@ -373,14 +373,15 @@
     if (/(price|rate|charge|cost|fee|qeemat|kitna|kitni|website|build|chatbot|bot lagana|lagao)/.test(t))
       return 'Pricing depends on the project. Leave your name and number, ' +
         'or message on WhatsApp (https://wa.me/923194432153) for a quote.';
-    if (/(salam|hello|hi|hey|aoa)/.test(t))
-      return 'Hello! I am ' + bot + '. Ask me about Fahad\'s projects, ' +
-        'skills, or hiring him.';
+    if (/(assalam|salaam|salam|hello|hi|hey|aoa)/.test(t))
+      return 'Wa alaikum assalam! I am ' + bot + ', Fahad Riaz\'s ' +
+        'assistant. Ask me about his projects, skills, qualification, ' +
+        'or how to hire him.';
     if (/(thank|shukriya)/.test(t))
       return 'You are welcome! Anything else about Fahad?';
-    return 'Great question! I can tell you about Fahad\'s projects, ' +
-      'skills, resume and hiring — or contact him directly: ' +
-      'riazfahad952@gmail.com';
+    return 'I do not have that answer yet. Please contact Fahad ' +
+      'directly:\n• Email: riazfahad952@gmail.com\n' +
+      '• WhatsApp: 03194432153';
   }
 
   // English + Roman Urdu topic synonyms: any word in a group matches
@@ -402,7 +403,7 @@
     'hire hiring job jobs intern internship role roles vacancy opportunity nokri naukri mulazmat chahiye',
     'resume cv download dekho',
     'chatbot bot chat lagana lagao install connect widget',
-    'education degree university study studies cgpa taleem parhai bs',
+    'education degree university study studies cgpa taleem parhai bs qualification qualifications qualified taleemi parha likha',
     'experience company companies tajurba worked training',
     'github code repo repository',
     'service services provide khadmat karte karta',
@@ -452,11 +453,25 @@
 
   function answerInfo(q) {
     var t = q.toLowerCase();
+    if (/^\s*(assalam|salaam|salam|aoa|hello|hi|hey)\b/.test(t) ||
+        /(assalam|salaam) o alaikum|assalamualaikum/.test(t)) {
+      return { text: 'Wa alaikum assalam! ' + (isFahad
+        ? 'I am ' + bot + ', Fahad Riaz\'s assistant. Ask me about his ' +
+          'projects, skills, qualification, or how to hire him.'
+        : 'I am ' + bot + ' from ' + business + '. How can I help you?'),
+        btn: '', url: '' };
+    }
     var own = packedAnswer(t);
     if (own) {
       return { text: own.a, btn: own.btn || '', url: own.url || '' };
     }
-    if (isFahad) return { text: fahadAnswer(t), btn: /(contact|whatsapp|rabta|number|phone|call)/.test(t) ? 'Chat on WhatsApp · 03194432153' : '', url: /(contact|whatsapp|rabta|number|phone|call)/.test(t) ? 'https://wa.me/923194432153' : '' };
+    if (isFahad) {
+      var fText = fahadAnswer(t);
+      var fUnknown = fText.indexOf('I do not have that answer') === 0;
+      var fWa = fUnknown || /(contact|whatsapp|rabta|number|phone|call)/.test(t);
+      return { text: fText, btn: fWa ? 'Chat on WhatsApp · 03194432153' : '',
+        url: fWa ? 'https://wa.me/923194432153' : '' };
+    }
     if (/(contact|email|phone|number|whatsapp|call|rabta)/.test(t)) {
       var parts = [];
       if (packed.email) parts.push('Email: ' + packed.email);
@@ -482,11 +497,17 @@
       });
       if (bestSent && bestHit >= 2) return { text: bestSent, btn: '', url: '' };
     }
-    if (/(salam|hello|hi|hey|aoa)/.test(t)) return { text: welcome, btn: '', url: '' };
+    if (/(assalam|salaam|salam|hello|hi|hey|aoa)/.test(t)) return { text: 'Wa alaikum assalam! ' + welcome, btn: '', url: '' };
     if (/(thank|shukriya)/.test(t)) return { text: 'You are welcome! Anything else?', btn: '', url: '' };
-    return { text: packed.fallback ||
-      'Sorry, I do not have an answer for that yet. Please leave your ' +
-      'name and number and we will get back to you.', btn: '', url: '' };
+    var fb = packed.fallback ||
+      'Sorry, I do not have an answer for that yet.';
+    if (packed.email && fb.indexOf(packed.email) === -1)
+      fb += '\n• Email: ' + packed.email;
+    if (ownerWhatsapp && fb.indexOf(ownerWhatsapp) === -1 &&
+        fb.indexOf('03194432153') === -1)
+      fb += '\n• WhatsApp: ' + (packed.phone || ownerWhatsapp);
+    return { text: fb, btn: ownerWhatsapp ? 'Chat on WhatsApp' : '',
+      url: ownerWhatsapp ? 'https://wa.me/' + ownerWhatsapp : '' };
   }
 
   function showLeadForm() {

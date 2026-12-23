@@ -52,6 +52,14 @@ void main() {
       expect(reply.intent, 'Offers');
     });
 
+    test('salaam greeting replies Wa alaikum assalam', () {
+      for (final g in ['Salaam', 'Assalam o alaikum', 'Hello', 'Hi']) {
+        final r = ask('mine', g);
+        expect(r.intent, 'Greeting');
+        expect(r.text, startsWith('Wa alaikum assalam!'));
+      }
+    });
+
     test('greeting, thanks and human handoff intents', () {
       expect(ask('mine', 'Hello').intent, 'Greeting');
       expect(ask('mine', 'Thank you so much').intent, 'Thanks');
@@ -207,9 +215,32 @@ void main() {
       expect(r1.text, contains('swimming pool'));
       final r2 = brain.respond('do you sell cars and bikes?', business:b, knowledge:[]);
       expect(r2.answered, isFalse);
-      expect(r2.text, 'FALLBACK');
+      expect(r2.text, contains('FALLBACK'));
+      expect(r2.text, contains('WhatsApp: 923001234567'));
       final r3 = brain.respond('rabta number', business:b, knowledge:[]);
       expect(r3.text, contains('923001234567'));
+    });
+  });
+
+  group('qualification synonyms', () {
+    test('qualification/taleem reach education answer', () {
+      final b = Business(id:'f', type:BusinessType.other, name:'Fahad Riaz Portfolio',
+        tagline:'', greeting:'I am Nova', botName:'Nova', suggestedQuestions:[],
+        contactEmail:'riazfahad952@gmail.com', phone:'03194432153',
+        fallback:'I do not have that answer yet.');
+      final kb = [KnowledgeEntry(id:'edu', businessId:'f', category:'Education',
+        question:"What is Fahad's qualification?",
+        answer:'BS Software Engineering, University of Gujrat (2022-2026, CGPA 3.38).',
+        keywords:['qualification','education','degree','taleem','parhai'])];
+      const brain = ChatBrain();
+      for (final q in ['qualification kya hai?', 'taleem kya hai', 'degree konsi hai']) {
+        final r = brain.respond(q, business:b, knowledge:kb);
+        expect(r.answered, isTrue, reason:q);
+        expect(r.text, contains('University of Gujrat'));
+      }
+      final unknown = brain.respond('do you sell cars?', business:b, knowledge:kb);
+      expect(unknown.text, contains('riazfahad952@gmail.com'));
+      expect(unknown.text, contains('03194432153'));
     });
   });
 
