@@ -22,6 +22,7 @@ void main() {
         await tester.drag(find.byType(SingleChildScrollView).first, const Offset(0, -700));
         await tester.pump(const Duration(milliseconds: 120));
       }
+      await tester.pump(const Duration(milliseconds: 600));
       expect(find.text('Where is your website built?'), findsOneWidget);
       expect(find.text('WordPress'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -32,7 +33,8 @@ void main() {
     await pumpAt(tester, const Size(1440, 900));
     expect(find.text('BotStudio'), findsWidgets);
     expect(find.text('Live preview'), findsOneWidget);
-    expect(find.text('1. Basics'), findsOneWidget);
+    expect(find.text('Step 1 of 6 · Basics'), findsOneWidget);
+    expect(find.text('Autosaved'), findsWidgets);
     await tester.enterText(
         find.widgetWithText(TextField, 'Type your question…'),
         'How much does it cost?');

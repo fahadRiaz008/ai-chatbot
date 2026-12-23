@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import 'core/theme.dart';
@@ -64,28 +66,13 @@ class _StudioShellState extends State<StudioShell> {
             body: Row(
               children: [
                 _sidebar(),
-                Expanded(
-                  child: Column(
-                    children: [
-                      _topBar(),
-                      Expanded(child: body),
-                    ],
-                  ),
-                ),
+                Expanded(child: _withFloatingHeader(body, wide: true)),
               ],
             ),
           );
         }
         return Scaffold(
-          body: SafeArea(
-            bottom: false,
-            child: Column(
-              children: [
-                _mobileHeader(),
-                Expanded(child: body),
-              ],
-            ),
-          ),
+          body: _withFloatingHeader(body, wide: false),
           bottomNavigationBar: _mobileNav(),
         );
       },
@@ -221,56 +208,133 @@ class _StudioShellState extends State<StudioShell> {
     );
   }
 
-  Widget _topBar() => Container(
-        padding: const EdgeInsets.fromLTRB(22, 16, 22, 12),
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: AppColors.stroke)),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(_items[_index].$1, style: AppColors.heading(size: 19)),
-                  Text('${_b.name} · Bot "${_b.botName}"',
-                      style: const TextStyle(
-                          color: AppColors.muted, fontSize: 12.5)),
-                ],
+  /// Premium floating glass pill header: content scrolls beneath it
+  /// and fades out through an ivory gradient mask (portfolio style).
+  Widget _withFloatingHeader(Widget body, {required bool wide}) {
+    final topPad = MediaQuery.paddingOf(context).top;
+    return Stack(
+      children: [
+        Positioned.fill(child: body),
+        // Fade mask: content dissolves under the header as it scrolls.
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: topPad + 118,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppColors.bg.withValues(alpha: 0.97),
+                    AppColors.bg.withValues(alpha: 0.82),
+                    AppColors.bg.withValues(alpha: 0.0),
+                  ],
+                  stops: const [0.0, 0.55, 1.0],
+                ),
               ),
             ),
-            const Icon(Icons.cloud_done_rounded,
-                color: AppColors.mint, size: 18),
-            const SizedBox(width: 6),
-            const Text('Autosaved',
-                style: TextStyle(
-                    color: AppColors.muted, fontWeight: FontWeight.w600)),
-          ],
+          ),
         ),
-      );
+        Positioned(
+          top: topPad + 12,
+          left: wide ? 22 : 14,
+          right: wide ? 22 : 14,
+          child: Center(child: _glassPill(wide)),
+        ),
+      ],
+    );
+  }
 
-  Widget _mobileHeader() => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-        child: Row(
-          children: [
-            MascotVariantMark(variantId: _b.mascotVariant, size: 42),
-            const SizedBox(width: 11),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('BotStudio', style: AppColors.heading(size: 18)),
-                  Text('${_b.name} · ${_b.botName} is awake',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          color: AppColors.muted, fontSize: 12)),
+  Widget _glassPill(bool wide) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 860),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(99),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(10, 8, 14, 8),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  AppColors.emeraldDeep.withValues(alpha: 0.88),
+                  const Color(0xFF0A4A3E).withValues(alpha: 0.82),
                 ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
+              borderRadius: BorderRadius.circular(99),
+              border: Border.all(
+                  color: AppColors.amberLight.withValues(alpha: 0.45)),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.emeraldDeep.withValues(alpha: 0.35),
+                  blurRadius: 28,
+                  offset: const Offset(0, 12),
+                ),
+              ],
             ),
-          ],
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                MascotVariantMark(variantId: _b.mascotVariant, size: 40),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        wide ? _items[_index].$1 : 'BotStudio',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style:
+                            AppColors.display(size: 16.5, color: Colors.white),
+                      ),
+                      Text(
+                        '${_b.name} · ${_b.botName} is awake',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            color: Color(0xFFBFE3D2), fontSize: 11.5),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(99),
+                    border:
+                        Border.all(color: Colors.white.withValues(alpha: 0.16)),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.cloud_done_rounded,
+                          color: AppColors.amberLight, size: 15),
+                      SizedBox(width: 5),
+                      Text('Autosaved',
+                          style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
-      );
+      ),
+    );
+  }
 
   Widget _mobileNav() => SafeArea(
         child: Container(

@@ -221,7 +221,7 @@ class _ManualScreenState extends State<ManualScreen> {
   Widget build(BuildContext context) {
     final urdu = _urdu;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 30),
+      padding: const EdgeInsets.fromLTRB(18, 104, 18, 30),
       children: [
         Center(
           child: ConstrainedBox(

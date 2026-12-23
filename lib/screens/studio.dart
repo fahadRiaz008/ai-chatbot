@@ -23,6 +23,7 @@ class StudioScreen extends StatefulWidget {
 class _StudioScreenState extends State<StudioScreen> {
   final _scroll = ScrollController();
   final _qaKey = GlobalKey();
+  final _sectionKeys = List.generate(6, (_) => GlobalKey());
   final Map<String, TextEditingController> _c = {};
 
   Business get b => widget.store.activeBusiness;
@@ -67,7 +68,7 @@ class _StudioScreenState extends State<StudioScreen> {
     final wide = MediaQuery.sizeOf(context).width >= 1100;
     final form = SingleChildScrollView(
       controller: _scroll,
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 90),
+      padding: const EdgeInsets.fromLTRB(18, 104, 18, 90),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -102,7 +103,7 @@ class _StudioScreenState extends State<StudioScreen> {
         SizedBox(
           width: 380,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(0, 18, 18, 18),
+            padding: const EdgeInsets.fromLTRB(0, 104, 18, 18),
             child: _PreviewPanel(store: widget.store, onFixAnswer: _goQa),
           ),
         ),
@@ -164,7 +165,33 @@ class _StudioScreenState extends State<StudioScreen> {
                         color: Colors.white, fontWeight: FontWeight.w700)),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 7,
+              runSpacing: 7,
+              children: [
+                for (var i = 0; i < _stepNames.length; i++)
+                  ActionChip(
+                    label: Text('${i + 1} ${_stepNames[i]}'),
+                    avatar: Icon(
+                      i == 5
+                          ? Icons.rocket_launch_rounded
+                          : Icons.circle_outlined,
+                      size: 14,
+                      color: AppColors.amberLight,
+                    ),
+                    backgroundColor: Colors.white.withValues(alpha: 0.10),
+                    side:
+                        BorderSide(color: Colors.white.withValues(alpha: 0.22)),
+                    labelStyle: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700),
+                    onPressed: () => _goSection(i + 1),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
             Row(
               children: [
                 const Icon(Icons.cloud_done_rounded,
@@ -199,66 +226,209 @@ class _StudioScreenState extends State<StudioScreen> {
         ),
       );
 
+  static const _stepNames = [
+    'Basics',
+    'Your Website',
+    'Q&A',
+    'Appearance',
+    'Test',
+    'Publish',
+  ];
+
+  void _goSection(int n) {
+    final ctx = _sectionKeys[n - 1].currentContext;
+    if (ctx != null) {
+      Scrollable.ensureVisible(ctx,
+          duration: const Duration(milliseconds: 550),
+          curve: Curves.easeOutCubic,
+          alignment: 0.02);
+    }
+  }
+
   Widget _section(int n, String title, String subtitle, Widget child,
           {Key? key}) =>
       Padding(
-        key: key,
+        key: _sectionKeys[n - 1],
         padding: const EdgeInsets.only(bottom: 16),
-        child: SectionCard(
-          title: '$n. $title',
-          subtitle: subtitle,
-          child: child,
+        child: ScrollReveal(
+          child: SectionCard(
+            title: 'Step $n of 6 · $title',
+            subtitle: subtitle,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                child,
+                if (n < 6) ...[
+                  const SizedBox(height: 14),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      if (n > 1)
+                        TextButton.icon(
+                          onPressed: () => _goSection(n - 1),
+                          icon: const Icon(Icons.arrow_back_rounded, size: 17),
+                          label: const Text('Back'),
+                        )
+                      else
+                        const SizedBox.shrink(),
+                      Flexible(
+                        child: FilledButton.icon(
+                          onPressed: () => _goSection(n + 1),
+                          icon: const Icon(Icons.arrow_downward_rounded,
+                              size: 17),
+                          label: Text('Next: ${_stepNames[n]}',
+                              maxLines: 1, overflow: TextOverflow.ellipsis),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.emerald,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 13),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      );
+
+  /// Optional fields stay collapsed so each step feels short.
+  Widget _optional(String title, List<Widget> children) => Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        decoration: BoxDecoration(
+          color: AppColors.cardSoft,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.stroke),
+        ),
+        child: ExpansionTile(
+          shape: const Border(),
+          collapsedShape: const Border(),
+          tilePadding: const EdgeInsets.symmetric(horizontal: 16),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+          leading: const Icon(Icons.tune_rounded,
+              color: AppColors.emerald, size: 19),
+          title: Text(title,
+              style:
+                  const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+          subtitle: const Text('Optional — skip if you like',
+              style: TextStyle(color: AppColors.muted, fontSize: 12)),
+          children: children,
         ),
       );
 
   Widget _field(
       String key, String label, String initial, void Function(String) onChanged,
-      {String? hint, int lines = 1, TextInputType? keyboard}) {
+      {String? hint,
+      String? helper,
+      String? Function(String)? check,
+      int lines = 1,
+      TextInputType? keyboard}) {
+    final value = _ctl(key, initial).text;
+    final note = check?.call(value);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: TextField(
-        controller: _ctl(key, initial),
-        maxLines: lines,
-        keyboardType: keyboard,
-        onChanged: (v) {
-          onChanged(v);
-          _save();
-          setState(() {});
-        },
-        decoration: InputDecoration(labelText: label, hintText: hint),
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label,
+              style:
+                  const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
+          if (helper != null) ...[
+            const SizedBox(height: 2),
+            Text(helper,
+                style: const TextStyle(
+                    color: AppColors.muted, fontSize: 12.5, height: 1.35)),
+          ],
+          const SizedBox(height: 7),
+          TextField(
+            controller: _ctl(key, initial),
+            maxLines: lines,
+            keyboardType: keyboard,
+            style: const TextStyle(fontSize: 16),
+            onChanged: (v) {
+              onChanged(v);
+              _save();
+              setState(() {});
+            },
+            decoration: InputDecoration(
+              hintText: hint,
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
+              suffixIcon: value.trim().isEmpty
+                  ? null
+                  : const Icon(Icons.check_circle_rounded,
+                      color: AppColors.mint, size: 19),
+            ),
+          ),
+          if (note != null) ...[
+            const SizedBox(height: 5),
+            Row(
+              children: [
+                const Icon(Icons.lightbulb_outline_rounded,
+                    size: 15, color: AppColors.amber),
+                const SizedBox(width: 5),
+                Expanded(
+                  child: Text(note,
+                      style: const TextStyle(
+                          color: AppColors.muted, fontSize: 12.5)),
+                ),
+              ],
+            ),
+          ],
+        ],
       ),
     );
   }
 
+  String? _emailCheck(String v) =>
+      v.trim().isEmpty || (v.contains('@') && v.contains('.'))
+          ? null
+          : 'This email looks incomplete — visitors will use it to reach you.';
+
+  String? _urlCheck(String v) => v.trim().isEmpty || v.trim().contains('.')
+      ? null
+      : 'Add the full address, like https://your-website.com';
+
+  String? _phoneCheck(String v) =>
+      v.trim().isEmpty || v.replaceAll(RegExp(r'[^0-9]'), '').length >= 10
+          ? null
+          : 'Enter the full number with country or area code.';
+
   Widget _basics() => Column(
         children: [
           _field('name', 'Website name', b.name, (v) => b.name = v,
+              helper: 'The name visitors see in the chat header.',
               hint: 'e.g. Bright Smile Dental, or Fahad Riaz Portfolio'),
-          _field('url', 'Website URL (optional)', b.websiteUrl,
-              (v) => b.websiteUrl = v,
-              hint: 'https://your-website.com', keyboard: TextInputType.url),
-          _field('about', 'What is this website about?', b.about,
-              (v) => b.about = v,
-              hint: 'One or two lines a visitor should know first.', lines: 2),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _field(
-                    'bot', 'Bot name', b.botName, (v) => b.botName = v,
-                    hint: 'e.g. Nova'),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _field(
-                    'owner', 'Your name', b.ownerName, (v) => b.ownerName = v),
-              ),
-            ],
-          ),
+          _field(
+              'about', 'What is this website about?', b.about, (v) => b.about = v,
+              helper:
+                  'One or two simple lines. The bot uses this to introduce you.',
+              hint:
+                  'e.g. We build mobile apps and websites for small businesses.',
+              lines: 2),
+          _field('bot', 'Bot name', b.botName, (v) => b.botName = v,
+              helper: 'Give your bot a friendly name. Nova is a good default.',
+              hint: 'e.g. Nova'),
           _field('welcome', 'Welcome message', s.welcomeText, (v) {
             s.welcomeText = v;
             b.greeting = v;
-          }, hint: 'Hello! How can I help you today?', lines: 2),
+          },
+              helper: 'The first message every visitor reads.',
+              hint: 'Hello! How can I help you today?',
+              lines: 2),
+          _optional('More details', [
+            _field(
+                'url', 'Website address', b.websiteUrl, (v) => b.websiteUrl = v,
+                helper: 'Where this bot will live.',
+                hint: 'https://your-website.com',
+                keyboard: TextInputType.url,
+                check: _urlCheck),
+            _field('owner', 'Your name', b.ownerName, (v) => b.ownerName = v,
+                hint: 'e.g. Fahad Riaz'),
+          ]),
         ],
       );
 
@@ -266,33 +436,34 @@ class _StudioScreenState extends State<StudioScreen> {
         children: [
           _field('info', 'Important information', b.importantInfo,
               (v) => b.importantInfo = v,
-              hint: 'Prices, services, offers — anything visitors must know.',
+              helper:
+                  'Prices, services or offers visitors must know. Short lines work best.',
+              hint: 'e.g. Consultation Rs 2,000 · Open Mon-Sat',
               lines: 3),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _field('email', 'Contact email', b.contactEmail,
-                    (v) => b.contactEmail = v,
-                    keyboard: TextInputType.emailAddress),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _field(
-                    'phone', 'Phone number', b.phone, (v) => b.phone = v,
-                    keyboard: TextInputType.phone),
-              ),
-            ],
-          ),
-          _field('whatsapp', 'WhatsApp number (leads come here)',
-              b.ownerWhatsapp, (v) => b.ownerWhatsapp = v,
-              hint: 'e.g. 0319 4432153 — visitor leads open in your WhatsApp',
-              keyboard: TextInputType.phone),
-          _field('loc', 'Location & opening hours', b.locationHours,
-              (v) => b.locationHours = v,
-              hint: 'e.g. Main Road, Lahore · Mon–Sat 9 AM – 8 PM', lines: 2),
-          _field('links', 'Useful links', b.links, (v) => b.links = v,
-              hint: 'One link per line: label and URL', lines: 2),
+          _field('email', 'Contact email', b.contactEmail,
+              (v) => b.contactEmail = v,
+              helper: 'Shown when a visitor wants to reach you directly.',
+              hint: 'e.g. hello@your-website.com',
+              keyboard: TextInputType.emailAddress,
+              check: _emailCheck),
+          _field('whatsapp', 'WhatsApp number', b.ownerWhatsapp,
+              (v) => b.ownerWhatsapp = v,
+              helper:
+                  'Visitor leads open in your WhatsApp with one tap. This is the fastest way to get customers.',
+              hint: 'e.g. 0319 4432153',
+              keyboard: TextInputType.phone,
+              check: _phoneCheck),
+          _optional('More contact details', [
+            _field('phone', 'Phone number', b.phone, (v) => b.phone = v,
+                keyboard: TextInputType.phone, check: _phoneCheck),
+            _field('loc', 'Location & opening hours', b.locationHours,
+                (v) => b.locationHours = v,
+                hint: 'e.g. Main Road, Lahore · Mon-Sat 9 AM - 8 PM', lines: 2),
+            _field('links', 'Useful links', b.links, (v) => b.links = v,
+                helper: 'One link per line, like: Prices https://...',
+                hint: 'Prices https://your-website.com/prices',
+                lines: 2),
+          ]),
         ],
       );
 
@@ -367,6 +538,8 @@ class _StudioScreenState extends State<StudioScreen> {
         const SizedBox(height: 16),
         _field('fallback', 'If the bot does not know the answer, say:',
             b.fallback, (v) => b.fallback = v,
+            helper:
+                'A friendly message is ready by default. Edit it only if you like.',
             lines: 2),
       ],
     );
@@ -414,40 +587,45 @@ class _StudioScreenState extends State<StudioScreen> {
               e.keywords = ChatBrain.tokenize('$v ${e.altPhrasings}');
               widget.store.updateKnowledge(e);
             }, hint: 'e.g. How much does it cost?'),
-            _field('alt-${e.id}', 'Other ways visitors may ask (optional)',
-                e.altPhrasings, (v) {
-              e.altPhrasings = v;
-              e.keywords = ChatBrain.tokenize('${e.question} $v');
-              widget.store.updateKnowledge(e);
-            }, hint: 'e.g. price, charges, rate'),
-            _field('a-${e.id}', 'Bot answer', e.answer, (v) {
-              e.answer = v;
-              widget.store.updateKnowledge(e);
-            },
-                hint: 'Write the exact reply your visitors should see.',
-                lines: 2),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: _field(
-                      'btn-${e.id}', 'Button label (optional)', e.buttonLabel,
-                      (v) {
-                    e.buttonLabel = v;
-                    widget.store.updateKnowledge(e);
-                  }, hint: 'e.g. See prices'),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _field(
-                      'url-${e.id}', 'Button link (optional)', e.buttonUrl,
-                      (v) {
-                    e.buttonUrl = v;
-                    widget.store.updateKnowledge(e);
-                  }, hint: 'https://…', keyboard: TextInputType.url),
-                ),
-              ],
-            ),
+            _optional('More ways to ask + button', [
+              _field(
+                  'alt-${e.id}', 'Other ways visitors may ask', e.altPhrasings,
+                  (v) {
+                e.altPhrasings = v;
+                e.keywords = ChatBrain.tokenize('${e.question} $v');
+                widget.store.updateKnowledge(e);
+              },
+                  helper: 'Extra words that should match this answer.',
+                  hint: 'e.g. price, charges, rate'),
+              _field('a-${e.id}', 'Bot answer', e.answer, (v) {
+                e.answer = v;
+                widget.store.updateKnowledge(e);
+              },
+                  hint: 'Write the exact reply your visitors should see.',
+                  lines: 2),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: _field(
+                        'btn-${e.id}', 'Button label (optional)', e.buttonLabel,
+                        (v) {
+                      e.buttonLabel = v;
+                      widget.store.updateKnowledge(e);
+                    }, hint: 'e.g. See prices'),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _field(
+                        'url-${e.id}', 'Button link (optional)', e.buttonUrl,
+                        (v) {
+                      e.buttonUrl = v;
+                      widget.store.updateKnowledge(e);
+                    }, hint: 'https://…', keyboard: TextInputType.url),
+                  ),
+                ],
+              ),
+            ]),
           ],
         ),
       );
@@ -565,20 +743,23 @@ class _StudioScreenState extends State<StudioScreen> {
             },
           ),
           const SizedBox(height: 16),
-          _field(
-              'quick',
-              'Quick questions (one per line, up to 4)',
-              b.suggestedQuestions.join('\n'),
-              (v) => b.suggestedQuestions = v
-                  .split('\n')
-                  .map((e) => e.trim())
-                  .where((e) => e.isNotEmpty)
-                  .take(4)
-                  .toList(),
-              lines: 4),
-          _field('label', 'Bubble label', s.launcherLabel,
-              (v) => s.launcherLabel = v,
-              hint: 'e.g. Chat with us'),
+          _optional('Quick questions & bubble label', [
+            _field(
+                'quick',
+                'Quick questions (one per line, up to 4)',
+                b.suggestedQuestions.join('\n'),
+                (v) => b.suggestedQuestions = v
+                    .split('\n')
+                    .map((e) => e.trim())
+                    .where((e) => e.isNotEmpty)
+                    .take(4)
+                    .toList(),
+                lines: 4),
+            _field('label', 'Bubble label', s.launcherLabel,
+                (v) => s.launcherLabel = v,
+                helper: 'Text shown when a visitor hovers the mascot.',
+                hint: 'e.g. Chat with us'),
+          ]),
         ],
       );
 
