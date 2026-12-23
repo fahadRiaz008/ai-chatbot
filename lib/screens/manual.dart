@@ -137,7 +137,7 @@ const _sections = <_Section>[
     titleEn: '4. Appearance',
     titleUr: '۴۔ شکل و صورت',
     introEn:
-        'Choose one of 6 mascots, a colour, the bubble position and quick questions.',
+        'Choose one of 6 assistant mascots (Sweet Bubble, Helmet Companion, Glass Orb, Bot Friend, Star Comet, Headphones Bubble), a colour, the bubble position and quick questions. The mascot you pick is exactly what visitors see on your website.',
     introUr:
         '۶ ماسکوٹس میں سے ایک چنیں، رنگ، ببل کی جگہ اور تیار سوال مقرر کریں۔',
     stepsEn: [
@@ -153,7 +153,7 @@ const _sections = <_Section>[
       'ببل کا نام مقرر کریں، مثلاً "ہم سے بات کریں"۔',
     ],
     exampleEn:
-        'Example: Emerald Sweet mascot, emerald colour, bottom right — the classic BotStudio look.',
+        'Example: Sweet Bubble mascot, emerald colour, bottom right — or Helmet Companion, Glass Orb, Bot Friend, Star Comet, Headphones Bubble.',
     exampleUr:
         'مثال: زمردی ماسکوٹ، زمردی رنگ، نیچے دائیں — بوٹ اسٹوڈیو کی پہچان والی شکل۔',
     go: 0,

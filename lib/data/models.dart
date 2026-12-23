@@ -25,7 +25,7 @@ class Business {
     this.ownerName = 'Fahad',
     this.ownerWhatsapp = '',
     this.customTypeName = '',
-    this.mascotVariant = 'emerald',
+    this.mascotVariant = 'bubble',
     this.colorValue = 0xFF0B5D4E,
     this.websiteUrl = '',
     this.about = '',
@@ -264,9 +264,11 @@ class Conversation {
       messages.isEmpty ? '' : messages.last.text.replaceAll('\n', ' ');
 }
 
-/// Selectable mascot variants — user picks freely in the form.
-/// [body] gradient + [bg] tile colours drive the drawn Flutter mascot;
-/// widget.js mirrors the same palette as an SVG bubble.
+/// Distinct mascot characters — user picks freely in the form.
+/// Each is an original drawn character (not just a colour): the app
+/// paints it on canvas and widget.js mirrors it as SVG on websites.
+/// Old colour-variant ids still map to a character so saved bots
+/// and already-pasted snippets keep working.
 class MascotVariant {
   const MascotVariant(this.id, this.label, this.body, this.bg, this.accent);
   final String id;
@@ -279,23 +281,46 @@ class MascotVariant {
 abstract final class MascotVariants {
   static const all = <MascotVariant>[
     MascotVariant(
-        'emerald',
-        'Emerald Sweet',
+        'bubble',
+        'Sweet Bubble',
         [0xFF17B98A, 0xFF0B7A5C, 0xFF075E47],
         [0xFF0A4A3E, 0xFF06332B],
         0xFFF2B134),
-    MascotVariant('amber', 'Amber Friend', [0xFFF6C453, 0xFFE39A1C, 0xFFB45309],
-        [0xFF4A2E06, 0xFF2E1D04], 0xFF0B5D4E),
-    MascotVariant('teal', 'Teal Wave', [0xFF2BB3C0, 0xFF0E7C86, 0xFF0A5A66],
-        [0xFF083F4A, 0xFF052E38], 0xFFF2B134),
-    MascotVariant('coral', 'Coral Glow', [0xFFF08A6B, 0xFFE15A3C, 0xFFB23A24],
-        [0xFF4A1E12, 0xFF2E120A], 0xFFF6C453),
-    MascotVariant('violet', 'Violet Star', [0xFF9B7EDE, 0xFF7C5CBF, 0xFF5B4396],
-        [0xFF37265E, 0xFF261A45], 0xFFF2B134),
-    MascotVariant('mono', 'Mono Minimal', [0xFF9AA5A1, 0xFF5A6660, 0xFF39423E],
-        [0xFF1E2422, 0xFF121614], 0xFFF2B134),
+    MascotVariant(
+        'helmet',
+        'Helmet Companion',
+        [0xFF2BB3C0, 0xFF0E7C86, 0xFF0A5A66],
+        [0xFF083F4A, 0xFF052E38],
+        0xFFF2B134),
+    MascotVariant('orb', 'Glass Orb', [0xFFF6A57A, 0xFFE9764A, 0xFFC6532E],
+        [0xFF4A2412, 0xFF2E150A], 0xFFFFC7D1),
+    MascotVariant(
+        'botfriend',
+        'Bot Friend',
+        [0xFFF6C453, 0xFFE39A1C, 0xFFB45309],
+        [0xFF4A2E06, 0xFF2E1D04],
+        0xFFFFFFFF),
+    MascotVariant('comet', 'Star Comet', [0xFFFFFFFF, 0xFFF3EEE2, 0xFFE2DAC8],
+        [0xFF1E2422, 0xFF121614], 0xFF17B98A),
+    MascotVariant(
+        'headphones',
+        'Headphones Bubble',
+        [0xFF9B7EDE, 0xFF7C5CBF, 0xFF5B4396],
+        [0xFF37265E, 0xFF261A45],
+        0xFF7CF2D3),
   ];
 
+  static const _legacy = {
+    'emerald': 'bubble',
+    'teal': 'helmet',
+    'coral': 'orb',
+    'amber': 'botfriend',
+    'mono': 'comet',
+    'violet': 'headphones',
+  };
+
+  static String normalize(String id) => _legacy[id] ?? id;
+
   static MascotVariant byId(String id) =>
-      all.firstWhere((v) => v.id == id, orElse: () => all.first);
+      all.firstWhere((v) => v.id == normalize(id), orElse: () => all.first);
 }

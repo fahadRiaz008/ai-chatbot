@@ -1514,14 +1514,6 @@ class _MascotVariantMarkState extends State<MascotVariantMark>
     super.dispose();
   }
 
-  MascotAccessory get _accessory => switch (widget.variantId) {
-        'amber' => MascotAccessory.bag,
-        'teal' => MascotAccessory.cross,
-        'coral' => MascotAccessory.cloche,
-        'violet' => MascotAccessory.cap,
-        _ => MascotAccessory.none,
-      };
-
   @override
   Widget build(BuildContext context) {
     final v = MascotVariants.byId(widget.variantId);
@@ -1555,14 +1547,264 @@ class _MascotVariantMarkState extends State<MascotVariantMark>
           animation: _c,
           builder: (context, _) => CustomPaint(
             size: Size(size, size),
-            painter: _MascotPainter(
+            painter: _CharacterPainter(
+              id: MascotVariants.normalize(widget.variantId),
               t: widget.still ? 0.25 : _c.value,
-              accessory: _accessory,
-              bodyColors: [for (final c in v.body) Color(c)],
+              body: [for (final c in v.body) Color(c)],
+              accent: Color(v.accent),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Six distinct assistant characters, drawn on canvas. widget.js
+/// mirrors the same silhouettes as SVG on customer websites.
+class _CharacterPainter extends CustomPainter {
+  _CharacterPainter(
+      {required this.id,
+      required this.t,
+      required this.body,
+      required this.accent});
+  final String id;
+  final double t;
+  final List<Color> body;
+  final Color accent;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 100, size.height / 100);
+    final blink = (t % 1) > 0.93 ? 0.15 : 1.0;
+    Paint fill(Color c) => Paint()..color = c;
+    Paint bodyPaint() => Paint()
+      ..shader = LinearGradient(
+              colors: body,
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight)
+          .createShader(const Rect.fromLTWH(8, 8, 84, 84));
+    void eyes(double y,
+        {double gap = 13, Color c = const Color(0xFF12211C), double r = 6}) {
+      for (final dx in [-gap, gap]) {
+        canvas.drawOval(
+            Rect.fromCenter(
+                center: Offset(50 + dx, y),
+                width: r * 2,
+                height: r * 2 * blink),
+            fill(c));
+        if (blink > 0.5) {
+          canvas.drawCircle(Offset(52 + dx, y - 2.5), 2.1, fill(Colors.white));
+        }
+      }
+    }
+
+    void blush(double y, {double gap = 24}) {
+      for (final dx in [-gap, gap]) {
+        canvas.drawOval(
+            Rect.fromCenter(center: Offset(50 + dx, y), width: 11, height: 6),
+            fill(const Color(0xBFF096AA)));
+      }
+    }
+
+    void smile(double y, {Color c = const Color(0xFF12211C)}) {
+      canvas.drawArc(
+          Rect.fromCenter(center: Offset(50, y - 3), width: 17, height: 13),
+          0.25,
+          2.65,
+          false,
+          Paint()
+            ..color = c
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 3
+            ..strokeCap = StrokeCap.round);
+    }
+
+    void shine(double x, double y, double w) => canvas.drawOval(
+        Rect.fromCenter(center: Offset(x, y), width: w, height: w * 0.42),
+        fill(Colors.white.withValues(alpha: 0.38)));
+
+    switch (id) {
+      case 'helmet':
+        // Hooded companion: rounded helmet shell, cream face, visor swoop.
+        canvas.drawCircle(const Offset(50, 52), 38, bodyPaint());
+        canvas.drawArc(const Rect.fromLTWH(12, 14, 76, 76), math.pi, math.pi,
+            true, fill(accent.withValues(alpha: 0.9)));
+        canvas.drawOval(
+            Rect.fromCenter(
+                center: const Offset(50, 56), width: 56, height: 50),
+            fill(const Color(0xFFFFF1DC)));
+        final hair = Path()
+          ..moveTo(24, 48)
+          ..quadraticBezierTo(34, 28, 52, 34)
+          ..quadraticBezierTo(70, 28, 76, 48)
+          ..quadraticBezierTo(62, 38, 50, 42)
+          ..quadraticBezierTo(36, 38, 24, 48)
+          ..close();
+        canvas.drawPath(hair, fill(const Color(0xFF20302B)));
+        eyes(58, gap: 11, r: 5);
+        blush(67, gap: 19);
+        smile(66);
+        canvas.drawCircle(const Offset(50, 15), 5, fill(accent));
+        shine(32, 30, 20);
+      case 'orb':
+        // Glass orb assistant: translucent sphere, orbit ring, inner face.
+        canvas.drawCircle(
+            const Offset(50, 50), 36, fill(body[1].withValues(alpha: 0.55)));
+        canvas.drawCircle(
+            const Offset(50, 50),
+            36,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 2.5
+              ..color = Colors.white.withValues(alpha: 0.75));
+        canvas.save();
+        canvas.translate(50, 52);
+        canvas.rotate(-0.32);
+        canvas.drawOval(
+            Rect.fromCenter(center: Offset.zero, width: 96, height: 30),
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 4
+              ..color = accent);
+        canvas.restore();
+        canvas.drawCircle(const Offset(88, 34), 5.5, fill(accent));
+        eyes(48, gap: 12, c: Colors.white, r: 5.5);
+        blush(58, gap: 21);
+        smile(58, c: Colors.white);
+        shine(34, 30, 26);
+      case 'botfriend':
+        // Rounded bot friend: soft squircle head, ear knobs, screen face.
+        for (final x in [13.0, 87.0]) {
+          canvas.drawRRect(
+              RRect.fromRectAndRadius(
+                  Rect.fromCenter(center: Offset(x, 54), width: 11, height: 22),
+                  const Radius.circular(6)),
+              fill(accent));
+        }
+        canvas.drawLine(
+            const Offset(50, 20),
+            const Offset(50, 9),
+            Paint()
+              ..color = body[1]
+              ..strokeWidth = 4
+              ..strokeCap = StrokeCap.round);
+        canvas.drawCircle(const Offset(50, 8), 5, fill(accent));
+        canvas.drawRRect(
+            RRect.fromRectAndRadius(
+                const Rect.fromLTWH(16, 20, 68, 64), const Radius.circular(24)),
+            bodyPaint());
+        canvas.drawRRect(
+            RRect.fromRectAndRadius(
+                const Rect.fromLTWH(25, 31, 50, 42), const Radius.circular(18)),
+            fill(const Color(0xFF10231E)));
+        eyes(48, gap: 11, c: const Color(0xFF7CF2D3), r: 5);
+        smile(60, c: const Color(0xFF7CF2D3));
+        shine(36, 28, 22);
+      case 'comet':
+        // Star comet assistant: five-point star, trailing swoosh.
+        final trail = Path()
+          ..moveTo(58, 74)
+          ..quadraticBezierTo(38, 92, 12, 90)
+          ..quadraticBezierTo(34, 80, 44, 66)
+          ..close();
+        canvas.drawPath(trail, fill(accent.withValues(alpha: 0.85)));
+        final star = Path();
+        for (var i = 0; i < 10; i++) {
+          final r = i.isEven ? 40.0 : 19.0;
+          final a = -math.pi / 2 + i * math.pi / 5;
+          final pt = Offset(52 + r * math.cos(a), 48 + r * math.sin(a));
+          i == 0 ? star.moveTo(pt.dx, pt.dy) : star.lineTo(pt.dx, pt.dy);
+        }
+        star.close();
+        canvas.drawPath(star, bodyPaint());
+        eyes(47, gap: 10, r: 5);
+        blush(56, gap: 17);
+        smile(56);
+        shine(40, 30, 18);
+      case 'headphones':
+        // Speech bubble with headphones + mic.
+        final bubble = Path()
+          ..moveTo(18, 34)
+          ..quadraticBezierTo(18, 18, 36, 18)
+          ..lineTo(64, 18)
+          ..quadraticBezierTo(82, 18, 82, 34)
+          ..lineTo(82, 56)
+          ..quadraticBezierTo(82, 72, 64, 72)
+          ..lineTo(56, 72)
+          ..lineTo(43, 88)
+          ..quadraticBezierTo(40, 91, 39, 86)
+          ..lineTo(38, 72)
+          ..lineTo(36, 72)
+          ..quadraticBezierTo(18, 72, 18, 56)
+          ..close();
+        canvas.drawPath(bubble, bodyPaint());
+        canvas.drawArc(
+            const Rect.fromLTWH(14, 8, 72, 62),
+            math.pi,
+            math.pi,
+            false,
+            Paint()
+              ..color = const Color(0xFF20302B)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 7
+              ..strokeCap = StrokeCap.round);
+        for (final x in [14.0, 86.0]) {
+          canvas.drawRRect(
+              RRect.fromRectAndRadius(
+                  Rect.fromCenter(center: Offset(x, 46), width: 14, height: 26),
+                  const Radius.circular(7)),
+              fill(accent));
+        }
+        canvas.drawArc(
+            const Rect.fromLTWH(56, 52, 34, 30),
+            0.2,
+            1.5,
+            false,
+            Paint()
+              ..color = const Color(0xFF20302B)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 4
+              ..strokeCap = StrokeCap.round);
+        canvas.drawCircle(const Offset(60, 79), 4.5, fill(accent));
+        eyes(44, gap: 12);
+        blush(54, gap: 22);
+        smile(54);
+        shine(35, 27, 22);
+      default: // Sweet Bubble
+        canvas.drawLine(
+            const Offset(50, 17),
+            const Offset(50, 7),
+            Paint()
+              ..color = body[1]
+              ..strokeWidth = 3.5
+              ..strokeCap = StrokeCap.round);
+        canvas.drawCircle(const Offset(50, 6), 4.5, fill(accent));
+        final bubble = Path()
+          ..moveTo(14, 32)
+          ..quadraticBezierTo(14, 16, 32, 16)
+          ..lineTo(68, 16)
+          ..quadraticBezierTo(86, 16, 86, 32)
+          ..lineTo(86, 57)
+          ..quadraticBezierTo(86, 73, 68, 73)
+          ..lineTo(58, 73)
+          ..lineTo(45, 89)
+          ..quadraticBezierTo(42, 92, 41, 87)
+          ..lineTo(40, 73)
+          ..lineTo(32, 73)
+          ..quadraticBezierTo(14, 73, 14, 57)
+          ..close();
+        canvas.drawPath(bubble, bodyPaint());
+        eyes(44, gap: 13, r: 6.5);
+        blush(55, gap: 23);
+        smile(55);
+        shine(34, 27, 26);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_CharacterPainter old) =>
+      old.id != id || old.t != t || old.body != body || old.accent != accent;
 }

@@ -62,31 +62,90 @@
       '. Ask me anything.';
   }
 
-  var MASCOT_VARIANTS = {
-    emerald: ['#17b98a', '#0b7a5c', '#075e47', '#f2b134'],
-    amber: ['#f6c453', '#e39a1c', '#b45309', '#0b5d4e'],
-    teal: ['#2bb3c0', '#0e7c86', '#0a5a66', '#f2b134'],
-    coral: ['#f08a6b', '#e15a3c', '#b23a24', '#f6c453'],
-    violet: ['#9b7ede', '#7c5cbf', '#5b4396', '#f2b134'],
-    mono: ['#9aa5a1', '#5a6660', '#39423e', '#f2b134']
+  // Six distinct assistant characters (original designs), mirrored
+  // from the BotStudio form preview. Old colour ids still map.
+  var MASCOT_ALIAS = { emerald: 'bubble', teal: 'helmet', coral: 'orb',
+    amber: 'botfriend', mono: 'comet', violet: 'headphones' };
+  var mascotId = String(packed.mascot || d.mascot || cfg.mascot || 'bubble').toLowerCase();
+  mascotId = MASCOT_ALIAS[mascotId] || mascotId;
+  function eyes(y, gap, c, r) {
+    c = c || '#12211c'; r = r || 6;
+    return '<circle cx="' + (50 - gap) + '" cy="' + y + '" r="' + r + '" fill="' + c + '"/>' +
+      '<circle cx="' + (50 + gap) + '" cy="' + y + '" r="' + r + '" fill="' + c + '"/>' +
+      '<circle cx="' + (52.5 - gap) + '" cy="' + (y - 2.5) + '" r="2.1" fill="#fff"/>' +
+      '<circle cx="' + (52.5 + gap) + '" cy="' + (y - 2.5) + '" r="2.1" fill="#fff"/>';
+  }
+  function blush(y, gap) {
+    return '<ellipse cx="' + (50 - gap) + '" cy="' + y + '" rx="5.5" ry="3" fill="rgba(255,150,170,.75)"/>' +
+      '<ellipse cx="' + (50 + gap) + '" cy="' + y + '" rx="5.5" ry="3" fill="rgba(255,150,170,.75)"/>';
+  }
+  function smile(y, c) {
+    return '<path d="M42 ' + y + ' Q50 ' + (y + 7) + ' 58 ' + y + '" fill="none" stroke="' +
+      (c || '#12211c') + '" stroke-width="3" stroke-linecap="round"/>';
+  }
+  function grad(id, c1, c2, c3) {
+    return '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="' + c1 + '"/><stop offset=".55" stop-color="' + c2 +
+      '"/><stop offset="1" stop-color="' + c3 + '"/></linearGradient></defs>';
+  }
+  var MASCOTS = {
+    bubble: function () {
+      return grad('bsg', '#17b98a', '#0b7a5c', '#075e47') +
+        '<line x1="50" y1="17" x2="50" y2="7" stroke="#0b7a5c" stroke-width="3.5" stroke-linecap="round"/>' +
+        '<circle cx="50" cy="6" r="4.5" fill="#f2b134"/>' +
+        '<path d="M14 32 Q14 16 32 16 L68 16 Q86 16 86 32 L86 57 Q86 73 68 73 L58 73 L45 89 Q42 92 41 87 L40 73 L32 73 Q14 73 14 57 Z" fill="url(#bsg)"/>' +
+        '<ellipse cx="34" cy="27" rx="13" ry="5.5" fill="rgba(255,255,255,.35)"/>' +
+        eyes(44, 13, '#12211c', 6.5) + blush(55, 23) + smile(55);
+    },
+    helmet: function () {
+      return grad('bsg', '#2bb3c0', '#0e7c86', '#0a5a66') +
+        '<circle cx="50" cy="52" r="38" fill="url(#bsg)"/>' +
+        '<path d="M12 52 A38 38 0 0 1 88 52 L76 52 A26 26 0 0 0 24 52 Z" fill="#f2b134" opacity=".92"/>' +
+        '<ellipse cx="50" cy="56" rx="28" ry="25" fill="#fff1dc"/>' +
+        '<path d="M24 48 Q34 28 52 34 Q70 28 76 48 Q62 38 50 42 Q36 38 24 48 Z" fill="#20302b"/>' +
+        '<circle cx="50" cy="15" r="5" fill="#f2b134"/>' +
+        eyes(58, 11, '#12211c', 5) + blush(67, 19) + smile(66);
+    },
+    orb: function () {
+      return grad('bsg', '#f6a57a', '#e9764a', '#c6532e') +
+        '<circle cx="50" cy="50" r="36" fill="url(#bsg)" opacity=".62"/>' +
+        '<circle cx="50" cy="50" r="36" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="2.5"/>' +
+        '<ellipse cx="50" cy="52" rx="48" ry="15" fill="none" stroke="#ffc7d1" stroke-width="4" transform="rotate(-18 50 52)"/>' +
+        '<circle cx="88" cy="34" r="5.5" fill="#ffc7d1"/>' +
+        '<ellipse cx="34" cy="30" rx="13" ry="5.5" fill="rgba(255,255,255,.45)"/>' +
+        eyes(48, 12, '#ffffff', 5.5) + blush(58, 21) + smile(58, '#ffffff');
+    },
+    botfriend: function () {
+      return grad('bsg', '#f6c453', '#e39a1c', '#b45309') +
+        '<rect x="7" y="43" width="11" height="22" rx="6" fill="#0b5d4e"/>' +
+        '<rect x="82" y="43" width="11" height="22" rx="6" fill="#0b5d4e"/>' +
+        '<line x1="50" y1="20" x2="50" y2="9" stroke="#e39a1c" stroke-width="4" stroke-linecap="round"/>' +
+        '<circle cx="50" cy="8" r="5" fill="#0b5d4e"/>' +
+        '<rect x="16" y="20" width="68" height="64" rx="24" fill="url(#bsg)"/>' +
+        '<rect x="25" y="31" width="50" height="42" rx="18" fill="#10231e"/>' +
+        eyes(48, 11, '#7cf2d3', 5) + smile(60, '#7cf2d3');
+    },
+    comet: function () {
+      return grad('bsg', '#ffffff', '#f3eee2', '#e2dac8') +
+        '<path d="M58 74 Q38 92 12 90 Q34 80 44 66 Z" fill="#17b98a" opacity=".9"/>' +
+        '<path d="M52 8 L62 34 L90 35 L68 52 L76 80 L52 64 L28 80 L36 52 L14 35 L42 34 Z" fill="url(#bsg)" stroke="#f2b134" stroke-width="2.5" stroke-linejoin="round"/>' +
+        eyes(47, 10, '#12211c', 5) + blush(56, 17) + smile(56);
+    },
+    headphones: function () {
+      return grad('bsg', '#9b7ede', '#7c5cbf', '#5b4396') +
+        '<path d="M18 34 Q18 18 36 18 L64 18 Q82 18 82 34 L82 56 Q82 72 64 72 L56 72 L43 88 Q40 91 39 86 L38 72 L36 72 Q18 72 18 56 Z" fill="url(#bsg)"/>' +
+        '<path d="M14 46 A36 36 0 0 1 86 46" fill="none" stroke="#20302b" stroke-width="7" stroke-linecap="round"/>' +
+        '<rect x="7" y="33" width="14" height="26" rx="7" fill="#7cf2d3"/>' +
+        '<rect x="79" y="33" width="14" height="26" rx="7" fill="#7cf2d3"/>' +
+        '<path d="M86 58 Q84 78 64 80" fill="none" stroke="#20302b" stroke-width="4" stroke-linecap="round"/>' +
+        '<circle cx="60" cy="80" r="4.5" fill="#7cf2d3"/>' +
+        eyes(44, 12, '#12211c', 6) + blush(54, 22) + smile(54);
+    }
   };
-  var mascotId = String(packed.mascot || d.mascot || cfg.mascot || 'emerald').toLowerCase();
-  var mv = MASCOT_VARIANTS[mascotId] || MASCOT_VARIANTS.emerald;
   function mascotSvg() {
+    var draw = MASCOTS[mascotId] || MASCOTS.bubble;
     return '<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">' +
-      '<defs><linearGradient id="bsg" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0" stop-color="' + mv[0] + '"/>' +
-      '<stop offset=".55" stop-color="' + mv[1] + '"/>' +
-      '<stop offset="1" stop-color="' + mv[2] + '"/></linearGradient></defs>' +
-      '<line x1="50" y1="16" x2="50" y2="6" stroke="' + mv[1] + '" stroke-width="3.5" stroke-linecap="round"/>' +
-      '<circle cx="50" cy="5" r="4.5" fill="' + mv[3] + '"/>' +
-      '<path d="M14 30 Q14 16 30 16 L70 16 Q86 16 86 30 L86 58 Q86 72 70 72 L58 72 L46 88 Q43 91 42 86 L41 72 L30 72 Q14 72 14 58 Z" fill="url(#bsg)"/>' +
-      '<ellipse cx="34" cy="27" rx="13" ry="6" fill="rgba(255,255,255,.35)"/>' +
-      '<circle cx="37" cy="44" r="6.5" fill="#12211c"/><circle cx="63" cy="44" r="6.5" fill="#12211c"/>' +
-      '<circle cx="39.5" cy="41.5" r="2.2" fill="#fff"/><circle cx="65.5" cy="41.5" r="2.2" fill="#fff"/>' +
-      '<ellipse cx="27" cy="55" rx="5" ry="3" fill="rgba(255,150,170,.75)"/>' +
-      '<ellipse cx="73" cy="55" rx="5" ry="3" fill="rgba(255,150,170,.75)"/>' +
-      '<path d="M42 56 Q50 63 58 56" fill="none" stroke="#12211c" stroke-width="3" stroke-linecap="round"/></svg>';
+      draw() + '</svg>';
   }
   var side = position + ':18px';
   var css =

@@ -95,7 +95,39 @@ class _StudioScreenState extends State<StudioScreen> {
         ],
       ),
     );
-    if (!wide) return form;
+    if (!wide) {
+      return Stack(
+        children: [
+          form,
+          Positioned(
+            right: 16,
+            bottom: 18,
+            child: FilledButton.icon(
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                backgroundColor: Colors.transparent,
+                builder: (_) => Padding(
+                  padding: const EdgeInsets.all(14),
+                  child:
+                      _PreviewPanel(store: widget.store, onFixAnswer: _goQa),
+                ),
+              ),
+              icon: MascotVariantMark(variantId: b.mascotVariant, size: 26),
+              label: const Text('Live preview'),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.emeraldDeep,
+                foregroundColor: Colors.white,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                shadowColor: AppColors.emeraldDeep,
+                elevation: 8,
+              ),
+            ),
+          ),
+        ],
+      );
+    }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -646,6 +678,10 @@ class _StudioScreenState extends State<StudioScreen> {
         children: [
           const Text('Choose your mascot',
               style: TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 3),
+          const Text(
+              'Six assistant characters. The one you pick is exactly what visitors see on your website.',
+              style: TextStyle(color: AppColors.muted, fontSize: 12.5)),
           const SizedBox(height: 10),
           Wrap(
             spacing: 12,
@@ -666,21 +702,23 @@ class _StudioScreenState extends State<StudioScreen> {
                       color: AppColors.card,
                       borderRadius: BorderRadius.circular(18),
                       border: Border.all(
-                        color: b.mascotVariant == v.id
+                        color: MascotVariants.normalize(b.mascotVariant) == v.id
                             ? AppColors.amber
                             : AppColors.stroke,
-                        width: b.mascotVariant == v.id ? 2.4 : 1,
+                        width: MascotVariants.normalize(b.mascotVariant) == v.id
+                            ? 2.4
+                            : 1,
                       ),
                     ),
                     child: Column(
                       children: [
-                        MascotVariantMark(variantId: v.id, size: 56),
+                        MascotVariantMark(variantId: v.id, size: 64),
                         const SizedBox(height: 7),
                         Text(v.label,
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                                 fontSize: 12, fontWeight: FontWeight.w700)),
-                        if (b.mascotVariant == v.id)
+                        if (MascotVariants.normalize(b.mascotVariant) == v.id)
                           const Icon(Icons.check_circle_rounded,
                               color: AppColors.amber, size: 17),
                       ],
@@ -1133,12 +1171,25 @@ class _PreviewPanelState extends State<_PreviewPanel> {
 
   @override
   Widget build(BuildContext context) {
+    // Rebuild on every store change: typing or selecting any field
+    // updates this preview instantly, with no save or refresh.
+    return ListenableBuilder(
+      listenable: widget.store,
+      builder: (context, _) => _panel(),
+    );
+  }
+
+  Widget _panel() {
     final s = widget.store.widgetSettingsFor(b.id);
+    final accent = Color(s.accentColorValue);
     return Container(
-      constraints: const BoxConstraints(maxHeight: 680),
+      constraints: const BoxConstraints(maxHeight: 720),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF0A4A3E), Color(0xFF052E27)],
+        gradient: LinearGradient(
+          colors: [
+            Color.lerp(accent, const Color(0xFF052E27), 0.35)!,
+            const Color(0xFF052E27),
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -1234,6 +1285,43 @@ class _PreviewPanelState extends State<_PreviewPanel> {
                   ),
                   child: const Icon(Icons.send_rounded, size: 18),
                 ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+            child: Row(
+              children: [
+                if (s.position == WidgetPosition.left) ...[
+                  MascotVariantMark(variantId: b.mascotVariant, size: 30),
+                  const SizedBox(width: 7),
+                  Flexible(
+                    child: Text(s.launcherLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            color: Color(0xFFBFE3D2), fontSize: 11.5)),
+                  ),
+                ],
+                const Spacer(),
+                Text(
+                    s.position == WidgetPosition.left
+                        ? 'Bubble: bottom left'
+                        : 'Bubble: bottom right',
+                    style: const TextStyle(
+                        color: Color(0xFFBFE3D2), fontSize: 11.5)),
+                if (s.position == WidgetPosition.right) ...[
+                  const SizedBox(width: 7),
+                  Flexible(
+                    child: Text(s.launcherLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            color: Color(0xFFBFE3D2), fontSize: 11.5)),
+                  ),
+                  const SizedBox(width: 7),
+                  MascotVariantMark(variantId: b.mascotVariant, size: 30),
+                ],
               ],
             ),
           ),
