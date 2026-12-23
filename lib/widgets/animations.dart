@@ -223,11 +223,26 @@ class _BotMarkState extends State<BotMark> with SingleTickerProviderStateMixin {
             ),
           ],
         ),
-        child: AnimatedBuilder(
-          animation: _c,
-          builder: (context, _) => CustomPaint(
-            size: Size(size, size),
-            painter: _MascotPainter(t: widget.still ? 0.25 : _c.value),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(size * 0.30),
+          child: Image.network(
+            'https://fahad-ai-chatbot.web.app/icons/Icon-512.png',
+            width: size,
+            height: size,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => CustomPaint(
+              size: Size(size, size),
+              painter: _CharacterPainter(
+                id: 'bubble',
+                t: 0.25,
+                body: const [
+                  Color(0xFF17B98A),
+                  Color(0xFF0B7A5C),
+                  Color(0xFF075E47)
+                ],
+                accent: const Color(0xFFF2B134),
+              ),
+            ),
           ),
         ),
       ),
@@ -1543,18 +1558,37 @@ class _MascotVariantMarkState extends State<MascotVariantMark>
             ),
           ],
         ),
-        child: AnimatedBuilder(
-          animation: _c,
-          builder: (context, _) => CustomPaint(
-            size: Size(size, size),
-            painter: _CharacterPainter(
-              id: MascotVariants.normalize(widget.variantId),
-              t: widget.still ? 0.25 : _c.value,
-              body: [for (final c in v.body) Color(c)],
-              accent: Color(v.accent),
-            ),
-          ),
-        ),
+        child: MascotVariants.normalize(widget.variantId) == 'bubble'
+            ? ClipRRect(
+                borderRadius: BorderRadius.circular(size * 0.30),
+                child: Image.network(
+                  'https://fahad-ai-chatbot.web.app/icons/Icon-512.png',
+                  width: size,
+                  height: size,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => CustomPaint(
+                    size: Size(size, size),
+                    painter: _CharacterPainter(
+                      id: 'bubble',
+                      t: 0.25,
+                      body: [for (final c in v.body) Color(c)],
+                      accent: Color(v.accent),
+                    ),
+                  ),
+                ),
+              )
+            : AnimatedBuilder(
+                animation: _c,
+                builder: (context, _) => CustomPaint(
+                  size: Size(size, size),
+                  painter: _CharacterPainter(
+                    id: MascotVariants.normalize(widget.variantId),
+                    t: widget.still ? 0.25 : _c.value,
+                    body: [for (final c in v.body) Color(c)],
+                    accent: Color(v.accent),
+                  ),
+                ),
+              ),
       ),
     );
   }

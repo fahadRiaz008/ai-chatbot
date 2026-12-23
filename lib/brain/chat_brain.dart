@@ -136,37 +136,237 @@ class ChatBrain implements ChatResponder {
     'know',
     'sir',
     'madam',
+    'kya',
+    'kaise',
+    'kesy',
+    'mujhe',
+    'mujhy',
+    'aap',
+    'ap',
+    'ka',
+    'ki',
+    'ke',
+    'ko',
+    'se',
+    'mein',
+    'main',
+    'aur',
+    'bhi',
+    'ye',
+    'wo',
+    'hain',
+    'ho',
+    'kar',
+    'karo',
+    'batao',
+    'bata',
   };
 
-  /// Everyday words customers use, mapped to knowledge-base vocabulary.
-  static const _synonyms = <String, List<String>>{
-    'cost': ['fee', 'fees', 'price', 'charges'],
-    'price': ['fee', 'fees', 'charges', 'cost'],
-    'charges': ['fee', 'fees', 'price'],
-    'timing': ['time', 'timings', 'hours', 'open'],
-    'timings': ['time', 'hours', 'open'],
-    'open': ['timings', 'hours', 'time'],
-    'close': ['timings', 'hours', 'time'],
-    'admission': ['admissions', 'enroll', 'enrollment', 'join'],
-    'enroll': ['admission', 'admissions'],
-    'join': ['admission', 'admissions', 'enroll'],
-    'appointment': ['book', 'booking', 'visit', 'doctor'],
-    'book': ['appointment', 'booking', 'reserve', 'reservation'],
-    'reserve': ['booking', 'reservation', 'table'],
-    'table': ['reservation', 'booking'],
-    'menu': ['food', 'dishes', 'items'],
-    'food': ['menu', 'dishes'],
-    'delivery': ['deliver', 'home'],
-    'location': ['address', 'where', 'located'],
-    'address': ['location', 'located'],
-    'phone': ['contact', 'number', 'call'],
-    'contact': ['phone', 'number', 'call'],
-    'discount': ['offer', 'offers', 'deal'],
-    'offer': ['discount', 'deal'],
-    'scholarship': ['discount', 'concession'],
-    'transport': ['bus', 'van', 'pick'],
-    'bus': ['transport'],
+  /// Everyday words customers use (English + Roman Urdu), grouped by
+  /// topic: any word in a group matches every other word in it, so
+  /// "fees kitni hai", "qeemat" and "how much does it cost" all reach
+  /// the same answer, and "projects dikhao" / "skills kya hain" /
+  /// "hire kaise karun" work on a portfolio bot too.
+  static const _topicGroups = <List<String>>[
+    [
+      'fee',
+      'fees',
+      'price',
+      'prices',
+      'cost',
+      'charges',
+      'charge',
+      'rate',
+      'rates',
+      'qeemat',
+      'kimat',
+      'paisa',
+      'paise',
+      'rupees',
+      'rs',
+      'kitna',
+      'kitni',
+      'kitne',
+      'payment',
+      'pay',
+      'billing',
+      'bill'
+    ],
+    [
+      'timing',
+      'timings',
+      'time',
+      'hours',
+      'hour',
+      'open',
+      'opening',
+      'close',
+      'closing',
+      'waqt',
+      'khulta',
+      'khulna',
+      'band',
+      'kab'
+    ],
+    [
+      'admission',
+      'admissions',
+      'enroll',
+      'enrollment',
+      'join',
+      'dakhla',
+      'dakhila',
+      'apply',
+      'application',
+      'register',
+      'registration'
+    ],
+    [
+      'appointment',
+      'book',
+      'booking',
+      'reserve',
+      'reservation',
+      'visit',
+      'mulaqat',
+      'milna'
+    ],
+    ['menu', 'food', 'dishes', 'dish', 'items', 'khana', 'khaana'],
+    ['delivery', 'deliver', 'home', 'ghar', 'bhijwao', 'bhejo'],
+    ['location', 'address', 'located', 'pata', 'kahan', 'jagah', 'where'],
+    [
+      'phone',
+      'contact',
+      'number',
+      'call',
+      'whatsapp',
+      'rabta',
+      'mobile',
+      'email',
+      'mail'
+    ],
+    [
+      'discount',
+      'offer',
+      'offers',
+      'deal',
+      'riayat',
+      'concession',
+      'scholarship',
+      'wazifa'
+    ],
+    ['transport', 'bus', 'van', 'pick', 'drop'],
+    [
+      'project',
+      'projects',
+      'work',
+      'built',
+      'build',
+      'demo',
+      'portfolio',
+      'kaam',
+      'banaya',
+      'banaye',
+      'dikhao',
+      'apps',
+      'app',
+      'website',
+      'sites'
+    ],
+    [
+      'skill',
+      'skills',
+      'tech',
+      'stack',
+      'technology',
+      'technologies',
+      'expertise',
+      'expert',
+      'hunar',
+      'maharat',
+      'flutter',
+      'firebase',
+      'supabase',
+      'dart',
+      'language',
+      'languages'
+    ],
+    [
+      'hire',
+      'hiring',
+      'job',
+      'jobs',
+      'intern',
+      'internship',
+      'role',
+      'roles',
+      'vacancy',
+      'opportunity',
+      'nokri',
+      'naukri',
+      'mulazmat',
+      'kaam',
+      'chahiye'
+    ],
+    ['resume', 'cv', 'download', 'dekho'],
+    [
+      'chatbot',
+      'bot',
+      'chat',
+      'lagana',
+      'lagao',
+      'install',
+      'connect',
+      'widget'
+    ],
+    [
+      'education',
+      'degree',
+      'university',
+      'study',
+      'studies',
+      'cgpa',
+      'taleem',
+      'parhai',
+      'bs'
+    ],
+    [
+      'experience',
+      'company',
+      'companies',
+      'tajurba',
+      'worked',
+      'training',
+      'internship'
+    ],
+    ['github', 'code', 'repo', 'repository'],
+    ['service', 'services', 'offer', 'provide', 'khadmat', 'karte', 'karta'],
+    ['doctor', 'clinic', 'patient', 'ilaaj', 'treatment'],
+    [
+      'course',
+      'courses',
+      'class',
+      'classes',
+      'subject',
+      'subjects',
+      'parhate',
+      'sikhate'
+    ],
+    ['order', 'orders', 'buy', 'purchase', 'kharidna', 'mangwana'],
+    ['available', 'availability', 'stock', 'hai', 'milega', 'milta'],
+  ];
+
+  static final _synonyms = <String, List<String>>{
+    for (final group in _topicGroups)
+      for (final word in group)
+        word: [
+          ...?_synonymsSeed[word],
+          for (final other in group)
+            if (other != word) other,
+        ],
   };
+
+  static const _synonymsSeed = <String, List<String>>{};
 
   static const _followUpMarkers = {
     'and',
@@ -230,6 +430,9 @@ class ChatBrain implements ChatResponder {
       'good morning',
       'good afternoon',
       'good evening',
+      'aoa',
+      'assalamualaikum',
+      'walaikum',
     ])) {
       return BrainReply(
         text: business.greeting,
@@ -239,7 +442,18 @@ class ChatBrain implements ChatResponder {
         quickReplies: business.suggestedQuestions.take(3).toList(),
       );
     }
-    if (_matchesAny(raw, const ['thank', 'thanks', 'shukriya', 'great'])) {
+    if (_matchesAny(raw, const [
+      'thank',
+      'thanks',
+      'shukriya',
+      'great',
+      'bohat shukriya',
+      'jazakallah',
+      'acha',
+      'theek hai',
+      'ok',
+      'okay'
+    ])) {
       return BrainReply(
         text: "You're welcome! Is there anything else about "
             '${business.name} I can help you with?',

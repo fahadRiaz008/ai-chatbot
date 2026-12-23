@@ -32,6 +32,13 @@ void main() {
       expect(ask('mine', 'How do I get started?').intent, 'Getting started');
     });
 
+    test('Roman Urdu synonyms reach the same answers', () {
+      expect(ask('mine', 'Fees kitni hai?').intent, 'Pricing');
+      expect(ask('mine', 'Qeemat kya hai?').intent, 'Pricing');
+      expect(ask('mine', 'Rabta kaise karun?').answered, isTrue);
+      expect(ask('mine', 'Shukriya').intent, 'Thanks');
+    });
+
     test('matches appointment booking for clinic', () {
       final reply = ask('mine', 'How do I get started?');
       expect(reply.answered, isTrue);
@@ -47,8 +54,7 @@ void main() {
     test('greeting, thanks and human handoff intents', () {
       expect(ask('mine', 'Hello').intent, 'Greeting');
       expect(ask('mine', 'Thank you so much').intent, 'Thanks');
-      expect(
-          ask('mine', 'I want to talk to a human').intent, 'Human handoff');
+      expect(ask('mine', 'I want to talk to a human').intent, 'Human handoff');
     });
 
     test('quick replies are suggested after an answer', () {

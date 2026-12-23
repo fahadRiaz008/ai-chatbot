@@ -143,6 +143,12 @@
     }
   };
   function mascotSvg() {
+    if (mascotId === 'bubble') {
+      // Sweet Bubble: the alive 3D mascot image (same as Fahad's
+      // portfolio), bobbing with an amber glow ring via CSS.
+      return '<img class="bs-alive" alt="" aria-hidden="true" ' +
+        'src="https://fahad-ai-chatbot.web.app/icons/Icon-512.png">';
+    }
     var draw = MASCOTS[mascotId] || MASCOTS.bubble;
     return '<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">' +
       draw() + '</svg>';
@@ -162,6 +168,10 @@
     'box-shadow:0 18px 38px rgba(4,36,30,.5),0 0 28px rgba(242,177,52,.5);' +
     'border:none}' +
     '.bs-face svg{display:block;filter:drop-shadow(0 14px 22px rgba(4,36,30,.45))}' +
+    '.bs-alive{width:100%;height:100%;display:block;border-radius:50%;object-fit:cover;' +
+    'box-shadow:0 18px 38px rgba(4,36,30,.55),0 0 30px rgba(242,177,52,.55);' +
+    'animation:bs-blink 4.6s ease-in-out infinite;transform-origin:50% 42%}' +
+    '@keyframes bs-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.965)}}' +
     '.bs-online{position:absolute;right:1px;bottom:5px;width:15px;height:15px;z-index:2;' +
     'border-radius:50%;background:#2ee66b;border:3px solid #fff;' +
     'box-shadow:0 2px 8px rgba(0,0,0,.35)}' +
@@ -200,7 +210,7 @@
     '.bs-avatar{position:relative;width:56px;height:56px;flex:none;border-radius:50%;' +
     'border:2.5px solid #f2b134;box-shadow:0 8px 20px rgba(0,0,0,.4),' +
     '0 0 20px rgba(242,177,52,.55);animation:bs-bob 3.4s ease-in-out infinite}' +
-    '.bs-avatar svg{display:block}' +
+    '.bs-avatar svg{display:block}' + '.bs-avatar .bs-alive{border-radius:50%}' +
     '.bs-head b{font-size:16.5px;letter-spacing:.1px}' +
     '.bs-head small{display:block;opacity:.9;font-size:12.5px}' +
     '.bs-dot{display:inline-block;width:8px;height:8px;border-radius:50%;' +
@@ -325,7 +335,7 @@
   }
 
   function fahadAnswer(t) {
-    if (/(project|work|app|demo|portfolio|built)/.test(t))
+    if (/(project|work|app|demo|portfolio|built|kaam|banaya|banaye|dikhao)/.test(t))
       return 'Here are Fahad\'s main projects:\n' +
         '• AI Chatbot — https://fahad-ai-chatbot.web.app\n' +
         '• Phintech School LMS — https://phintech-school-lms.web.app\n' +
@@ -333,43 +343,83 @@
         '• Inventory System — https://fahad-inventory.web.app\n' +
         '• MessMaster — his Final Year Project (A+), a hostel mess system\n' +
         'Full details: https://fahad-portfolio-547d5.web.app';
-    if (/(skill|tech|stack|flutter|firebase|supabase|language|expert)/.test(t))
+    if (/(skill|tech|stack|flutter|firebase|supabase|language|expert|hunar|maharat|aata|ata hai)/.test(t))
       return 'Fahad is a Flutter developer — Dart/Flutter for mobile and ' +
         'web, Firebase (Auth, Firestore, Hosting), Supabase (Postgres, ' +
         'RLS, Edge Functions), GetX, and AI chatbot/automation integration.';
-    if (/(hire|job|intern|role|vacancy|opportunity)/.test(t))
+    if (/(hire|job|intern|role|vacancy|opportunity|nokri|naukri|mulazmat|kaise karun|chahiye)/.test(t))
       return 'Fahad is open to software engineer / mobile app developer ' +
         'roles, on-site or hybrid in Lahore / Faisalabad. Email him at ' +
         'riazfahad952@gmail.com, or leave your name and number here.';
-    if (/(contact|email|whatsapp|phone|number|call)/.test(t))
+    if (/(contact|email|whatsapp|phone|number|call|rabta)/.test(t))
       return 'You can reach Fahad here:\n' +
         '• Email: riazfahad952@gmail.com\n' +
         '• WhatsApp: https://wa.me/923194432153\n' +
         '• Portfolio: https://fahad-portfolio-547d5.web.app';
-    if (/(resume|cv)/.test(t))
+    if (/(resume|cv|download)/.test(t))
       return 'Use the "Download Resume" button on his portfolio: ' +
         'https://fahad-portfolio-547d5.web.app';
     if (/(github|code|repo)/.test(t))
       return 'Fahad\'s GitHub: https://github.com/fahadRiaz008';
-    if (/(education|degree|university|study|cgpa)/.test(t))
+    if (/(education|degree|university|study|cgpa|taleem|parhai)/.test(t))
       return 'Fahad completed his BS in Software Engineering at the ' +
         'University of Gujrat (2022–2026, CGPA 3.38). His Final Year ' +
         'Project, MessMaster, earned an A+.';
-    if (/(experience|company|creattorz|devex)/.test(t))
+    if (/(experience|company|creattorz|devex|tajurba)/.test(t))
       return 'Fahad trained at Creattorz and interned at DevEx, and he ' +
         'builds and deploys his own live projects (Phintech, ChatFlow, ' +
         'Inventory, AI Chatbot).';
-    if (/(price|rate|charge|cost|fee|website|build)/.test(t))
+    if (/(price|rate|charge|cost|fee|qeemat|kitna|kitni|website|build|chatbot|bot lagana|lagao)/.test(t))
       return 'Pricing depends on the project. Leave your name and number, ' +
         'or message on WhatsApp (https://wa.me/923194432153) for a quote.';
-    if (/(salam|hello|hi|hey)/.test(t))
+    if (/(salam|hello|hi|hey|aoa)/.test(t))
       return 'Hello! I am ' + bot + '. Ask me about Fahad\'s projects, ' +
         'skills, or hiring him.';
-    if (/(thank)/.test(t))
+    if (/(thank|shukriya)/.test(t))
       return 'You are welcome! Anything else about Fahad?';
     return 'Great question! I can tell you about Fahad\'s projects, ' +
       'skills, resume and hiring — or contact him directly: ' +
       'riazfahad952@gmail.com';
+  }
+
+  // English + Roman Urdu topic synonyms: any word in a group matches
+  // the whole group ("fees kitni", "qeemat", "how much" -> same answer;
+  // "projects dikhao", "skills kya hain", "hire kaise karun" likewise).
+  var TOPICS = [
+    'fee fees price prices cost charges charge rate rates qeemat kimat paisa paise rupees rs kitna kitni kitne payment pay billing bill',
+    'timing timings time hours hour open opening close closing waqt khulta khulna band kab',
+    'admission admissions enroll enrollment join dakhla dakhila apply application register registration',
+    'appointment book booking reserve reservation visit mulaqat milna',
+    'menu food dishes dish items khana khaana',
+    'delivery deliver home ghar bhijwao bhejo',
+    'location address located pata kahan jagah where',
+    'phone contact number call whatsapp rabta mobile email mail',
+    'discount offer offers deal riayat concession scholarship wazifa',
+    'transport bus van pick drop',
+    'project projects work built build demo portfolio kaam banaya banaye dikhao apps app website sites',
+    'skill skills tech stack technology technologies expertise expert hunar maharat flutter firebase supabase dart language languages',
+    'hire hiring job jobs intern internship role roles vacancy opportunity nokri naukri mulazmat chahiye',
+    'resume cv download dekho',
+    'chatbot bot chat lagana lagao install connect widget',
+    'education degree university study studies cgpa taleem parhai bs',
+    'experience company companies tajurba worked training',
+    'github code repo repository',
+    'service services provide khadmat karte karta',
+    'doctor clinic patient ilaaj treatment',
+    'course courses class classes subject subjects parhate sikhate',
+    'order orders buy purchase kharidna mangwana',
+    'available availability stock milega milta'
+  ].map(function (g) { return g.split(' '); });
+  function expandWords(words) {
+    var out = {};
+    words.forEach(function (w) {
+      out[w] = true;
+      TOPICS.forEach(function (g) {
+        if (g.indexOf(w) > -1) g.forEach(function (x) { out[x] = true; });
+      });
+      if (w.length > 3 && w.charAt(w.length - 1) === 's') out[w.slice(0, -1)] = true;
+    });
+    return out;
   }
 
   // Owner's own Questions & Answers (from BotStudio) win over every fallback.
@@ -387,12 +437,16 @@
       });
       var qWords = String((entry.q || '') + ' ' + (entry.alt || '')).toLowerCase()
         .replace(/[^a-z0-9\s]/g, ' ').split(/\s+/);
-      words.forEach(function (w) {
-        if (qWords.indexOf(w) > -1) score += 1;
+      var expanded = expandWords(words);
+      qWords.forEach(function (w) {
+        if (w.length > 2 && expanded[w]) score += 1.6;
+      });
+      (entry.k || []).forEach(function (kw) {
+        if (expanded[String(kw).toLowerCase().trim()]) score += 1.6;
       });
       if (score > bestScore) { bestScore = score; best = entry; }
     });
-    return bestScore >= 3 ? best : null;
+    return bestScore >= 2.5 ? best : null;
   }
 
   function answer(q) {
@@ -404,7 +458,7 @@
         : own.a;
     }
     if (isFahad) return fahadAnswer(t);
-    if (/(contact|email|phone|number|whatsapp|call)/.test(t)) {
+    if (/(contact|email|phone|number|whatsapp|call|rabta)/.test(t)) {
       var parts = [];
       if (packed.email) parts.push('Email: ' + packed.email);
       if (packed.phone) parts.push('Phone: ' + packed.phone);
@@ -413,14 +467,14 @@
         ? 'You can reach ' + business + ' here:\n' + parts.join('\n')
         : 'Leave your name and number below and we will get back to you.';
     }
-    if (/(where|location|address|hour|timing|open|when)/.test(t) &&
+    if (/(where|location|address|hour|timing|open|when|pata|kahan|waqt|khulta|band)/.test(t) &&
         packed.locationHours)
       return packed.locationHours;
-    if (/(about|offer|service|product|what do you)/.test(t) &&
+    if (/(about|offer|service|product|what do you|kya karte|khadmat)/.test(t) &&
         (packed.about || packed.importantInfo))
       return [packed.about, packed.importantInfo].filter(Boolean).join('\n');
-    if (/(salam|hello|hi|hey)/.test(t)) return welcome;
-    if (/(thank)/.test(t)) return 'You are welcome! Anything else?';
+    if (/(salam|hello|hi|hey|aoa)/.test(t)) return welcome;
+    if (/(thank|shukriya)/.test(t)) return 'You are welcome! Anything else?';
     return packed.fallback ||
       'Sorry, I do not have an answer for that yet. Please leave your ' +
       'name and number and we will get back to you.';
@@ -480,7 +534,7 @@
       typing.textContent = '';
       linkify(typing, answer(q));
       msgs.scrollTop = msgs.scrollHeight;
-      if (/(call|phone|number|contact|whatsapp|rabta|admission|fee|fees|price|hire|job|intern)/i.test(q))
+      if (/(call|phone|number|contact|whatsapp|rabta|admission|dakhla|fee|fees|price|qeemat|hire|job|nokri|intern|chatbot)/i.test(q))
         showLeadForm();
     }, 650);
   }

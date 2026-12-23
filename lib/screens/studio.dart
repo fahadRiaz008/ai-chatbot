@@ -628,6 +628,13 @@ class _StudioScreenState extends State<StudioScreen> {
               e.keywords = ChatBrain.tokenize('$v ${e.altPhrasings}');
               widget.store.updateKnowledge(e);
             }, hint: 'e.g. How much does it cost?'),
+            _field('a-${e.id}', 'Bot answer', e.answer, (v) {
+              e.answer = v;
+              widget.store.updateKnowledge(e);
+            },
+                hint: 'Write the exact reply your visitors should see.',
+                helper: 'This is what the bot replies — write it right here.',
+                lines: 3),
             _optional('More ways to ask + button', [
               _field(
                   'alt-${e.id}', 'Other ways visitors may ask', e.altPhrasings,
@@ -638,12 +645,6 @@ class _StudioScreenState extends State<StudioScreen> {
               },
                   helper: 'Extra words that should match this answer.',
                   hint: 'e.g. price, charges, rate'),
-              _field('a-${e.id}', 'Bot answer', e.answer, (v) {
-                e.answer = v;
-                widget.store.updateKnowledge(e);
-              },
-                  hint: 'Write the exact reply your visitors should see.',
-                  lines: 2),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
