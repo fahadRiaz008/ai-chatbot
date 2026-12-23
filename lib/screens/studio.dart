@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../brain/chat_brain.dart';
+import '../brain/readiness.dart';
 import '../core/theme.dart';
 import '../data/models.dart';
 import '../data/store.dart';
@@ -582,38 +583,11 @@ class _StudioScreenState extends State<StudioScreen> {
       );
 
   Widget _testSection(bool wide) {
-    final checks = <(String, bool)>[
-      ('Website name added', b.name.trim().isNotEmpty),
-      (
-        'At least 3 answers written',
-        qa.where((e) => e.answer.trim().isNotEmpty).length >= 3
-      ),
-      (
-        'WhatsApp number added for leads',
-        ChatbotStore.normalizeWhatsapp(b.ownerWhatsapp).isNotEmpty
-      ),
-      ('Welcome message written', s.welcomeText.trim().isNotEmpty),
-    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final (label, ok) in checks)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 7),
-            child: Row(
-              children: [
-                Icon(
-                    ok
-                        ? Icons.check_circle_rounded
-                        : Icons.radio_button_unchecked_rounded,
-                    color: ok ? AppColors.mint : AppColors.faint,
-                    size: 19),
-                const SizedBox(width: 8),
-                Expanded(child: Text(label)),
-              ],
-            ),
-          ),
-        const SizedBox(height: 8),
+        _readinessCoach(),
+        const SizedBox(height: 14),
         Text(wide
             ? 'Use the live preview on the right. If an answer is wrong, tap "Fix this answer" and edit it in step 3.'
             : 'Tap Preview at the top to chat with your bot. If an answer is wrong, use "Fix this answer" and edit it in step 3.'),
@@ -622,6 +596,169 @@ class _StudioScreenState extends State<StudioScreen> {
           _PreviewPanel(store: widget.store, onFixAnswer: _goQa),
         ],
       ],
+    );
+  }
+
+  /// Publish Readiness Coach: a scored audit of the whole form, with
+  /// one plain-English fix per failed check and tappable suggestions
+  /// for questions visitors commonly ask.
+  Widget _readinessCoach() {
+    final report = ReadinessCoach.evaluate(
+      business: b,
+      knowledge: qa,
+      settings: s,
+    );
+    final gradeColor = report.score >= 80
+        ? AppColors.mint
+        : report.score >= 50
+            ? AppColors.amber
+            : AppColors.rust;
+    return ScrollReveal(
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.cardSoft,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.stroke),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                RingGauge(
+                  value: report.score / 100,
+                  label: 'Publish readiness',
+                  size: 96,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Publish Readiness Coach',
+                          style: TextStyle(
+                              fontWeight: FontWeight.w800, fontSize: 15.5)),
+                      const SizedBox(height: 4),
+                      AnimatedCount(
+                        value: report.score.toDouble(),
+                        format: (v) => '${v.round()} / 100',
+                        style: AppColors.display(size: 26),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(report.grade,
+                          style: TextStyle(
+                              color: gradeColor,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 14)),
+                      const SizedBox(height: 3),
+                      Text(
+                        '${report.passedCount} of ${report.checks.length} checks passed. '
+                        '${report.issues.isEmpty ? 'Your bot is ready for visitors.' : 'Fix the amber items below, then publish with confidence.'}',
+                        style: const TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 12.5,
+                            height: 1.35),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            for (var i = 0; i < report.checks.length; i++)
+              ScrollReveal(
+                delay: Duration(milliseconds: 40 * i),
+                rise: 18,
+                child: _readinessRow(report.checks[i]),
+              ),
+            if (report.suggestions.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              const Text('Visitors often ask — tap to add:',
+                  style: TextStyle(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final q in report.suggestions)
+                    ActionChip(
+                      label: Text(q),
+                      avatar: const Icon(Icons.add_rounded, size: 16),
+                      onPressed: () {
+                        widget.store.addKnowledge(
+                          businessId: b.id,
+                          category: 'General',
+                          question: q,
+                          answer: '',
+                          keywords: ChatBrain.tokenize(q),
+                        );
+                        setState(() {});
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                                'Question added — write its answer in step 3.'),
+                          ),
+                        );
+                      },
+                    ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _readinessRow(ReadinessCheck check) {
+    final color = check.passed ? AppColors.mint : AppColors.amber;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+      decoration: BoxDecoration(
+        color: check.passed
+            ? AppColors.emeraldSoft.withValues(alpha: 0.55)
+            : AppColors.amberLight.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(
+          color: check.passed
+              ? AppColors.stroke
+              : AppColors.amber.withValues(alpha: 0.45),
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            check.passed
+                ? Icons.check_circle_rounded
+                : Icons.tips_and_updates_rounded,
+            color: check.passed ? color : AppColors.rust,
+            size: 19,
+          ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(check.label,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w700, fontSize: 13.5)),
+                const SizedBox(height: 1),
+                Text(check.detail,
+                    style: const TextStyle(
+                        color: AppColors.muted, fontSize: 12.5, height: 1.35)),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text('${check.earned.round()}/${check.weight}',
+              style: TextStyle(
+                  color: color, fontWeight: FontWeight.w800, fontSize: 12)),
+        ],
+      ),
     );
   }
 

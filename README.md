@@ -15,7 +15,11 @@ Built by [Fahad Riaz](https://github.com/fahadRiaz008).
 2. Add contact details and your WhatsApp number for leads.
 3. Teach the bot at least 3 answers in your own words.
 4. Pick one of 6 mascots, a colour and the bubble position.
-5. Test it in the live preview (beside the form on desktop).
+5. Test it in the live preview (beside the form on desktop), and
+   check the **Publish Readiness Coach** score — a 0–100 audit of
+   your name, answers, quick questions, WhatsApp and buttons, with
+   one plain-English fix per amber item and tappable suggestions
+   for questions visitors commonly ask.
 6. Choose your platform — Custom HTML, WordPress, Shopify, Wix,
    React, Next.js, Flutter Web or Other — follow only its numbered
    steps, copy the embed code, and paste it into your website.
