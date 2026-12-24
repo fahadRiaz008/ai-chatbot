@@ -19,7 +19,10 @@ void main() {
       expect(find.text('Live preview'), findsWidgets);
       expect(tester.takeException(), isNull);
       for (var i = 0; i < 14; i++) {
-        await tester.drag(find.byType(SingleChildScrollView).first, const Offset(0, -700));
+        await tester.drag(
+          find.byType(SingleChildScrollView).first,
+          const Offset(0, -700),
+        );
         await tester.pump(const Duration(milliseconds: 120));
       }
       await tester.pump(const Duration(milliseconds: 600));
@@ -36,21 +39,41 @@ void main() {
     expect(find.text('Step 1 of 6 · Basics'), findsOneWidget);
     expect(find.text('Autosaved'), findsWidgets);
     await tester.enterText(
-        find.widgetWithText(TextField, 'Type your question…'),
-        'How much does it cost?');
+      find.widgetWithText(TextField, 'Type your question…'),
+      'How much does it cost?',
+    );
     await tester.tap(find.byIcon(Icons.send_rounded));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.textContaining('exact quote'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('premium full header with fade mask and easy form cues', (
+    tester,
+  ) async {
+    await pumpAt(tester, const Size(390, 780));
+    expect(find.byKey(const ValueKey('premium-full-header')), findsOneWidget);
+    expect(find.byKey(const ValueKey('header-fade-mask')), findsOneWidget);
+    expect(find.textContaining('Continue:'), findsOneWidget);
+    expect(find.text('Done'), findsWidgets);
+    await tester.tap(find.textContaining('Continue:'));
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('platform choice shows only that guide', (tester) async {
     await pumpAt(tester, const Size(1440, 900));
     for (var i = 0; i < 14; i++) {
-      await tester.drag(find.byType(SingleChildScrollView).first, const Offset(0, -700));
+      await tester.drag(
+        find.byType(SingleChildScrollView).first,
+        const Offset(0, -700),
+      );
       await tester.pump(const Duration(milliseconds: 120));
     }
-    await Scrollable.ensureVisible(tester.element(find.text('WordPress')), alignment: 0.35);
+    await Scrollable.ensureVisible(
+      tester.element(find.text('WordPress')),
+      alignment: 0.35,
+    );
     await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.text('WordPress'));
     await tester.pump(const Duration(milliseconds: 500));

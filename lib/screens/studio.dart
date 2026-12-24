@@ -41,6 +41,31 @@ class _StudioScreenState extends State<StudioScreen> {
   }
 
   final Set<String> _dirty = {};
+  final Set<String> _collapsedQa = {};
+
+  /// A step counts as done when its essentials are filled, so the
+  /// owner can see at a glance what is left — no hunting.
+  bool _stepDone(int n) => switch (n) {
+        1 => b.name.trim().isNotEmpty &&
+            b.name != 'My Website' &&
+            b.about.trim().isNotEmpty &&
+            b.botName.trim().isNotEmpty,
+        2 => b.importantInfo.trim().isNotEmpty &&
+            (b.contactEmail.trim().isNotEmpty ||
+                b.ownerWhatsapp.trim().isNotEmpty),
+        3 => qa.where((e) => e.answer.trim().isNotEmpty).length >= 3,
+        4 => b.mascotVariant.isNotEmpty,
+        5 => qa.where((e) => e.answer.trim().isNotEmpty).length >= 3 &&
+            b.fallback.trim().isNotEmpty,
+        _ => b.platform.isNotEmpty,
+      };
+
+  int get _firstTodo {
+    for (var n = 1; n <= 6; n++) {
+      if (!_stepDone(n)) return n;
+    }
+    return 6;
+  }
 
   @override
   void dispose() {
@@ -230,11 +255,15 @@ class _StudioScreenState extends State<StudioScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
-                              i == 5
-                                  ? Icons.rocket_launch_rounded
-                                  : Icons.circle_outlined,
+                              _stepDone(i + 1)
+                                  ? Icons.check_circle_rounded
+                                  : i == 5
+                                      ? Icons.rocket_launch_rounded
+                                      : Icons.circle_outlined,
                               size: 14,
-                              color: AppColors.amberLight,
+                              color: _stepDone(i + 1)
+                                  ? const Color(0xFF4ADE80)
+                                  : AppColors.amberLight,
                             ),
                             const SizedBox(width: 6),
                             Text('${i + 1} ${_stepNames[i]}',
@@ -248,6 +277,20 @@ class _StudioScreenState extends State<StudioScreen> {
                     ),
                   ),
               ],
+            ),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: () => _goSection(_firstTodo),
+              icon: const Icon(Icons.play_arrow_rounded, size: 18),
+              label: Text(_progress >= 100
+                  ? 'All done — go to Publish'
+                  : 'Continue: ${_stepNames[_firstTodo - 1]}'),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.amberLight,
+                foregroundColor: AppColors.emeraldDeep,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              ),
             ),
             const SizedBox(height: 10),
             Row(
@@ -294,6 +337,13 @@ class _StudioScreenState extends State<StudioScreen> {
           child: SectionCard(
             title: 'Step $n of 6 · $title',
             subtitle: subtitle,
+            trailing: Pill(
+              label: _stepDone(n) ? 'Done' : 'To do',
+              color: _stepDone(n) ? AppColors.mint : AppColors.amber,
+              icon: _stepDone(n)
+                  ? Icons.check_circle_rounded
+                  : Icons.pending_outlined,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -387,6 +437,15 @@ class _StudioScreenState extends State<StudioScreen> {
             controller: _ctl(key, initial),
             maxLines: lines,
             keyboardType: keyboard,
+            textInputAction:
+                lines > 1 ? TextInputAction.newline : TextInputAction.next,
+            autofillHints: keyboard == TextInputType.emailAddress
+                ? const [AutofillHints.email]
+                : keyboard == TextInputType.phone
+                    ? const [AutofillHints.telephoneNumber]
+                    : keyboard == TextInputType.url
+                        ? const [AutofillHints.url]
+                        : null,
             style: const TextStyle(fontSize: 16),
             onChanged: (v) {
               _dirty.add(key);
@@ -544,20 +603,27 @@ class _StudioScreenState extends State<StudioScreen> {
           runSpacing: 8,
           children: [
             for (final q in _suggestions)
-              ActionChip(
-                label: Text(q),
-                avatar: const Icon(Icons.add_rounded, size: 16),
-                onPressed: () {
-                  widget.store.addKnowledge(
-                    businessId: b.id,
-                    category: 'General',
-                    question: q,
-                    answer: '',
-                    keywords: ChatBrain.tokenize(q),
-                  );
-                  setState(() {});
-                },
-              ),
+              Builder(builder: (context) {
+                final added = qa.any(
+                    (e) => e.question.trim().toLowerCase() == q.toLowerCase());
+                return ActionChip(
+                  label: Text(added ? '$q ✓' : q),
+                  avatar: Icon(added ? Icons.check_rounded : Icons.add_rounded,
+                      size: 16),
+                  onPressed: added
+                      ? null
+                      : () {
+                          widget.store.addKnowledge(
+                            businessId: b.id,
+                            category: 'General',
+                            question: q,
+                            answer: '',
+                            keywords: ChatBrain.tokenize(q),
+                          );
+                          setState(() {});
+                        },
+                );
+              }),
           ],
         ),
         const SizedBox(height: 14),
@@ -586,43 +652,89 @@ class _StudioScreenState extends State<StudioScreen> {
     );
   }
 
-  Widget _qaCard(KnowledgeEntry e) => Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppColors.cardSoft,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.stroke),
-        ),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.help_outline_rounded,
-                    color: AppColors.emerald, size: 19),
-                const SizedBox(width: 8),
-                const Expanded(
-                  child: Text('Question',
-                      style: TextStyle(fontWeight: FontWeight.w700)),
+  Widget _qaCard(KnowledgeEntry e) {
+    final collapsed = _collapsedQa.contains(e.id);
+    final answered = e.answer.trim().isNotEmpty;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.cardSoft,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.stroke),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.help_outline_rounded,
+                  color: AppColors.emerald, size: 19),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                    collapsed && e.question.trim().isNotEmpty
+                        ? e.question.trim()
+                        : 'Question',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
+              ),
+              Tooltip(
+                message: answered ? 'Answered' : 'Needs answer',
+                child: Icon(
+                    answered
+                        ? Icons.check_circle_rounded
+                        : Icons.pending_outlined,
+                    size: 19,
+                    color: answered ? AppColors.mint : AppColors.amber),
+              ),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                tooltip: collapsed ? 'Expand' : 'Collapse',
+                icon: AnimatedRotation(
+                  turns: collapsed ? -0.25 : 0,
+                  duration: const Duration(milliseconds: 250),
+                  curve: Curves.easeOutCubic,
+                  child: const Icon(Icons.expand_more_rounded),
                 ),
-                Switch(
+                onPressed: () => setState(() {
+                  collapsed
+                      ? _collapsedQa.remove(e.id)
+                      : _collapsedQa.add(e.id);
+                }),
+              ),
+              Transform.scale(
+                scale: 0.82,
+                child: Switch(
                   value: e.enabled,
                   onChanged: (v) {
                     widget.store.toggleKnowledge(e.id, v);
                     setState(() {});
                   },
                 ),
-                IconButton(
-                  tooltip: 'Delete',
-                  icon: const Icon(Icons.delete_outline_rounded,
-                      color: AppColors.rust),
-                  onPressed: () {
-                    widget.store.deleteKnowledge(e.id);
-                    setState(() {});
-                  },
-                ),
-              ],
+              ),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                tooltip: 'Delete',
+                icon: const Icon(Icons.delete_outline_rounded,
+                    color: AppColors.rust),
+                onPressed: () {
+                  widget.store.deleteKnowledge(e.id);
+                  setState(() {});
+                },
+              ),
+            ],
+          ),
+          if (collapsed && e.answer.trim().isNotEmpty)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(e.answer.trim(),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      color: AppColors.muted, fontSize: 13, height: 1.35)),
             ),
+          if (!collapsed) ...[
             _field('q-${e.id}', 'Visitor question', e.question, (v) {
               e.question = v;
               e.keywords = ChatBrain.tokenize('$v ${e.altPhrasings}');
@@ -669,8 +781,10 @@ class _StudioScreenState extends State<StudioScreen> {
               ),
             ]),
           ],
-        ),
-      );
+        ],
+      ),
+    );
+  }
 
   static const _colors = [
     0xFF0B5D4E,

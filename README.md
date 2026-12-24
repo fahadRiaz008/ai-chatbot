@@ -28,6 +28,13 @@ Your answers and settings travel inside the copied code. Changed an
 answer later? Copy the new code and paste it over the old one.
 Visitor leads open in the owner's WhatsApp, message prefilled.
 
+The studio header is a full-size premium glass bar — content scrolls
+beneath it and fades out through an ivory gradient, portfolio-style. The form
+stays easy: each step shows a Done / To do pill and a tick in the hero
+chips, a "Continue" button jumps to the first unfinished step,
+suggestion chips already added are marked and disabled, and finished
+Q&A cards collapse to a one-line preview so the form stays short.
+
 The app and widget are English-only; the in-app user manual is
 available in Urdu and English.
 
