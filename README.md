@@ -19,7 +19,13 @@ Built by [Fahad Riaz](https://github.com/fahadRiaz008).
    check the **Publish Readiness Coach** score — a 0–100 audit of
    your name, answers, quick questions, WhatsApp and buttons, with
    one plain-English fix per amber item and tappable suggestions
-   for questions visitors commonly ask.
+   for questions visitors commonly ask. Then run the **Visitor Test
+   Pack**: realistic visitor questions (prices, contact, timings, one
+   in Roman Urdu, your own quick questions, and one off-topic probe
+   the bot should hand over to you) are asked to the real bot, each
+   reply is shown with an Answered / Handed to you / Needs an answer
+   verdict and a visitor score, and any gap can be added to step 3
+   with one tap.
 6. Choose your platform — Custom HTML, WordPress, Shopify, Wix,
    React, Next.js, Flutter Web or Other — follow only its numbered
    steps, copy the embed code, and paste it into your website.

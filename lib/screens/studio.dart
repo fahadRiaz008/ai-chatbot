@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../brain/chat_brain.dart';
 import '../brain/readiness.dart';
+import '../brain/test_pack.dart';
 import '../core/theme.dart';
 import '../data/models.dart';
 import '../data/store.dart';
@@ -42,6 +43,11 @@ class _StudioScreenState extends State<StudioScreen> {
 
   final Set<String> _dirty = {};
   final Set<String> _collapsedQa = {};
+
+  /// Visitor Test Pack result; null until the owner runs it once.
+  VisitorTestReport? _testReport;
+  int _testRunCount = 0;
+  final Set<String> _testAddedKeys = {};
 
   /// A step counts as done when its essentials are filled, so the
   /// owner can see at a glance what is left — no hunting.
@@ -929,6 +935,8 @@ class _StudioScreenState extends State<StudioScreen> {
       children: [
         _readinessCoach(),
         const SizedBox(height: 14),
+        _visitorTestPack(),
+        const SizedBox(height: 14),
         Text(wide
             ? 'Use the live preview on the right. If an answer is wrong, tap "Fix this answer" and edit it in step 3.'
             : 'Tap Preview at the top to chat with your bot. If an answer is wrong, use "Fix this answer" and edit it in step 3.'),
@@ -1098,6 +1106,289 @@ class _StudioScreenState extends State<StudioScreen> {
           Text('${check.earned.round()}/${check.weight}',
               style: TextStyle(
                   color: color, fontWeight: FontWeight.w800, fontSize: 12)),
+        ],
+      ),
+    );
+  }
+
+  /// Visitor Test Pack: runs realistic visitor questions (plus the
+  /// owner's quick questions and one off-topic probe) through the
+  /// real bot, so gaps show up here — not on the live website.
+  Widget _visitorTestPack() {
+    final report = _testReport;
+    return ScrollReveal(
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.cardSoft,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.stroke),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (report == null) ...[
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  MascotVariantMark(variantId: b.mascotVariant, size: 54),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Visitor Test Pack',
+                            style: TextStyle(
+                                fontWeight: FontWeight.w800, fontSize: 15.5)),
+                        SizedBox(height: 4),
+                        Text(
+                          'Let your bot face real visitor questions — '
+                          'prices, contact, timings, one in Roman Urdu, '
+                          'and one off-topic question it should hand '
+                          'over to you. See every reply before your '
+                          'visitors do.',
+                          style: TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 12.5,
+                              height: 1.35),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: _runTestPack,
+                icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                label: const Text('Run test pack'),
+              ),
+            ] else ...[
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  RingGauge(
+                    value: report.scorePercent / 100,
+                    label: 'Visitor score',
+                    size: 88,
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Visitor Test Pack',
+                            style: TextStyle(
+                                fontWeight: FontWeight.w800, fontSize: 15.5)),
+                        const SizedBox(height: 4),
+                        AnimatedCount(
+                          value: report.scorePercent.toDouble(),
+                          format: (v) => '${v.round()} / 100',
+                          style: AppColors.display(size: 26),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(report.grade,
+                            style: TextStyle(
+                                color: report.scorePercent >= 90
+                                    ? AppColors.mint
+                                    : report.scorePercent >= 70
+                                        ? AppColors.amber
+                                        : AppColors.rust,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 14)),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            Pill(
+                              label: '${report.answeredCount} answered',
+                              color: AppColors.mint,
+                              icon: Icons.check_circle_rounded,
+                            ),
+                            if (report.handledCount > 0)
+                              Pill(
+                                label: '${report.handledCount} handed to you',
+                                color: AppColors.amber,
+                                icon: Icons.handshake_rounded,
+                              ),
+                            if (report.needsAnswerCount > 0)
+                              Pill(
+                                label:
+                                    '${report.needsAnswerCount} need an answer',
+                                color: AppColors.rust,
+                                icon: Icons.school_rounded,
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              for (var i = 0; i < report.cases.length; i++)
+                ScrollReveal(
+                  key: ValueKey('test-pack-$_testRunCount-$i'),
+                  delay: Duration(milliseconds: 45 * i),
+                  rise: 18,
+                  child: _testCaseRow(report.cases[i]),
+                ),
+              const SizedBox(height: 4),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  FilledButton.icon(
+                    onPressed: _runTestPack,
+                    icon: const Icon(Icons.refresh_rounded, size: 18),
+                    label: const Text('Run again'),
+                  ),
+                  if (report.needsAnswerCount > 0)
+                    OutlinedButton.icon(
+                      onPressed: _goQa,
+                      icon: const Icon(Icons.arrow_upward_rounded, size: 18),
+                      label: const Text('Go to Q&A (step 3)'),
+                    ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _runTestPack() {
+    setState(() {
+      _testReport = VisitorTestPack.run(business: b, knowledge: qa);
+      _testRunCount++;
+    });
+  }
+
+  Widget _testCaseRow(TestCaseResult result) {
+    final (color, icon, statusLabel) = switch (result.status) {
+      TestCaseStatus.answered => (
+          AppColors.mint,
+          Icons.check_circle_rounded,
+          'Answered'
+        ),
+      TestCaseStatus.handledFallback => (
+          AppColors.amber,
+          Icons.handshake_rounded,
+          'Handed to you'
+        ),
+      TestCaseStatus.needsAnswer => (
+          AppColors.rust,
+          Icons.school_rounded,
+          'Needs an answer'
+        ),
+    };
+    final key = ChatBrain.normalize(result.question);
+    final alreadyInQa = _testAddedKeys.contains(key) ||
+        qa.any((e) => ChatBrain.normalize(e.question) == key);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: color, size: 19),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(result.question,
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w700, fontSize: 13.5)),
+                    Pill(label: statusLabel, color: color),
+                    Pill(
+                      label: '${(result.confidence * 100).round()}% sure',
+                      color: AppColors.slate,
+                    ),
+                    if (result.isQuickQuestion)
+                      const Pill(
+                          label: 'Your quick question', color: AppColors.cyan),
+                    if (result.isProbe)
+                      const Pill(
+                          label: 'Off-topic test', color: AppColors.amber),
+                  ],
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  result.reply.trim().isEmpty
+                      ? '(The bot would send an empty reply.)'
+                      : result.reply,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      color: AppColors.muted, fontSize: 12.5, height: 1.35),
+                ),
+                if (result.tip != null) ...[
+                  const SizedBox(height: 4),
+                  Text(result.tip!,
+                      style: const TextStyle(
+                          color: AppColors.rust,
+                          fontSize: 12.5,
+                          height: 1.35,
+                          fontWeight: FontWeight.w600)),
+                ],
+                if (result.status == TestCaseStatus.needsAnswer &&
+                    !result.isProbe) ...[
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      FilledButton.icon(
+                        onPressed: alreadyInQa
+                            ? null
+                            : () {
+                                widget.store.addKnowledge(
+                                  businessId: b.id,
+                                  category: 'General',
+                                  question: result.question,
+                                  answer: '',
+                                  keywords: ChatBrain.tokenize(result.question),
+                                );
+                                setState(() => _testAddedKeys.add(key));
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                        'Question added — write its answer in step 3, then run the test pack again.'),
+                                  ),
+                                );
+                              },
+                        icon: Icon(
+                            alreadyInQa
+                                ? Icons.check_rounded
+                                : Icons.add_rounded,
+                            size: 16),
+                        label: Text(alreadyInQa
+                            ? 'Already in step 3'
+                            : 'Add this question'),
+                      ),
+                      OutlinedButton(
+                        onPressed: _goQa,
+                        child: const Text('Go to Q&A'),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
         ],
       ),
     );
