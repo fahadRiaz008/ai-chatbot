@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../brain/bot_backup.dart';
 import '../brain/chat_brain.dart';
 import '../brain/readiness.dart';
 import '../brain/test_pack.dart';
@@ -49,6 +50,11 @@ class _StudioScreenState extends State<StudioScreen> {
   int _testRunCount = 0;
   final Set<String> _testAddedKeys = {};
 
+  /// Backup Vault paste box + last checked backup.
+  final _backupCtl = TextEditingController();
+  BackupPreview? _backupPreview;
+  String? _backupError;
+
   /// A step counts as done when its essentials are filled, so the
   /// owner can see at a glance what is left — no hunting.
   bool _stepDone(int n) => switch (n) {
@@ -76,6 +82,7 @@ class _StudioScreenState extends State<StudioScreen> {
   @override
   void dispose() {
     _scroll.dispose();
+    _backupCtl.dispose();
     for (final c in _c.values) {
       c.dispose();
     }
@@ -1538,7 +1545,445 @@ class _StudioScreenState extends State<StudioScreen> {
           'Changed an answer later? Edit it above, copy the new code, and paste it over the old code on your website.',
           style: TextStyle(color: AppColors.muted, fontSize: 13),
         ),
+        const SizedBox(height: 18),
+        _backupVault(),
       ],
+    );
+  }
+
+  /// Bot Backup Vault: copy a portable, safety-coded copy of this
+  /// bot, or paste one back and restore it after seeing a preview.
+  Widget _backupVault() {
+    final answered = qa.where((e) => e.answer.trim().isNotEmpty).length;
+    final preview = _backupPreview;
+    return ScrollReveal(
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          gradient: AppColors.heroGradient,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(
+            color: AppColors.amberLight.withValues(alpha: 0.45),
+          ),
+          boxShadow: AppColors.softShadow,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.amberLight.withValues(alpha: 0.18),
+                    border: Border.all(color: AppColors.amberLight),
+                  ),
+                  child: const Icon(
+                    Icons.shield_rounded,
+                    color: AppColors.amberLight,
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Bot Backup Vault',
+                        style: AppColors.display(size: 20, color: Colors.white),
+                      ),
+                      const Text(
+                        'Keep a safe copy of your bot. Restore it on any device.',
+                        style: TextStyle(
+                          color: Color(0xFFD8EDE3),
+                          fontSize: 13,
+                          height: 1.35,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const LiveDot(),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _vaultStat(
+                  Icons.question_answer_rounded,
+                  answered,
+                  'answers saved',
+                ),
+                _vaultStat(
+                  Icons.bolt_rounded,
+                  b.suggestedQuestions.length,
+                  'quick questions',
+                ),
+                _vaultStat(
+                  Icons.palette_rounded,
+                  1,
+                  MascotVariants.byId(b.mascotVariant).label,
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            const Text(
+              'Copy the backup and keep it in a note or email it to yourself. It holds your website details, every answer and the widget look — never your leads.',
+              style: TextStyle(
+                color: Color(0xFFD8EDE3),
+                fontSize: 13,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 12),
+            GradientButton(
+              label: 'Copy my backup',
+              icon: Icons.content_copy_rounded,
+              onPressed: () async {
+                await Clipboard.setData(
+                  ClipboardData(text: widget.store.exportBackup()),
+                );
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Backup copied. Keep it somewhere safe, like a note or an email to yourself.',
+                      ),
+                    ),
+                  );
+                }
+              },
+            ),
+            const SizedBox(height: 18),
+            const Text(
+              'Restore a backup',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
+                fontSize: 15,
+              ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Paste a backup below and check it first. Nothing changes until you tap Restore.',
+              style: TextStyle(
+                color: Color(0xFFD8EDE3),
+                fontSize: 13,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _backupCtl,
+              minLines: 3,
+              maxLines: 5,
+              style: const TextStyle(fontSize: 12.5),
+              decoration: InputDecoration(
+                hintText: 'Paste your BotStudio backup here…',
+                filled: true,
+                fillColor: AppColors.ivory,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+              onChanged: (_) {
+                if (_backupPreview != null || _backupError != null) {
+                  setState(() {
+                    _backupPreview = null;
+                    _backupError = null;
+                  });
+                }
+              },
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: _checkBackup,
+                  icon: const Icon(Icons.fact_check_rounded, size: 18),
+                  label: const Text('Check backup'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    side: const BorderSide(color: AppColors.amberLight),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 13,
+                    ),
+                  ),
+                ),
+                if (preview != null)
+                  FilledButton.icon(
+                    onPressed: () => _confirmRestore(preview),
+                    icon: const Icon(Icons.restore_rounded, size: 18),
+                    label: const Text('Restore this backup'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.amberLight,
+                      foregroundColor: AppColors.emeraldDeep,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 13,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            if (_backupError != null) ...[
+              const SizedBox(height: 12),
+              FadeSlideIn(
+                key: ValueKey(_backupError),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(13),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF1E8),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppColors.rust),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        color: AppColors.rust,
+                        size: 19,
+                      ),
+                      const SizedBox(width: 9),
+                      Expanded(
+                        child: Text(
+                          _backupError!,
+                          style: const TextStyle(
+                            color: AppColors.ink,
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+            if (preview != null) ...[
+              const SizedBox(height: 12),
+              FadeSlideIn(
+                key: ValueKey(preview.summary),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: AppColors.ivory,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          MascotVariantMark(
+                            variantId: preview.mascotVariant,
+                            size: 38,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  preview.summary,
+                                  style: AppColors.heading(size: 15),
+                                ),
+                                Text(
+                                  preview.exportedAt == null
+                                      ? 'Backup date not recorded'
+                                      : 'Saved on ${preview.exportedAt!.day}/${preview.exportedAt!.month}/${preview.exportedAt!.year}',
+                                  style: const TextStyle(
+                                    color: AppColors.muted,
+                                    fontSize: 12.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 7,
+                        runSpacing: 7,
+                        children: [
+                          if (preview.checksumOk)
+                            const Pill(
+                              label: 'Safety code OK',
+                              color: AppColors.mint,
+                              icon: Icons.verified_rounded,
+                            ),
+                          Pill(
+                            label:
+                                '${preview.answeredCount}/${preview.questionCount} answered',
+                            color: AppColors.emerald,
+                            icon: Icons.question_answer_rounded,
+                          ),
+                          Pill(
+                            label:
+                                '${preview.quickQuestionCount} quick questions',
+                            color: AppColors.emerald,
+                            icon: Icons.bolt_rounded,
+                          ),
+                          Pill(
+                            label: preview.platform,
+                            color: AppColors.emerald,
+                            icon: Icons.language_rounded,
+                          ),
+                          Pill(
+                            label: preview.hasWhatsapp
+                                ? 'WhatsApp included'
+                                : 'No WhatsApp',
+                            color: preview.hasWhatsapp
+                                ? AppColors.mint
+                                : AppColors.amber,
+                            icon: Icons.chat_rounded,
+                          ),
+                          Pill(
+                            label: preview.hasEmail
+                                ? 'Email included'
+                                : 'No email',
+                            color: preview.hasEmail
+                                ? AppColors.mint
+                                : AppColors.amber,
+                            icon: Icons.mail_rounded,
+                          ),
+                        ],
+                      ),
+                      for (final warning in preview.warnings) ...[
+                        const SizedBox(height: 8),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Icon(
+                              Icons.warning_amber_rounded,
+                              color: AppColors.amber,
+                              size: 17,
+                            ),
+                            const SizedBox(width: 7),
+                            Expanded(
+                              child: Text(
+                                warning,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  height: 1.35,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _vaultStat(IconData icon, int value, String label) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(99),
+          border:
+              Border.all(color: AppColors.amberLight.withValues(alpha: 0.4)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 16, color: AppColors.amberLight),
+            const SizedBox(width: 7),
+            AnimatedCount(
+              value: value.toDouble(),
+              format: (v) => '${v.round()}',
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(width: 5),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style:
+                    const TextStyle(color: Color(0xFFD8EDE3), fontSize: 12.5),
+              ),
+            ),
+          ],
+        ),
+      );
+
+  void _checkBackup() {
+    try {
+      final preview = widget.store.inspectBackup(_backupCtl.text);
+      setState(() {
+        _backupPreview = preview;
+        _backupError = null;
+      });
+    } on FormatException catch (e) {
+      setState(() {
+        _backupPreview = null;
+        _backupError = e.message;
+      });
+    }
+  }
+
+  Future<void> _confirmRestore(BackupPreview preview) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Restore this backup?'),
+        content: Text(
+          '${preview.summary} will replace your current website details, answers and widget look. Your leads stay as they are.\n\nTip: copy your current backup first if you may want it back.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Restore'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    widget.store.restoreBackup(preview);
+    setState(() {
+      // Fresh controllers so every field shows the restored values.
+      _c.clear();
+      _dirty.clear();
+      _collapsedQa.clear();
+      _testReport = null;
+      _testAddedKeys.clear();
+      _backupPreview = null;
+      _backupError = null;
+      _backupCtl.clear();
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Backup restored: ${preview.summary}. Copy the new embed code to update your website.',
+        ),
+      ),
     );
   }
 }

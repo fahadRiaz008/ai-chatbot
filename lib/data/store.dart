@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/theme.dart';
 
+import '../brain/bot_backup.dart';
 import '../brain/chat_brain.dart';
 import 'models.dart';
 
@@ -426,6 +427,116 @@ class ChatbotStore extends ChangeNotifier {
   void updateWidgetSettings(String businessId) {
     // Settings object is mutated by the UI; persist + repaint.
     widgetSettingsFor(businessId);
+    _persist();
+    notifyListeners();
+  }
+
+  /// Backup Vault text for the active bot (details + Q&A + widget
+  /// look; leads and conversations stay out of backups).
+  String exportBackup() => BotBackup.create(
+    business: activeBusiness,
+    knowledge: knowledgeFor(activeBusinessId),
+    settings: widgetSettingsFor(activeBusinessId),
+  );
+
+  /// Validates pasted backup text without changing anything.
+  BackupPreview inspectBackup(String text) => BotBackup.inspect(text);
+
+  /// Restores a checked backup over the active bot: website
+  /// details, all Q&A (fresh ids, so nothing collides) and the
+  /// widget look. Leads and conversations are left untouched.
+  void restoreBackup(BackupPreview preview) {
+    final b = activeBusiness;
+    final m = preview.business;
+    String str(String key, String fallback) {
+      final v = m[key];
+      return v is String ? v : fallback;
+    }
+
+    b
+      ..name = str('name', b.name)
+      ..botName = str('botName', b.botName)
+      ..customTypeName = str('customTypeName', b.customTypeName)
+      ..tagline = str('tagline', b.tagline)
+      ..greeting = str('greeting', b.greeting)
+      ..ownerName = str('ownerName', b.ownerName)
+      ..ownerWhatsapp = str('ownerWhatsapp', b.ownerWhatsapp)
+      ..mascotVariant = MascotVariants.normalize(
+        str('mascotVariant', b.mascotVariant),
+      )
+      ..colorValue = m['colorValue'] is int
+          ? _premiumColor(m['colorValue'] as int)
+          : b.colorValue
+      ..websiteUrl = str('websiteUrl', b.websiteUrl)
+      ..about = str('about', b.about)
+      ..importantInfo = str('importantInfo', b.importantInfo)
+      ..contactEmail = str('contactEmail', b.contactEmail)
+      ..phone = str('phone', b.phone)
+      ..locationHours = str('locationHours', b.locationHours)
+      ..links = str('links', b.links)
+      ..fallback = str('fallback', b.fallback)
+      ..platform = str('platform', b.platform)
+      ..suggestedQuestions = m['suggestedQuestions'] is List
+          ? [
+              for (final v in m['suggestedQuestions'] as List)
+                if (v is String && v.trim().isNotEmpty) v.trim(),
+            ]
+          : b.suggestedQuestions
+      ..type = BusinessType.values.firstWhere(
+        (t) => t.name == m['type'],
+        orElse: () => b.type,
+      );
+
+    knowledge.removeWhere((e) => e.businessId == b.id);
+    for (final item in preview.knowledge) {
+      String kStr(String key) {
+        final v = item[key];
+        return v is String ? v : '';
+      }
+
+      knowledge.add(
+        KnowledgeEntry(
+          id: _nextId('kb'),
+          businessId: b.id,
+          category: kStr('category').isEmpty ? 'General' : kStr('category'),
+          question: kStr('question'),
+          answer: kStr('answer'),
+          keywords: item['keywords'] is List
+              ? [
+                  for (final v in item['keywords'] as List)
+                    if (v is String && v.trim().isNotEmpty) v.trim(),
+                ]
+              : const [],
+          enabled: item['enabled'] is bool ? item['enabled'] as bool : true,
+          altPhrasings: kStr('altPhrasings'),
+          buttonLabel: kStr('buttonLabel'),
+          buttonUrl: kStr('buttonUrl'),
+        ),
+      );
+    }
+
+    final w = preview.widget;
+    if (w.isNotEmpty) {
+      final settings = widgetSettingsFor(b.id);
+      settings
+        ..position = WidgetPosition.values.firstWhere(
+          (p) => p.name == w['position'],
+          orElse: () => settings.position,
+        )
+        ..launcherLabel = w['launcherLabel'] is String
+            ? w['launcherLabel'] as String
+            : settings.launcherLabel
+        ..welcomeText = w['welcomeText'] is String
+            ? w['welcomeText'] as String
+            : settings.welcomeText
+        ..accentColorValue = w['accentColorValue'] is int
+            ? w['accentColorValue'] as int
+            : settings.accentColorValue
+        ..enabled = w['enabled'] is bool
+            ? w['enabled'] as bool
+            : settings.enabled;
+    }
+    AppColors.primary = Color(b.colorValue);
     _persist();
     notifyListeners();
   }

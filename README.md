@@ -29,6 +29,13 @@ Built by [Fahad Riaz](https://github.com/fahadRiaz008).
 6. Choose your platform — Custom HTML, WordPress, Shopify, Wix,
    React, Next.js, Flutter Web or Other — follow only its numbered
    steps, copy the embed code, and paste it into your website.
+   The same step holds the **Bot Backup Vault**: copy a portable,
+   safety-coded backup of the whole bot (website details, every
+   answer, widget look — never leads), keep it in a note or email,
+   and paste it back on any device to restore. A pasted backup is
+   checked first and previewed (answers, quick questions, WhatsApp,
+   warnings) before anything changes; a damaged or edited backup
+   is refused in plain English.
 
 Your answers and settings travel inside the copied code. Changed an
 answer later? Copy the new code and paste it over the old one.
