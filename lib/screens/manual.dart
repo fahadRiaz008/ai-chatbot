@@ -116,6 +116,7 @@ const _sections = <_Section>[
         'بوٹ کو کم از کم ۳ جواب سکھائیں۔ وہ آپ کے ہی الفاظ میں جواب دے گا۔',
     stepsEn: [
       'Tap a suggestion chip to add that question, or tap "Add a question".',
+      'Or use the Bulk Q&A Importer: paste many Q:/A: pairs at once, tap "Check my paste", then add every ready answer in one tap. Questions your bot already knows are skipped.',
       'Write the answer visitors should see.',
       'Add other ways visitors may ask, e.g. price, charges, rate.',
       'Optionally add a button label and link under an answer.',
@@ -123,6 +124,7 @@ const _sections = <_Section>[
     ],
     stepsUr: [
       'تجویز والے سوال کو دبا کر شامل کریں، یا "سوال شامل کریں" دبائیں۔',
+      'یا بلک درآمد استعمال کریں: بہت سے سوال جواب ایک ساتھ چسپاں کریں، جانچیں، پھر تیار جواب ایک ہی دباؤ میں شامل کریں۔ جو سوال بوٹ پہلے سے جانتا ہے وہ چھوڑ دیے جاتے ہیں۔',
       'وہ جواب لکھیں جو آنے والوں کو نظر آنا چاہیے۔',
       'وہ الفاظ بھی لکھیں جن سے لوگ پوچھ سکتے ہیں، مثلاً قیمت، چارجز، ریٹ۔',
       'چاہیں تو جواب کے نیچے بٹن اور لنک بھی لگائیں۔',

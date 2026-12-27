@@ -13,7 +13,13 @@ Built by [Fahad Riaz](https://github.com/fahadRiaz008).
 
 1. Fill the form — website name, about, bot name, welcome message.
 2. Add contact details and your WhatsApp number for leads.
-3. Teach the bot at least 3 answers in your own words.
+3. Teach the bot at least 3 answers in your own words — or use the
+   **Bulk Q&A Importer**: paste many questions and answers at once
+   (`Q:`/`A:` pairs, `Question | Answer` lines, or a question with
+   its answer underneath), check the preview, and add every ready
+   answer in one tap. Questions the bot already knows, repeats in
+   the paste, and pairs missing an answer are named in plain
+   English and skipped, never added twice.
 4. Pick one of 6 mascots, a colour and the bubble position.
 5. Test it in the live preview (beside the form on desktop), and
    check the **Publish Readiness Coach** score — a 0–100 audit of
