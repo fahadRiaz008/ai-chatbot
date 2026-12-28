@@ -59,10 +59,8 @@ const _sections = <_Section>[
     icon: Icons.edit_note_rounded,
     titleEn: '1. Basics',
     titleUr: '۱۔ بنیادی معلومات',
-    introEn:
-        'One simple form builds your chatbot. It saves automatically as you type — there is no Save button to remember.',
-    introUr:
-        'ایک آسان فارم سے آپ کا چیٹ بوٹ بنتا ہے۔ لکھتے ہی خود محفوظ ہو جاتا ہے — محفوظ کرنے کا بٹن یاد رکھنے کی ضرورت نہیں۔',
+    introEn: 'One simple form builds your chatbot. It saves automatically as you type — there is no Save button to remember.',
+    introUr: 'ایک آسان فارم سے آپ کا چیٹ بوٹ بنتا ہے۔ لکھتے ہی خود محفوظ ہو جاتا ہے — محفوظ کرنے کا بٹن یاد رکھنے کی ضرورت نہیں۔',
     stepsEn: [
       'Write your website name — a business, a personal site, a portfolio, anything.',
       'Add your website URL if you have one (optional).',
@@ -75,18 +73,15 @@ const _sections = <_Section>[
       'ایک دو سطروں میں لکھیں کہ ویب سائٹ کس بارے میں ہے۔',
       'بوٹ کا نام رکھیں اور خوش آمدید کا پیغام اپنے الفاظ میں لکھیں۔',
     ],
-    exampleEn:
-        'Example: Website "Bright Smile Dental", bot "Nova", welcome "Hello! Ask me about appointments and prices."',
-    exampleUr:
-        'مثال: ویب سائٹ "برائٹ سمائل ڈینٹل"، بوٹ "نووا"، خوش آمدید "السلام علیکم! اپائنٹمنٹ اور قیمت کے بارے میں پوچھیں۔"',
+    exampleEn: 'Example: Website "Bright Smile Dental", bot "Nova", welcome "Hello! Ask me about appointments and prices."',
+    exampleUr: 'مثال: ویب سائٹ "برائٹ سمائل ڈینٹل"، بوٹ "نووا"، خوش آمدید "السلام علیکم! اپائنٹمنٹ اور قیمت کے بارے میں پوچھیں۔"',
     go: 0,
   ),
   _Section(
     icon: Icons.language_rounded,
     titleEn: '2. Your Website',
     titleUr: '۲۔ آپ کی ویب سائٹ',
-    introEn:
-        'The important information visitors ask about, plus how they can reach you.',
+    introEn: 'The important information visitors ask about, plus how they can reach you.',
     introUr: 'وہ اہم معلومات جو آنے والے پوچھتے ہیں، اور آپ سے رابطے کا طریقہ۔',
     stepsEn: [
       'Write important information: prices, services, offers.',
@@ -100,10 +95,8 @@ const _sections = <_Section>[
       'اپنا واٹس ایپ نمبر لکھیں — آنے والوں کی لیڈز آپ کے واٹس ایپ میں کھلیں گی۔',
       'پتہ، اوقات اور مفید لنکس شامل کریں۔',
     ],
-    exampleEn:
-        'Example: WhatsApp 0319 4432153 — a visitor who leaves their number is handed straight to this WhatsApp.',
-    exampleUr:
-        'مثال: واٹس ایپ ۰۳۱۹ ۴۴۳۲۱۵۳ — نمبر دینے والا سیدھا اسی واٹس ایپ پر بھیج دیا جائے گا۔',
+    exampleEn: 'Example: WhatsApp 0319 4432153 — a visitor who leaves their number is handed straight to this WhatsApp.',
+    exampleUr: 'مثال: واٹس ایپ ۰۳۱۹ ۴۴۳۲۱۵۳ — نمبر دینے والا سیدھا اسی واٹس ایپ پر بھیج دیا جائے گا۔',
     go: 0,
   ),
   _Section(
@@ -118,6 +111,7 @@ const _sections = <_Section>[
       'Tap a suggestion chip to add that question, or tap "Add a question".',
       'Or use the Bulk Q&A Importer: paste many Q:/A: pairs at once, tap "Check my paste", then add every ready answer in one tap. Questions your bot already knows are skipped.',
       'Write the answer visitors should see.',
+      'Check the Answer Polish Studio: it previews safe tidies (spacing, punctuation, ALL-CAPS) and flags short answers or missing next steps. Tap "Polish" to apply — your meaning never changes.',
       'Add other ways visitors may ask, e.g. price, charges, rate.',
       'Optionally add a button label and link under an answer.',
       'Write what the bot should say when it does not know.',
@@ -126,22 +120,20 @@ const _sections = <_Section>[
       'تجویز والے سوال کو دبا کر شامل کریں، یا "سوال شامل کریں" دبائیں۔',
       'یا بلک درآمد استعمال کریں: بہت سے سوال جواب ایک ساتھ چسپاں کریں، جانچیں، پھر تیار جواب ایک ہی دباؤ میں شامل کریں۔ جو سوال بوٹ پہلے سے جانتا ہے وہ چھوڑ دیے جاتے ہیں۔',
       'وہ جواب لکھیں جو آنے والوں کو نظر آنا چاہیے۔',
+      'جواب پالش اسٹوڈیو دیکھیں: یہ محفوظ درستگیاں پہلے دکھاتا ہے اور چھوٹے جواب یا اگلے قدم کی کمی بتاتا ہے۔ لگانے کے لیے پالش دبائیں — آپ کا مطلب کبھی نہیں بدلتا۔',
       'وہ الفاظ بھی لکھیں جن سے لوگ پوچھ سکتے ہیں، مثلاً قیمت، چارجز، ریٹ۔',
       'چاہیں تو جواب کے نیچے بٹن اور لنک بھی لگائیں۔',
       'لکھیں کہ جب بوٹ کو جواب نہ آئے تو وہ کیا کہے۔',
     ],
-    exampleEn:
-        'Example: Question "How much does it cost?" Answer "Prices start from Rs 2,500. Leave your number for an exact quote."',
-    exampleUr:
-        'مثال: سوال "قیمت کتنی ہے؟" جواب "قیمتیں ۲،۵۰۰ روپے سے شروع ہیں۔ درست قیمت کے لیے نمبر چھوڑ دیں۔"',
+    exampleEn: 'Example: Question "How much does it cost?" Answer "Prices start from Rs 2,500. Leave your number for an exact quote."',
+    exampleUr: 'مثال: سوال "قیمت کتنی ہے؟" جواب "قیمتیں ۲،۵۰۰ روپے سے شروع ہیں۔ درست قیمت کے لیے نمبر چھوڑ دیں۔"',
     go: 0,
   ),
   _Section(
     icon: Icons.palette_rounded,
     titleEn: '4. Appearance',
     titleUr: '۴۔ شکل و صورت',
-    introEn:
-        'Choose one of 6 assistant mascots (Sweet Bubble, Helmet Companion, Glass Orb, Bot Friend, Star Comet, Headphones Bubble), a colour, the bubble position and quick questions. The mascot you pick is exactly what visitors see on your website.',
+    introEn: 'Choose one of 6 assistant mascots (Sweet Bubble, Helmet Companion, Glass Orb, Bot Friend, Star Comet, Headphones Bubble), a colour, the bubble position and quick questions. The mascot you pick is exactly what visitors see on your website.',
     introUr:
         '۶ ماسکوٹس میں سے ایک چنیں، رنگ، ببل کی جگہ اور تیار سوال مقرر کریں۔',
     stepsEn: [
@@ -156,10 +148,8 @@ const _sections = <_Section>[
       'زیادہ سے زیادہ ۴ تیار سوال لکھیں جو آنے والے دبا سکیں۔',
       'ببل کا نام مقرر کریں، مثلاً "ہم سے بات کریں"۔',
     ],
-    exampleEn:
-        'Example: Sweet Bubble mascot, emerald colour, bottom right — or Helmet Companion, Glass Orb, Bot Friend, Star Comet, Headphones Bubble.',
-    exampleUr:
-        'مثال: زمردی ماسکوٹ، زمردی رنگ، نیچے دائیں — بوٹ اسٹوڈیو کی پہچان والی شکل۔',
+    exampleEn: 'Example: Sweet Bubble mascot, emerald colour, bottom right — or Helmet Companion, Glass Orb, Bot Friend, Star Comet, Headphones Bubble.',
+    exampleUr: 'مثال: زمردی ماسکوٹ، زمردی رنگ، نیچے دائیں — بوٹ اسٹوڈیو کی پہچان والی شکل۔',
     go: 0,
   ),
   _Section(
@@ -180,20 +170,16 @@ const _sections = <_Section>[
       'جواب غلط یا غائب ہو تو "یہ جواب ٹھیک کریں" دبا کر مرحلہ ۳ میں بدلیں۔',
       'ہر جواب درست ہونے تک دوبارہ آزمائیں۔',
     ],
-    exampleEn:
-        'Example: ask "price?" — if the bot gives your saved price answer, visitors will get the same.',
-    exampleUr:
-        'مثال: پوچھیں "قیمت؟" — اگر بوٹ آپ کا محفوظ جواب دے تو آنے والوں کو بھی یہی ملے گا۔',
+    exampleEn: 'Example: ask "price?" — if the bot gives your saved price answer, visitors will get the same.',
+    exampleUr: 'مثال: پوچھیں "قیمت؟" — اگر بوٹ آپ کا محفوظ جواب دے تو آنے والوں کو بھی یہی ملے گا۔',
     go: 0,
   ),
   _Section(
     icon: Icons.rocket_launch_rounded,
     titleEn: '6. Publish / Connect',
     titleUr: '۶۔ شائع کریں / جوڑیں',
-    introEn:
-        'Add the bot to any website. Pick your platform and follow only its steps.',
-    introUr:
-        'بوٹ کسی بھی ویب سائٹ پر لگائیں۔ اپنا پلیٹ فارم چنیں اور صرف اسی کے مراحل پر عمل کریں۔',
+    introEn: 'Add the bot to any website. Pick your platform and follow only its steps.',
+    introUr: 'بوٹ کسی بھی ویب سائٹ پر لگائیں۔ اپنا پلیٹ فارم چنیں اور صرف اسی کے مراحل پر عمل کریں۔',
     stepsEn: [
       'Choose where your website is built: Custom HTML, WordPress, Shopify, Wix, React, Next.js, Flutter Web or Other.',
       'Tap "Copy embed code" — your answers and settings travel inside the code.',
@@ -208,20 +194,16 @@ const _sections = <_Section>[
       'شائع کریں، ویب سائٹ ریفریش کریں اور ماسکوٹ ببل دبا کر آزمائیں۔',
       'بعد میں جواب بدلا؟ نیا کوڈ کاپی کر کے پرانے پر پیسٹ کر دیں۔',
     ],
-    exampleEn:
-        'Example: a WordPress owner pastes the code in the footer scripts box, publishes, and the bubble appears on every page.',
-    exampleUr:
-        'مثال: ورڈپریس والا کوڈ فوٹر اسکرپٹس میں پیسٹ کرے، شائع کرے، اور ببل ہر صفحے پر آ جائے گا۔',
+    exampleEn: 'Example: a WordPress owner pastes the code in the footer scripts box, publishes, and the bubble appears on every page.',
+    exampleUr: 'مثال: ورڈپریس والا کوڈ فوٹر اسکرپٹس میں پیسٹ کرے، شائع کرے، اور ببل ہر صفحے پر آ جائے گا۔',
     go: 0,
   ),
   _Section(
     icon: Icons.chat_rounded,
     titleEn: '7. WhatsApp Bot — how it works',
     titleUr: '۷۔ واٹس ایپ بوٹ — یہ کیسے کام کرتا ہے',
-    introEn:
-        'Two different things: (1) WhatsApp lead handoff — already live in your widget; (2) a bot that replies inside WhatsApp itself — a later Meta setup.',
-    introUr:
-        'دو الگ چیزیں ہیں: (۱) واٹس ایپ لیڈ — آپ کے وِجٹ میں پہلے سے موجود ہے؛ (۲) بوٹ جو واٹس ایپ کے اندر خود جواب دے — یہ بعد میں میٹا سیٹ اپ سے ہوگا۔',
+    introEn: 'Two different things: (1) WhatsApp lead handoff — already live in your widget; (2) a bot that replies inside WhatsApp itself — a later Meta setup.',
+    introUr: 'دو الگ چیزیں ہیں: (۱) واٹس ایپ لیڈ — آپ کے وِجٹ میں پہلے سے موجود ہے؛ (۲) بوٹ جو واٹس ایپ کے اندر خود جواب دے — یہ بعد میں میٹا سیٹ اپ سے ہوگا۔',
     stepsEn: [
       'Now (free): visitor leaves name/number in the website bot, taps Send on WhatsApp, and the lead lands on your WhatsApp. The real lead always reaches WhatsApp first.',
       'Later (Meta WhatsApp Business API): register a dedicated number with Meta, connect a server (webhook) that receives messages and replies using your BotStudio answers.',
@@ -234,10 +216,8 @@ const _sections = <_Section>[
       'میٹا کچھ مفت گفتگو دیتا ہے، پھر فی گفتگو چارج کرتا ہے — اس لیے یہ تب آن کریں جب کوئی ادائیگی والا کلائنٹ مانگے۔',
       'دونوں جگہ وہی جوابات چلیں گے: ویب سائٹ بوٹ اور واٹس ایپ بوٹ صرف آپ کی معلومات سے جواب دیں گے۔',
     ],
-    exampleEn:
-        'Example: a school gets admission questions on WhatsApp at night; the bot answers fees/timings from BotStudio, and interested parents become leads on the owner WhatsApp.',
-    exampleUr:
-        'مثال: اسکول کو رات کو واٹس ایپ پر داخلے کے سوال آئیں؛ بوٹ بوٹ اسٹوڈیو سے فیس/اوقات بتا دے، اور دلچسپی والے والدین مالک کے واٹس ایپ پر لیڈ بن جائیں۔',
+    exampleEn: 'Example: a school gets admission questions on WhatsApp at night; the bot answers fees/timings from BotStudio, and interested parents become leads on the owner WhatsApp.',
+    exampleUr: 'مثال: اسکول کو رات کو واٹس ایپ پر داخلے کے سوال آئیں؛ بوٹ بوٹ اسٹوڈیو سے فیس/اوقات بتا دے، اور دلچسپی والے والدین مالک کے واٹس ایپ پر لیڈ بن جائیں۔',
     go: 0,
   ),
 ];
@@ -544,8 +524,9 @@ class _ManualScreenState extends State<ManualScreen> {
             const SizedBox(height: 15),
             GradientButton(
               label: urdu ? 'وہاں لے چلو' : 'Take me there',
-              icon:
-                  urdu ? Icons.arrow_back_rounded : Icons.arrow_forward_rounded,
+              icon: urdu
+                  ? Icons.arrow_back_rounded
+                  : Icons.arrow_forward_rounded,
               onPressed: () => _takeMeThere(s),
             ),
           ],

@@ -19,7 +19,14 @@ Built by [Fahad Riaz](https://github.com/fahadRiaz008).
    its answer underneath), check the preview, and add every ready
    answer in one tap. Questions the bot already knows, repeats in
    the paste, and pairs missing an answer are named in plain
-   English and skipped, never added twice.
+   English and skipped, never added twice. The same step holds the
+   **Answer Polish Studio**: a 0–100 friendliness score for your own
+   words, with safe tidies previewed before they apply (spacing,
+   punctuation, repeated words, a missing "?", ALL-CAPS softened to
+   sentence case) and plain advice for answers that are too short,
+   a long wall of text, missing a next step, duplicated, blank, or
+   switched off. Meaning is never invented — polish in one tap, or
+   apply each tidy on its own.
 4. Pick one of 6 mascots, a colour and the bubble position.
 5. Test it in the live preview (beside the form on desktop), and
    check the **Publish Readiness Coach** score — a 0–100 audit of
