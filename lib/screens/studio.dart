@@ -5,6 +5,7 @@ import '../brain/answer_polish.dart';
 import '../brain/bot_backup.dart';
 import '../brain/chat_brain.dart';
 import '../brain/qa_import.dart';
+import '../brain/quick_questions.dart';
 import '../brain/readiness.dart';
 import '../brain/test_pack.dart';
 import '../core/theme.dart';
@@ -1705,6 +1706,8 @@ class _StudioScreenState extends State<StudioScreen> {
         },
       ),
       const SizedBox(height: 16),
+      _smartQuickQuestions(),
+      const SizedBox(height: 14),
       _optional('Quick questions & bubble label', [
         _field(
           'quick',
@@ -1729,6 +1732,357 @@ class _StudioScreenState extends State<StudioScreen> {
       ]),
     ],
   );
+
+  /// Smart Quick Questions: the tappable chips visitors see first,
+  /// tested against the real bot, with the best four recommended
+  /// from answers the owner already taught it.
+  Widget _smartQuickQuestions() {
+    final report = SmartQuickQuestions.evaluate(business: b, knowledge: qa);
+    final gradeColor = report.score >= 80
+        ? AppColors.mint
+        : report.score >= 50
+        ? AppColors.amber
+        : AppColors.rust;
+    final currentKeys = {
+      for (final item in report.items) ChatBrain.normalize(item.question),
+    };
+    return ScrollReveal(
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.cardSoft,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.emerald.withValues(alpha: 0.45)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                RingGauge(
+                  value: report.score / 100,
+                  label: 'Quick questions',
+                  size: 86,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Smart Quick Questions',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 15.5,
+                              ),
+                            ),
+                          ),
+                          LiveDot(),
+                        ],
+                      ),
+                      const SizedBox(height: 3),
+                      AnimatedCount(
+                        value: report.score.toDouble(),
+                        format: (v) => '${v.round()} / 100',
+                        style: AppColors.display(size: 24),
+                      ),
+                      Text(
+                        report.grade,
+                        style: TextStyle(
+                          color: gradeColor,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13.5,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        report.total == 0
+                            ? 'Visitors tap these chips instead of typing. '
+                                  'Pick the best four below in one tap.'
+                            : '${report.answerableCount} of ${report.total} chips '
+                                  'lead to a real answer. Every chip is tested '
+                                  'against your bot, exactly as a visitor taps it.',
+                        style: const TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 12.5,
+                          height: 1.35,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            if (report.items.isNotEmpty) ...[
+              const SizedBox(height: 13),
+              const Text(
+                'What visitors see now',
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 7,
+                runSpacing: 7,
+                children: [
+                  for (var i = 0; i < report.items.length; i++)
+                    ScrollReveal(
+                      key: ValueKey('chip-${report.items[i].question}'),
+                      delay: Duration(milliseconds: 55 * i),
+                      rise: 14,
+                      child: _quickChip(report.items[i]),
+                    ),
+                ],
+              ),
+              for (final item in report.items.where((i) => i.issues.isNotEmpty))
+                Padding(
+                  padding: const EdgeInsets.only(top: 7),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(
+                        Icons.tips_and_updates_rounded,
+                        color: AppColors.rust,
+                        size: 16,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          '"${item.question}" — ${item.issues.first}',
+                          style: const TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 12.5,
+                            height: 1.35,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+            const SizedBox(height: 14),
+            const Text(
+              'Best four for your bot',
+              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+            ),
+            const SizedBox(height: 3),
+            const Text(
+              'Chosen from answers you already taught it, in the order '
+              'visitors ask. Nothing here needs a new answer.',
+              style: TextStyle(
+                color: AppColors.muted,
+                fontSize: 12.5,
+                height: 1.35,
+              ),
+            ),
+            const SizedBox(height: 9),
+            if (report.recommended.isEmpty)
+              const Text(
+                'Teach your bot at least one answer in step 3 and the '
+                'best chips will appear here.',
+                style: TextStyle(color: AppColors.muted, fontSize: 12.5),
+              )
+            else
+              for (var i = 0; i < report.recommended.length; i++)
+                ScrollReveal(
+                  key: ValueKey('pick-${report.recommended[i].question}'),
+                  delay: Duration(milliseconds: 45 * i),
+                  rise: 18,
+                  child: _quickPickRow(
+                    i + 1,
+                    report.recommended[i],
+                    alreadyOn: currentKeys.contains(
+                      ChatBrain.normalize(report.recommended[i].question),
+                    ),
+                    report: report,
+                  ),
+                ),
+            if (report.recommended.isNotEmpty && !report.alreadyBest) ...[
+              const SizedBox(height: 11),
+              FilledButton.icon(
+                onPressed: () => _useBestQuickQuestions(report),
+                icon: const Icon(Icons.touch_app_rounded, size: 18),
+                label: Text(
+                  'Use best ${report.recommended.length} quick questions',
+                ),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.emerald,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 13,
+                  ),
+                ),
+              ),
+            ] else if (report.alreadyBest) ...[
+              const SizedBox(height: 11),
+              const Text(
+                'Your chips are already the best four. Visitors can tap '
+                'their way to an answer.',
+                style: TextStyle(
+                  color: AppColors.mint,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _quickChip(QuickQuestionItem item) {
+    final color = item.isHealthy ? AppColors.mint : AppColors.rust;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: color.withValues(alpha: 0.45)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            item.isHealthy
+                ? Icons.check_circle_rounded
+                : Icons.warning_amber_rounded,
+            color: color,
+            size: 15,
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              item.question,
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _quickPickRow(
+    int rank,
+    QuickQuestionPick pick, {
+    required bool alreadyOn,
+    required QuickQuestionReport report,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.card.withValues(alpha: 0.65),
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: AppColors.stroke),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 27,
+            height: 27,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.amber, width: 2),
+              color: AppColors.amber.withValues(alpha: 0.12),
+            ),
+            child: Text(
+              '$rank',
+              style: const TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: 13,
+                color: AppColors.amber,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  pick.question,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13.5,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  pick.reason,
+                  style: const TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 12.5,
+                    height: 1.3,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (alreadyOn)
+            const Pill(
+              label: 'On now',
+              color: AppColors.mint,
+              icon: Icons.check_rounded,
+            )
+          else
+            TextButton(
+              onPressed: () => _addQuickQuestion(pick.question, report),
+              child: Text(
+                report.total < SmartQuickQuestions.maxChips ? 'Add' : 'Swap in',
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  void _setQuickQuestions(List<String> questions, String message) {
+    b.suggestedQuestions = questions.take(4).toList();
+    _dirty.remove('quick');
+    _c['quick']?.text = b.suggestedQuestions.join('\n');
+    _save();
+    setState(() {});
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _useBestQuickQuestions(QuickQuestionReport report) {
+    _setQuickQuestions([
+      for (final pick in report.recommended) pick.question,
+    ], 'Best quick questions are on. Test them in step 5.');
+  }
+
+  void _addQuickQuestion(String question, QuickQuestionReport report) {
+    final next = [for (final item in report.items) item.question];
+    if (next.length < SmartQuickQuestions.maxChips) {
+      next.add(question);
+      _setQuickQuestions(next, 'Quick question added. Test it in step 5.');
+      return;
+    }
+    // Full: swap out the weakest chip — one the bot cannot answer
+    // first, otherwise the last chip.
+    var weakest = next.length - 1;
+    for (var i = 0; i < report.items.length; i++) {
+      if (!report.items[i].answerable) {
+        weakest = i;
+        break;
+      }
+    }
+    final removed = next[weakest];
+    next[weakest] = question;
+    _setQuickQuestions(
+      next,
+      'Swapped in — "$removed" is off. Test your chips in step 5.',
+    );
+  }
 
   Widget _testSection(bool wide) {
     return Column(

@@ -27,7 +27,15 @@ Built by [Fahad Riaz](https://github.com/fahadRiaz008).
    a long wall of text, missing a next step, duplicated, blank, or
    switched off. Meaning is never invented — polish in one tap, or
    apply each tidy on its own.
-4. Pick one of 6 mascots, a colour and the bubble position.
+4. Pick one of 6 mascots, a colour and the bubble position. The
+   same step holds **Smart Quick Questions**: the tappable chips
+   visitors see first are tested against the real bot (a chip the
+   bot cannot answer, a repeat, or an over-long chip is named in
+   plain English), scored 0–100, and the best four are recommended
+   from answers you already taught it — what you offer, price,
+   contact, hours, in the order visitors ask, one chip per topic.
+   Put the best four on in one tap, swap a single chip in (the
+   weakest chip makes room), or keep writing your own below.
 5. Test it in the live preview (beside the form on desktop), and
    check the **Publish Readiness Coach** score — a 0–100 audit of
    your name, answers, quick questions, WhatsApp and buttons, with
