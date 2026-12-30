@@ -46,7 +46,12 @@ Built by [Fahad Riaz](https://github.com/fahadRiaz008).
    the bot should hand over to you) are asked to the real bot, each
    reply is shown with an Answered / Handed to you / Needs an answer
    verdict and a visitor score, and any gap can be added to step 3
-   with one tap.
+   with one tap. The same step holds **Confusion Guard**: every
+   question you taught (plus each "other ways to ask" phrase) is
+   asked to the real bot and checked to land on its own answer, so
+   answers that steal each other's questions are named with the
+   shared words behind the mix-up, scored 0–100, and the words
+   that tell them apart can be added in one tap.
 6. Choose your platform — Custom HTML, WordPress, Shopify, Wix,
    React, Next.js, Flutter Web or Other — follow only its numbered
    steps, copy the embed code, and paste it into your website.

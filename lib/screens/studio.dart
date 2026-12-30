@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../brain/answer_polish.dart';
 import '../brain/bot_backup.dart';
 import '../brain/chat_brain.dart';
+import '../brain/confusion_guard.dart';
 import '../brain/qa_import.dart';
 import '../brain/quick_questions.dart';
 import '../brain/readiness.dart';
@@ -66,22 +67,19 @@ class _StudioScreenState extends State<StudioScreen> {
   /// A step counts as done when its essentials are filled, so the
   /// owner can see at a glance what is left — no hunting.
   bool _stepDone(int n) => switch (n) {
-    1 =>
-      b.name.trim().isNotEmpty &&
-          b.name != 'My Website' &&
-          b.about.trim().isNotEmpty &&
-          b.botName.trim().isNotEmpty,
-    2 =>
-      b.importantInfo.trim().isNotEmpty &&
-          (b.contactEmail.trim().isNotEmpty ||
-              b.ownerWhatsapp.trim().isNotEmpty),
-    3 => qa.where((e) => e.answer.trim().isNotEmpty).length >= 3,
-    4 => b.mascotVariant.isNotEmpty,
-    5 =>
-      qa.where((e) => e.answer.trim().isNotEmpty).length >= 3 &&
-          b.fallback.trim().isNotEmpty,
-    _ => b.platform.isNotEmpty,
-  };
+        1 => b.name.trim().isNotEmpty &&
+            b.name != 'My Website' &&
+            b.about.trim().isNotEmpty &&
+            b.botName.trim().isNotEmpty,
+        2 => b.importantInfo.trim().isNotEmpty &&
+            (b.contactEmail.trim().isNotEmpty ||
+                b.ownerWhatsapp.trim().isNotEmpty),
+        3 => qa.where((e) => e.answer.trim().isNotEmpty).length >= 3,
+        4 => b.mascotVariant.isNotEmpty,
+        5 => qa.where((e) => e.answer.trim().isNotEmpty).length >= 3 &&
+            b.fallback.trim().isNotEmpty,
+        _ => b.platform.isNotEmpty,
+      };
 
   int get _firstTodo {
     for (var n = 1; n <= 6; n++) {
@@ -229,144 +227,145 @@ class _StudioScreenState extends State<StudioScreen> {
   }
 
   Widget _hero(bool wide) => Container(
-    padding: EdgeInsets.all(wide ? 22 : 16),
-    decoration: BoxDecoration(
-      gradient: AppColors.heroGradient,
-      borderRadius: BorderRadius.circular(24),
-      boxShadow: AppColors.softShadow,
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            MascotVariantMark(variantId: b.mascotVariant, size: 62),
-            const SizedBox(width: 13),
-            Expanded(
-              child: Text(
-                'Build your website chatbot',
-                style: AppColors.display(size: 24, color: Colors.white),
-              ),
-            ),
-          ],
+        padding: EdgeInsets.all(wide ? 22 : 16),
+        decoration: BoxDecoration(
+          gradient: AppColors.heroGradient,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: AppColors.softShadow,
         ),
-        const SizedBox(height: 10),
-        const Text(
-          'One simple form. Fill it in, test your bot, then add it to any website — business, personal or portfolio.',
-          style: TextStyle(color: Color(0xFFD8EDE3), height: 1.4),
-        ),
-        const SizedBox(height: 13),
-        Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(99),
-                child: LinearProgressIndicator(
-                  value: _progress / 100,
-                  minHeight: 8,
-                  backgroundColor: Colors.white24,
-                  color: AppColors.amberLight,
+            Row(
+              children: [
+                MascotVariantMark(variantId: b.mascotVariant, size: 62),
+                const SizedBox(width: 13),
+                Expanded(
+                  child: Text(
+                    'Build your website chatbot',
+                    style: AppColors.display(size: 24, color: Colors.white),
+                  ),
                 ),
-              ),
+              ],
             ),
-            const SizedBox(width: 10),
-            Text(
-              '$_progress% ready',
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
-              ),
+            const SizedBox(height: 10),
+            const Text(
+              'One simple form. Fill it in, test your bot, then add it to any website — business, personal or portfolio.',
+              style: TextStyle(color: Color(0xFFD8EDE3), height: 1.4),
             ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 7,
-          runSpacing: 7,
-          children: [
-            for (var i = 0; i < _stepNames.length; i++)
-              Material(
-                color: const Color(0xFF0A4A3E),
-                borderRadius: BorderRadius.circular(99),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(99),
-                  onTap: () => _goSection(i + 1),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(99),
-                      border: Border.all(
-                        color: AppColors.amberLight.withValues(alpha: 0.55),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          _stepDone(i + 1)
-                              ? Icons.check_circle_rounded
-                              : i == 5
-                              ? Icons.rocket_launch_rounded
-                              : Icons.circle_outlined,
-                          size: 14,
-                          color: _stepDone(i + 1)
-                              ? const Color(0xFF4ADE80)
-                              : AppColors.amberLight,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          '${i + 1} ${_stepNames[i]}',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
+            const SizedBox(height: 13),
+            Row(
+              children: [
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(99),
+                    child: LinearProgressIndicator(
+                      value: _progress / 100,
+                      minHeight: 8,
+                      backgroundColor: Colors.white24,
+                      color: AppColors.amberLight,
                     ),
                   ),
                 ),
+                const SizedBox(width: 10),
+                Text(
+                  '$_progress% ready',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 7,
+              runSpacing: 7,
+              children: [
+                for (var i = 0; i < _stepNames.length; i++)
+                  Material(
+                    color: const Color(0xFF0A4A3E),
+                    borderRadius: BorderRadius.circular(99),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(99),
+                      onTap: () => _goSection(i + 1),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(99),
+                          border: Border.all(
+                            color: AppColors.amberLight.withValues(alpha: 0.55),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              _stepDone(i + 1)
+                                  ? Icons.check_circle_rounded
+                                  : i == 5
+                                      ? Icons.rocket_launch_rounded
+                                      : Icons.circle_outlined,
+                              size: 14,
+                              color: _stepDone(i + 1)
+                                  ? const Color(0xFF4ADE80)
+                                  : AppColors.amberLight,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              '${i + 1} ${_stepNames[i]}',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: () => _goSection(_firstTodo),
+              icon: const Icon(Icons.play_arrow_rounded, size: 18),
+              label: Text(
+                _progress >= 100
+                    ? 'All done — go to Publish'
+                    : 'Continue: ${_stepNames[_firstTodo - 1]}',
               ),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.amberLight,
+                foregroundColor: AppColors.emeraldDeep,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                const Icon(
+                  Icons.cloud_done_rounded,
+                  size: 15,
+                  color: AppColors.amberLight,
+                ),
+                const SizedBox(width: 5),
+                const Expanded(
+                  child: Text(
+                    'Saved automatically as you type',
+                    style: TextStyle(color: Color(0xFFD8EDE3), fontSize: 12.5),
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
-        const SizedBox(height: 12),
-        FilledButton.icon(
-          onPressed: () => _goSection(_firstTodo),
-          icon: const Icon(Icons.play_arrow_rounded, size: 18),
-          label: Text(
-            _progress >= 100
-                ? 'All done — go to Publish'
-                : 'Continue: ${_stepNames[_firstTodo - 1]}',
-          ),
-          style: FilledButton.styleFrom(
-            backgroundColor: AppColors.amberLight,
-            foregroundColor: AppColors.emeraldDeep,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          ),
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            const Icon(
-              Icons.cloud_done_rounded,
-              size: 15,
-              color: AppColors.amberLight,
-            ),
-            const SizedBox(width: 5),
-            const Expanded(
-              child: Text(
-                'Saved automatically as you type',
-                style: TextStyle(color: Color(0xFFD8EDE3), fontSize: 12.5),
-              ),
-            ),
-          ],
-        ),
-      ],
-    ),
-  );
+      );
 
   static const _stepNames = [
     'Basics',
@@ -395,94 +394,96 @@ class _StudioScreenState extends State<StudioScreen> {
     String subtitle,
     Widget child, {
     Key? key,
-  }) => Padding(
-    key: _sectionKeys[n - 1],
-    padding: const EdgeInsets.only(bottom: 16),
-    child: ScrollReveal(
-      child: SectionCard(
-        title: 'Step $n of 6 · $title',
-        subtitle: subtitle,
-        trailing: Pill(
-          label: _stepDone(n) ? 'Done' : 'To do',
-          color: _stepDone(n) ? AppColors.mint : AppColors.amber,
-          icon: _stepDone(n)
-              ? Icons.check_circle_rounded
-              : Icons.pending_outlined,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            child,
-            if (n < 6) ...[
-              const SizedBox(height: 14),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  if (n > 1)
-                    TextButton.icon(
-                      onPressed: () => _goSection(n - 1),
-                      icon: const Icon(Icons.arrow_back_rounded, size: 17),
-                      label: const Text('Back'),
-                    )
-                  else
-                    const SizedBox.shrink(),
-                  Flexible(
-                    child: FilledButton.icon(
-                      onPressed: () => _goSection(n + 1),
-                      icon: const Icon(Icons.arrow_downward_rounded, size: 17),
-                      label: Text(
-                        'Next: ${_stepNames[n]}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.emerald,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 13,
+  }) =>
+      Padding(
+        key: _sectionKeys[n - 1],
+        padding: const EdgeInsets.only(bottom: 16),
+        child: ScrollReveal(
+          child: SectionCard(
+            title: 'Step $n of 6 · $title',
+            subtitle: subtitle,
+            trailing: Pill(
+              label: _stepDone(n) ? 'Done' : 'To do',
+              color: _stepDone(n) ? AppColors.mint : AppColors.amber,
+              icon: _stepDone(n)
+                  ? Icons.check_circle_rounded
+                  : Icons.pending_outlined,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                child,
+                if (n < 6) ...[
+                  const SizedBox(height: 14),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      if (n > 1)
+                        TextButton.icon(
+                          onPressed: () => _goSection(n - 1),
+                          icon: const Icon(Icons.arrow_back_rounded, size: 17),
+                          label: const Text('Back'),
+                        )
+                      else
+                        const SizedBox.shrink(),
+                      Flexible(
+                        child: FilledButton.icon(
+                          onPressed: () => _goSection(n + 1),
+                          icon: const Icon(Icons.arrow_downward_rounded,
+                              size: 17),
+                          label: Text(
+                            'Next: ${_stepNames[n]}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.emerald,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 13,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
                 ],
-              ),
-            ],
-          ],
+              ],
+            ),
+          ),
         ),
-      ),
-    ),
-  );
+      );
 
   /// Optional fields stay collapsed so each step feels short.
   Widget _optional(String title, List<Widget> children) => Container(
-    margin: const EdgeInsets.only(bottom: 12),
-    decoration: BoxDecoration(
-      color: AppColors.cardSoft,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: AppColors.stroke),
-    ),
-    child: ExpansionTile(
-      shape: const Border(),
-      collapsedShape: const Border(),
-      tilePadding: const EdgeInsets.symmetric(horizontal: 16),
-      childrenPadding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
-      leading: const Icon(
-        Icons.tune_rounded,
-        color: AppColors.emerald,
-        size: 19,
-      ),
-      title: Text(
-        title,
-        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-      ),
-      subtitle: const Text(
-        'Optional — skip if you like',
-        style: TextStyle(color: AppColors.muted, fontSize: 12),
-      ),
-      children: children,
-    ),
-  );
+        margin: const EdgeInsets.only(bottom: 12),
+        decoration: BoxDecoration(
+          color: AppColors.cardSoft,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.stroke),
+        ),
+        child: ExpansionTile(
+          shape: const Border(),
+          collapsedShape: const Border(),
+          tilePadding: const EdgeInsets.symmetric(horizontal: 16),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+          leading: const Icon(
+            Icons.tune_rounded,
+            color: AppColors.emerald,
+            size: 19,
+          ),
+          title: Text(
+            title,
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+          ),
+          subtitle: const Text(
+            'Optional — skip if you like',
+            style: TextStyle(color: AppColors.muted, fontSize: 12),
+          ),
+          children: children,
+        ),
+      );
 
   Widget _field(
     String key,
@@ -522,16 +523,15 @@ class _StudioScreenState extends State<StudioScreen> {
             controller: _ctl(key, initial),
             maxLines: lines,
             keyboardType: keyboard,
-            textInputAction: lines > 1
-                ? TextInputAction.newline
-                : TextInputAction.next,
+            textInputAction:
+                lines > 1 ? TextInputAction.newline : TextInputAction.next,
             autofillHints: keyboard == TextInputType.emailAddress
                 ? const [AutofillHints.email]
                 : keyboard == TextInputType.phone
-                ? const [AutofillHints.telephoneNumber]
-                : keyboard == TextInputType.url
-                ? const [AutofillHints.url]
-                : null,
+                    ? const [AutofillHints.telephoneNumber]
+                    : keyboard == TextInputType.url
+                        ? const [AutofillHints.url]
+                        : null,
             style: const TextStyle(fontSize: 16),
             onChanged: (v) {
               _dirty.add(key);
@@ -583,8 +583,8 @@ class _StudioScreenState extends State<StudioScreen> {
 
   String? _emailCheck(String v) =>
       v.trim().isEmpty || (v.contains('@') && v.contains('.'))
-      ? null
-      : 'This email looks incomplete — visitors will use it to reach you.';
+          ? null
+          : 'This email looks incomplete — visitors will use it to reach you.';
 
   String? _urlCheck(String v) => v.trim().isEmpty || v.trim().contains('.')
       ? null
@@ -592,130 +592,134 @@ class _StudioScreenState extends State<StudioScreen> {
 
   String? _phoneCheck(String v) =>
       v.trim().isEmpty || v.replaceAll(RegExp(r'[^0-9]'), '').length >= 10
-      ? null
-      : 'Enter the full number with country or area code.';
+          ? null
+          : 'Enter the full number with country or area code.';
 
   Widget _basics() => Column(
-    children: [
-      _field(
-        'name',
-        'Website name',
-        b.name,
-        (v) => b.name = v,
-        helper: 'The name visitors see in the chat header.',
-        hint: 'e.g. Bright Smile Dental, or Fahad Riaz Portfolio',
-      ),
-      _field(
-        'about',
-        'What is this website about?',
-        b.about,
-        (v) => b.about = v,
-        helper: 'One or two simple lines. The bot uses this to introduce you.',
-        hint: 'e.g. We build mobile apps and websites for small businesses.',
-        lines: 2,
-      ),
-      _field(
-        'bot',
-        'Bot name',
-        b.botName,
-        (v) => b.botName = v,
-        helper: 'Give your bot a friendly name. Nova is a good default.',
-        hint: 'e.g. Nova',
-      ),
-      _field(
-        'welcome',
-        'Welcome message',
-        s.welcomeText,
-        (v) {
-          s.welcomeText = v;
-          b.greeting = v;
-        },
-        helper: 'The first message every visitor reads.',
-        hint: 'Hello! How can I help you today?',
-        lines: 2,
-      ),
-      _optional('More details', [
-        _field(
-          'url',
-          'Website address',
-          b.websiteUrl,
-          (v) => b.websiteUrl = v,
-          helper: 'Where this bot will live.',
-          hint: 'https://your-website.com',
-          keyboard: TextInputType.url,
-          check: _urlCheck,
-        ),
-        _field(
-          'owner',
-          'Your name',
-          b.ownerName,
-          (v) => b.ownerName = v,
-          hint: 'e.g. Fahad Riaz',
-        ),
-      ]),
-    ],
-  );
+        children: [
+          _field(
+            'name',
+            'Website name',
+            b.name,
+            (v) => b.name = v,
+            helper: 'The name visitors see in the chat header.',
+            hint: 'e.g. Bright Smile Dental, or Fahad Riaz Portfolio',
+          ),
+          _field(
+            'about',
+            'What is this website about?',
+            b.about,
+            (v) => b.about = v,
+            helper:
+                'One or two simple lines. The bot uses this to introduce you.',
+            hint:
+                'e.g. We build mobile apps and websites for small businesses.',
+            lines: 2,
+          ),
+          _field(
+            'bot',
+            'Bot name',
+            b.botName,
+            (v) => b.botName = v,
+            helper: 'Give your bot a friendly name. Nova is a good default.',
+            hint: 'e.g. Nova',
+          ),
+          _field(
+            'welcome',
+            'Welcome message',
+            s.welcomeText,
+            (v) {
+              s.welcomeText = v;
+              b.greeting = v;
+            },
+            helper: 'The first message every visitor reads.',
+            hint: 'Hello! How can I help you today?',
+            lines: 2,
+          ),
+          _optional('More details', [
+            _field(
+              'url',
+              'Website address',
+              b.websiteUrl,
+              (v) => b.websiteUrl = v,
+              helper: 'Where this bot will live.',
+              hint: 'https://your-website.com',
+              keyboard: TextInputType.url,
+              check: _urlCheck,
+            ),
+            _field(
+              'owner',
+              'Your name',
+              b.ownerName,
+              (v) => b.ownerName = v,
+              hint: 'e.g. Fahad Riaz',
+            ),
+          ]),
+        ],
+      );
 
   Widget _website() => Column(
-    children: [
-      _field(
-        'info',
-        'Important information',
-        b.importantInfo,
-        (v) => b.importantInfo = v,
-        helper: 'Prices, services or offers visitors must know. Short lines work best.',
-        hint: 'e.g. Consultation Rs 2,000 · Open Mon-Sat',
-        lines: 3,
-      ),
-      _field(
-        'email',
-        'Contact email',
-        b.contactEmail,
-        (v) => b.contactEmail = v,
-        helper: 'Shown when a visitor wants to reach you directly.',
-        hint: 'e.g. hello@your-website.com',
-        keyboard: TextInputType.emailAddress,
-        check: _emailCheck,
-      ),
-      _field(
-        'whatsapp',
-        'WhatsApp number',
-        b.ownerWhatsapp,
-        (v) => b.ownerWhatsapp = v,
-        helper: 'Visitor leads open in your WhatsApp with one tap. This is the fastest way to get customers.',
-        hint: 'e.g. 0319 4432153',
-        keyboard: TextInputType.phone,
-        check: _phoneCheck,
-      ),
-      _optional('More contact details', [
-        _field(
-          'phone',
-          'Phone number',
-          b.phone,
-          (v) => b.phone = v,
-          keyboard: TextInputType.phone,
-          check: _phoneCheck,
-        ),
-        _field(
-          'loc',
-          'Location & opening hours',
-          b.locationHours,
-          (v) => b.locationHours = v,
-          hint: 'e.g. Main Road, Lahore · Mon-Sat 9 AM - 8 PM',
-          lines: 2,
-        ),
-        _field(
-          'links',
-          'Useful links',
-          b.links,
-          (v) => b.links = v,
-          helper: 'One link per line, like: Prices https://...',
-          hint: 'Prices https://your-website.com/prices',
-          lines: 2,
-        ),
-      ]),
-    ],
-  );
+        children: [
+          _field(
+            'info',
+            'Important information',
+            b.importantInfo,
+            (v) => b.importantInfo = v,
+            helper:
+                'Prices, services or offers visitors must know. Short lines work best.',
+            hint: 'e.g. Consultation Rs 2,000 · Open Mon-Sat',
+            lines: 3,
+          ),
+          _field(
+            'email',
+            'Contact email',
+            b.contactEmail,
+            (v) => b.contactEmail = v,
+            helper: 'Shown when a visitor wants to reach you directly.',
+            hint: 'e.g. hello@your-website.com',
+            keyboard: TextInputType.emailAddress,
+            check: _emailCheck,
+          ),
+          _field(
+            'whatsapp',
+            'WhatsApp number',
+            b.ownerWhatsapp,
+            (v) => b.ownerWhatsapp = v,
+            helper:
+                'Visitor leads open in your WhatsApp with one tap. This is the fastest way to get customers.',
+            hint: 'e.g. 0319 4432153',
+            keyboard: TextInputType.phone,
+            check: _phoneCheck,
+          ),
+          _optional('More contact details', [
+            _field(
+              'phone',
+              'Phone number',
+              b.phone,
+              (v) => b.phone = v,
+              keyboard: TextInputType.phone,
+              check: _phoneCheck,
+            ),
+            _field(
+              'loc',
+              'Location & opening hours',
+              b.locationHours,
+              (v) => b.locationHours = v,
+              hint: 'e.g. Main Road, Lahore · Mon-Sat 9 AM - 8 PM',
+              lines: 2,
+            ),
+            _field(
+              'links',
+              'Useful links',
+              b.links,
+              (v) => b.links = v,
+              helper: 'One link per line, like: Prices https://...',
+              hint: 'Prices https://your-website.com/prices',
+              lines: 2,
+            ),
+          ]),
+        ],
+      );
 
   static const _suggestions = [
     'What do you offer?',
@@ -809,7 +813,8 @@ class _StudioScreenState extends State<StudioScreen> {
           'If the bot does not know the answer, say:',
           b.fallback,
           (v) => b.fallback = v,
-          helper: 'A friendly message is ready by default. Edit it only if you like.',
+          helper:
+              'A friendly message is ready by default. Edit it only if you like.',
           lines: 2,
         ),
       ],
@@ -887,8 +892,7 @@ class _StudioScreenState extends State<StudioScreen> {
               maxLines: 8,
               style: const TextStyle(fontSize: 13.5, height: 1.4),
               decoration: const InputDecoration(
-                hintText:
-                    'Q: How much does it cost?\n'
+                hintText: 'Q: How much does it cost?\n'
                     'A: Prices start from Rs 2,500.\n\n'
                     'Do you deliver? | Yes, same day in the city.',
                 alignLabelWithHint: true,
@@ -919,8 +923,7 @@ class _StudioScreenState extends State<StudioScreen> {
                 ),
                 OutlinedButton.icon(
                   onPressed: () {
-                    _importCtl.text =
-                        'Q: How much does it cost?\n'
+                    _importCtl.text = 'Q: How much does it cost?\n'
                         'A: Prices start from Rs 2,500. Leave your '
                         'number for an exact quote.\n\n'
                         'Do you deliver? | Yes, same day inside '
@@ -1054,20 +1057,20 @@ class _StudioScreenState extends State<StudioScreen> {
   Widget _importRow(QaImportItem item) {
     final (color, icon, label) = switch (item.status) {
       QaImportStatus.ready => (
-        AppColors.mint,
-        Icons.check_circle_rounded,
-        'Ready',
-      ),
+          AppColors.mint,
+          Icons.check_circle_rounded,
+          'Ready',
+        ),
       QaImportStatus.duplicate => (
-        AppColors.amber,
-        Icons.copy_rounded,
-        'Already known',
-      ),
+          AppColors.amber,
+          Icons.copy_rounded,
+          'Already known',
+        ),
       QaImportStatus.incomplete => (
-        AppColors.rust,
-        Icons.pending_outlined,
-        'Incomplete',
-      ),
+          AppColors.rust,
+          Icons.pending_outlined,
+          'Incomplete',
+        ),
     };
     return Container(
       margin: const EdgeInsets.only(bottom: 7),
@@ -1144,8 +1147,8 @@ class _StudioScreenState extends State<StudioScreen> {
     final gradeColor = report.score >= 80
         ? AppColors.mint
         : report.score >= 50
-        ? AppColors.amber
-        : AppColors.rust;
+            ? AppColors.amber
+            : AppColors.rust;
     return ScrollReveal(
       child: Container(
         width: double.infinity,
@@ -1204,7 +1207,7 @@ class _StudioScreenState extends State<StudioScreen> {
                         report.total == 0
                             ? 'Add an answer below and this studio will check how it sounds to visitors.'
                             : '${report.cleanCount} of ${report.total} answers are visitor-ready. '
-                                  'Safe tidies are previewed first — your meaning is never changed.',
+                                'Safe tidies are previewed first — your meaning is never changed.',
                         style: const TextStyle(
                           color: AppColors.muted,
                           fontSize: 12.5,
@@ -1228,8 +1231,7 @@ class _StudioScreenState extends State<StudioScreen> {
                 ),
                 if (report.fixableCount > 0)
                   Pill(
-                    label:
-                        '${report.fixableCount} safe '
+                    label: '${report.fixableCount} safe '
                         '${report.fixableCount == 1 ? 'tidy' : 'tidies'} ready',
                     color: AppColors.amber,
                     icon: Icons.auto_fix_high_rounded,
@@ -1590,148 +1592,149 @@ class _StudioScreenState extends State<StudioScreen> {
   ];
 
   Widget _appearance() => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      const Text(
-        'Choose your mascot',
-        style: TextStyle(fontWeight: FontWeight.w700),
-      ),
-      const SizedBox(height: 3),
-      const Text(
-        'Six assistant characters. The one you pick is exactly what visitors see on your website.',
-        style: TextStyle(color: AppColors.muted, fontSize: 12.5),
-      ),
-      const SizedBox(height: 10),
-      Wrap(
-        spacing: 12,
-        runSpacing: 12,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final v in MascotVariants.all)
-            InkWell(
-              borderRadius: BorderRadius.circular(18),
-              onTap: () {
-                b.mascotVariant = v.id;
-                _save();
-                setState(() {});
-              },
-              child: Container(
-                width: 104,
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: AppColors.card,
+          const Text(
+            'Choose your mascot',
+            style: TextStyle(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 3),
+          const Text(
+            'Six assistant characters. The one you pick is exactly what visitors see on your website.',
+            style: TextStyle(color: AppColors.muted, fontSize: 12.5),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              for (final v in MascotVariants.all)
+                InkWell(
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: MascotVariants.normalize(b.mascotVariant) == v.id
-                        ? AppColors.amber
-                        : AppColors.stroke,
-                    width: MascotVariants.normalize(b.mascotVariant) == v.id
-                        ? 2.4
-                        : 1,
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    MascotVariantMark(variantId: v.id, size: 64),
-                    const SizedBox(height: 7),
-                    Text(
-                      v.label,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                  onTap: () {
+                    b.mascotVariant = v.id;
+                    _save();
+                    setState(() {});
+                  },
+                  child: Container(
+                    width: 104,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: AppColors.card,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: MascotVariants.normalize(b.mascotVariant) == v.id
+                            ? AppColors.amber
+                            : AppColors.stroke,
+                        width: MascotVariants.normalize(b.mascotVariant) == v.id
+                            ? 2.4
+                            : 1,
                       ),
                     ),
-                    if (MascotVariants.normalize(b.mascotVariant) == v.id)
-                      const Icon(
-                        Icons.check_circle_rounded,
-                        color: AppColors.amber,
-                        size: 17,
-                      ),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ),
-      const SizedBox(height: 16),
-      const Text('Bot colour', style: TextStyle(fontWeight: FontWeight.w700)),
-      const SizedBox(height: 10),
-      Wrap(
-        spacing: 10,
-        children: [
-          for (final c in _colors)
-            InkWell(
-              onTap: () {
-                b.colorValue = c;
-                s.accentColorValue = c;
-                _save();
-                setState(() {});
-              },
-              child: Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: Color(c),
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: s.accentColorValue == c
-                        ? AppColors.amber
-                        : Colors.transparent,
-                    width: 3,
+                    child: Column(
+                      children: [
+                        MascotVariantMark(variantId: v.id, size: 64),
+                        const SizedBox(height: 7),
+                        Text(
+                          v.label,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        if (MascotVariants.normalize(b.mascotVariant) == v.id)
+                          const Icon(
+                            Icons.check_circle_rounded,
+                            color: AppColors.amber,
+                            size: 17,
+                          ),
+                      ],
+                    ),
                   ),
                 ),
-                child: s.accentColorValue == c
-                    ? const Icon(Icons.check_rounded, color: Colors.white)
-                    : null,
-              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          const Text('Bot colour',
+              style: TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 10,
+            children: [
+              for (final c in _colors)
+                InkWell(
+                  onTap: () {
+                    b.colorValue = c;
+                    s.accentColorValue = c;
+                    _save();
+                    setState(() {});
+                  },
+                  child: Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: Color(c),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: s.accentColorValue == c
+                            ? AppColors.amber
+                            : Colors.transparent,
+                        width: 3,
+                      ),
+                    ),
+                    child: s.accentColorValue == c
+                        ? const Icon(Icons.check_rounded, color: Colors.white)
+                        : null,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'Bubble position',
+            style: TextStyle(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 8),
+          SegmentedButton<WidgetPosition>(
+            segments: const [
+              ButtonSegment(value: WidgetPosition.left, label: Text('Left')),
+              ButtonSegment(value: WidgetPosition.right, label: Text('Right')),
+            ],
+            selected: {s.position},
+            onSelectionChanged: (v) {
+              s.position = v.first;
+              _save();
+              setState(() {});
+            },
+          ),
+          const SizedBox(height: 16),
+          _smartQuickQuestions(),
+          const SizedBox(height: 14),
+          _optional('Quick questions & bubble label', [
+            _field(
+              'quick',
+              'Quick questions (one per line, up to 4)',
+              b.suggestedQuestions.join('\n'),
+              (v) => b.suggestedQuestions = v
+                  .split('\n')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .take(4)
+                  .toList(),
+              lines: 4,
             ),
+            _field(
+              'label',
+              'Bubble label',
+              s.launcherLabel,
+              (v) => s.launcherLabel = v,
+              helper: 'Text shown when a visitor hovers the mascot.',
+              hint: 'e.g. Chat with us',
+            ),
+          ]),
         ],
-      ),
-      const SizedBox(height: 16),
-      const Text(
-        'Bubble position',
-        style: TextStyle(fontWeight: FontWeight.w700),
-      ),
-      const SizedBox(height: 8),
-      SegmentedButton<WidgetPosition>(
-        segments: const [
-          ButtonSegment(value: WidgetPosition.left, label: Text('Left')),
-          ButtonSegment(value: WidgetPosition.right, label: Text('Right')),
-        ],
-        selected: {s.position},
-        onSelectionChanged: (v) {
-          s.position = v.first;
-          _save();
-          setState(() {});
-        },
-      ),
-      const SizedBox(height: 16),
-      _smartQuickQuestions(),
-      const SizedBox(height: 14),
-      _optional('Quick questions & bubble label', [
-        _field(
-          'quick',
-          'Quick questions (one per line, up to 4)',
-          b.suggestedQuestions.join('\n'),
-          (v) => b.suggestedQuestions = v
-              .split('\n')
-              .map((e) => e.trim())
-              .where((e) => e.isNotEmpty)
-              .take(4)
-              .toList(),
-          lines: 4,
-        ),
-        _field(
-          'label',
-          'Bubble label',
-          s.launcherLabel,
-          (v) => s.launcherLabel = v,
-          helper: 'Text shown when a visitor hovers the mascot.',
-          hint: 'e.g. Chat with us',
-        ),
-      ]),
-    ],
-  );
+      );
 
   /// Smart Quick Questions: the tappable chips visitors see first,
   /// tested against the real bot, with the best four recommended
@@ -1741,8 +1744,8 @@ class _StudioScreenState extends State<StudioScreen> {
     final gradeColor = report.score >= 80
         ? AppColors.mint
         : report.score >= 50
-        ? AppColors.amber
-        : AppColors.rust;
+            ? AppColors.amber
+            : AppColors.rust;
     final currentKeys = {
       for (final item in report.items) ChatBrain.normalize(item.question),
     };
@@ -1803,10 +1806,10 @@ class _StudioScreenState extends State<StudioScreen> {
                       Text(
                         report.total == 0
                             ? 'Visitors tap these chips instead of typing. '
-                                  'Pick the best four below in one tap.'
+                                'Pick the best four below in one tap.'
                             : '${report.answerableCount} of ${report.total} chips '
-                                  'lead to a real answer. Every chip is tested '
-                                  'against your bot, exactly as a visitor taps it.',
+                                'lead to a real answer. Every chip is tested '
+                                'against your bot, exactly as a visitor taps it.',
                         style: const TextStyle(
                           color: AppColors.muted,
                           fontSize: 12.5,
@@ -2092,6 +2095,8 @@ class _StudioScreenState extends State<StudioScreen> {
         const SizedBox(height: 14),
         _visitorTestPack(),
         const SizedBox(height: 14),
+        _confusionGuard(),
+        const SizedBox(height: 14),
         Text(
           wide
               ? 'Use the live preview on the right. If an answer is wrong, tap "Fix this answer" and edit it in step 3.'
@@ -2117,8 +2122,8 @@ class _StudioScreenState extends State<StudioScreen> {
     final gradeColor = report.score >= 80
         ? AppColors.mint
         : report.score >= 50
-        ? AppColors.amber
-        : AppColors.rust;
+            ? AppColors.amber
+            : AppColors.rust;
     return ScrollReveal(
       child: Container(
         padding: const EdgeInsets.all(16),
@@ -2384,8 +2389,8 @@ class _StudioScreenState extends State<StudioScreen> {
                             color: report.scorePercent >= 90
                                 ? AppColors.mint
                                 : report.scorePercent >= 70
-                                ? AppColors.amber
-                                : AppColors.rust,
+                                    ? AppColors.amber
+                                    : AppColors.rust,
                             fontWeight: FontWeight.w800,
                             fontSize: 14,
                           ),
@@ -2463,24 +2468,23 @@ class _StudioScreenState extends State<StudioScreen> {
   Widget _testCaseRow(TestCaseResult result) {
     final (color, icon, statusLabel) = switch (result.status) {
       TestCaseStatus.answered => (
-        AppColors.mint,
-        Icons.check_circle_rounded,
-        'Answered',
-      ),
+          AppColors.mint,
+          Icons.check_circle_rounded,
+          'Answered',
+        ),
       TestCaseStatus.handledFallback => (
-        AppColors.amber,
-        Icons.handshake_rounded,
-        'Handed to you',
-      ),
+          AppColors.amber,
+          Icons.handshake_rounded,
+          'Handed to you',
+        ),
       TestCaseStatus.needsAnswer => (
-        AppColors.rust,
-        Icons.school_rounded,
-        'Needs an answer',
-      ),
+          AppColors.rust,
+          Icons.school_rounded,
+          'Needs an answer',
+        ),
     };
     final key = ChatBrain.normalize(result.question);
-    final alreadyInQa =
-        _testAddedKeys.contains(key) ||
+    final alreadyInQa = _testAddedKeys.contains(key) ||
         qa.any((e) => ChatBrain.normalize(e.question) == key);
     return Container(
       margin: const EdgeInsets.only(bottom: 7),
@@ -2617,55 +2621,307 @@ class _StudioScreenState extends State<StudioScreen> {
   ];
 
   List<String> _guide(String platform) => switch (platform) {
-    'WordPress' => const [
-      'Open your WordPress dashboard and go to Appearance → Theme File Editor, or install a free "header and footer scripts" plugin.',
-      'Open the footer scripts box (or footer.php).',
-      'Paste the copied code just before the closing </body> tag.',
-      'Save, then open your website and refresh — the mascot bubble appears in the corner.',
-    ],
-    'Shopify' => const [
-      'Open Shopify admin → Online Store → Themes.',
-      'Click the three dots on your theme → Edit code.',
-      'Open theme.liquid and paste the copied code just before </body>.',
-      'Save, open your store and refresh to see the bubble.',
-    ],
-    'Wix' => const [
-      'Open your Wix dashboard → Settings → Custom code.',
-      'Click "Add custom code" and paste the copied code.',
-      'Choose "Body — end", apply it to all pages, and publish.',
-      'Open your website and refresh to see the bubble.',
-    ],
-    'React' => const [
-      'Open public/index.html in your project.',
-      'Paste the copied code just before </body>.',
-      'Build and deploy your site as usual.',
-      'Open the live site and refresh to see the bubble.',
-    ],
-    'Next.js' => const [
-      'Open app/layout.tsx (or pages/_document.tsx).',
-      'Add the copied script inside the body, after your page content. Keep the data attributes exactly as copied.',
-      'Deploy your site as usual.',
-      'Open the live site and refresh to see the bubble.',
-    ],
-    'Flutter Web' => const [
-      'Open web/index.html in your Flutter project.',
-      'Paste the copied code just before </body>.',
-      'Commit and push, or rebuild and redeploy the web build.',
-      'Open the live site and hard-refresh (Ctrl+Shift+R) to see the bubble.',
-    ],
-    'Other' => const [
-      'Find where your website builder lets you add custom HTML or scripts — usually in site settings, a footer, or a "custom code" section.',
-      'Paste the copied code in the footer / before </body> area and apply it to all pages.',
-      'Save and publish your website.',
-      'Open the live site and refresh to see the bubble. If there is no custom-code option, send the code to whoever manages your website.',
-    ],
-    _ => const [
-      'Open the HTML file of your website (usually index.html).',
-      'Paste the copied code just before the closing </body> tag.',
-      'Save the file and upload / publish your website.',
-      'Open the live site and refresh — the mascot bubble appears in the corner.',
-    ],
-  };
+        'WordPress' => const [
+            'Open your WordPress dashboard and go to Appearance → Theme File Editor, or install a free "header and footer scripts" plugin.',
+            'Open the footer scripts box (or footer.php).',
+            'Paste the copied code just before the closing </body> tag.',
+            'Save, then open your website and refresh — the mascot bubble appears in the corner.',
+          ],
+        'Shopify' => const [
+            'Open Shopify admin → Online Store → Themes.',
+            'Click the three dots on your theme → Edit code.',
+            'Open theme.liquid and paste the copied code just before </body>.',
+            'Save, open your store and refresh to see the bubble.',
+          ],
+        'Wix' => const [
+            'Open your Wix dashboard → Settings → Custom code.',
+            'Click "Add custom code" and paste the copied code.',
+            'Choose "Body — end", apply it to all pages, and publish.',
+            'Open your website and refresh to see the bubble.',
+          ],
+        'React' => const [
+            'Open public/index.html in your project.',
+            'Paste the copied code just before </body>.',
+            'Build and deploy your site as usual.',
+            'Open the live site and refresh to see the bubble.',
+          ],
+        'Next.js' => const [
+            'Open app/layout.tsx (or pages/_document.tsx).',
+            'Add the copied script inside the body, after your page content. Keep the data attributes exactly as copied.',
+            'Deploy your site as usual.',
+            'Open the live site and refresh to see the bubble.',
+          ],
+        'Flutter Web' => const [
+            'Open web/index.html in your Flutter project.',
+            'Paste the copied code just before </body>.',
+            'Commit and push, or rebuild and redeploy the web build.',
+            'Open the live site and hard-refresh (Ctrl+Shift+R) to see the bubble.',
+          ],
+        'Other' => const [
+            'Find where your website builder lets you add custom HTML or scripts — usually in site settings, a footer, or a "custom code" section.',
+            'Paste the copied code in the footer / before </body> area and apply it to all pages.',
+            'Save and publish your website.',
+            'Open the live site and refresh to see the bubble. If there is no custom-code option, send the code to whoever manages your website.',
+          ],
+        _ => const [
+            'Open the HTML file of your website (usually index.html).',
+            'Paste the copied code just before the closing </body> tag.',
+            'Save the file and upload / publish your website.',
+            'Open the live site and refresh — the mascot bubble appears in the corner.',
+          ],
+      };
+
+  /// Confusion Guard: asks the real bot every taught question (and
+  /// each "other ways to ask" phrase) and checks the reply lands on
+  /// the right answer. Answers that steal each other's questions are
+  /// named with the shared words behind the mix-up, and the words
+  /// that tell them apart can be added in one tap.
+  Widget _confusionGuard() {
+    final report = ConfusionGuard.evaluate(business: b, knowledge: qa);
+    final problems = report.problemAnswers;
+    final gradeColor = report.score >= 80
+        ? AppColors.mint
+        : report.score >= 55
+            ? AppColors.amber
+            : AppColors.rust;
+    return ScrollReveal(
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.cardSoft,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.emerald.withValues(alpha: 0.45)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                RingGauge(
+                  value: report.score / 100,
+                  label: 'No mix-ups',
+                  size: 86,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Confusion Guard',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 15.5,
+                              ),
+                            ),
+                          ),
+                          LiveDot(),
+                        ],
+                      ),
+                      const SizedBox(height: 3),
+                      AnimatedCount(
+                        value: report.score.toDouble(),
+                        format: (v) => '${v.round()} / 100',
+                        style: AppColors.display(size: 24),
+                      ),
+                      Text(
+                        report.grade,
+                        style: TextStyle(
+                          color: gradeColor,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13.5,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        report.total == 0
+                            ? 'Teach the bot some answers in step 3 and this guard will check they do not steal each other\'s questions.'
+                            : '${report.homeCount} of ${report.total} questions land on the right answer. '
+                                'Every question you taught was asked to the real bot.',
+                        style: const TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 12.5,
+                          height: 1.35,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 11),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                Pill(
+                  label: '${report.homeCount} land right',
+                  color: AppColors.mint,
+                  icon: Icons.check_circle_rounded,
+                ),
+                if (report.stolenCount > 0)
+                  Pill(
+                    label: '${report.stolenCount} stolen by another answer',
+                    color: AppColors.rust,
+                    icon: Icons.swap_horiz_rounded,
+                  ),
+                if (report.lostCount > 0)
+                  Pill(
+                    label: '${report.lostCount} get no answer',
+                    color: AppColors.amber,
+                    icon: Icons.help_outline_rounded,
+                  ),
+              ],
+            ),
+            if (problems.isNotEmpty) ...[
+              const SizedBox(height: 13),
+              for (var i = 0; i < problems.length; i++)
+                ScrollReveal(
+                  key: ValueKey('confusion-${problems[i].entryId}'),
+                  delay: Duration(milliseconds: 45 * i),
+                  rise: 18,
+                  child: _confusionRow(problems[i]),
+                ),
+            ] else if (report.total > 0) ...[
+              const SizedBox(height: 11),
+              const Text(
+                'No mix-ups — every question reaches its own answer.',
+                style: TextStyle(
+                  color: AppColors.mint,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _confusionRow(ConfusionProbe probe) {
+    final stolen = probe.outcome == ProbeOutcome.stolen;
+    final color = stolen ? AppColors.rust : AppColors.amber;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                stolen ? Icons.swap_horiz_rounded : Icons.help_outline_rounded,
+                color: color,
+                size: 19,
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  probe.question,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13.5,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(left: 28, top: 2),
+            child: Text(
+              stolen
+                  ? 'Visitors asking this get the answer for '
+                      '"${probe.winnerQuestion}" instead.'
+                      '${probe.sharedWords.isEmpty ? '' : ' Shared words: ${probe.sharedWords.join(', ')}.'}'
+                  : 'Visitors asking this get no answer yet — '
+                      'its trigger words are too weak.',
+              style: const TextStyle(
+                color: AppColors.muted,
+                fontSize: 12.5,
+                height: 1.35,
+              ),
+            ),
+          ),
+          if (probe.canStrengthen) ...[
+            const SizedBox(height: 7),
+            Padding(
+              padding: const EdgeInsets.only(left: 28),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  FilledButton.icon(
+                    onPressed: () => _strengthenAnswer(probe),
+                    icon: const Icon(Icons.shield_rounded, size: 16),
+                    label: Text(
+                      'Add distinguishing words: '
+                      '${probe.distinguishingWords.join(', ')}',
+                    ),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.emerald,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 13,
+                        vertical: 10,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ] else if (stolen)
+            const Padding(
+              padding: EdgeInsets.only(left: 28, top: 5),
+              child: Text(
+                'These two answers use almost the same words — '
+                'rename one question in step 3 so visitors '
+                '(and the bot) can tell them apart.',
+                style: TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 12.5,
+                  height: 1.35,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  void _strengthenAnswer(ConfusionProbe probe) {
+    final entry = qa.where((e) => e.id == probe.entryId).firstOrNull;
+    if (entry == null) return;
+    final winner = qa.where((e) => e.id == probe.winnerId).firstOrNull;
+    ConfusionGuard.strengthen(entry: entry, winner: winner, probe: probe);
+    widget.store.updateKnowledge(entry);
+    if (winner != null) widget.store.updateKnowledge(winner);
+    for (final e in [entry, if (winner != null) winner]) {
+      _dirty.remove('alt-${e.id}');
+      _c['alt-${e.id}']?.text = e.altPhrasings;
+    }
+    setState(() {});
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Distinguishing words added, shared words trimmed from '
+          'the other answer. Confusion Guard re-checked.',
+        ),
+      ),
+    );
+  }
 
   Widget _publish() {
     final snippet = widget.store.embedSnippetFor(b);
@@ -3112,37 +3368,39 @@ class _StudioScreenState extends State<StudioScreen> {
   }
 
   Widget _vaultStat(IconData icon, int value, String label) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-    decoration: BoxDecoration(
-      color: Colors.white.withValues(alpha: 0.10),
-      borderRadius: BorderRadius.circular(99),
-      border: Border.all(color: AppColors.amberLight.withValues(alpha: 0.4)),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 16, color: AppColors.amberLight),
-        const SizedBox(width: 7),
-        AnimatedCount(
-          value: value.toDouble(),
-          format: (v) => '${v.round()}',
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w800,
-          ),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(99),
+          border:
+              Border.all(color: AppColors.amberLight.withValues(alpha: 0.4)),
         ),
-        const SizedBox(width: 5),
-        Flexible(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Color(0xFFD8EDE3), fontSize: 12.5),
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 16, color: AppColors.amberLight),
+            const SizedBox(width: 7),
+            AnimatedCount(
+              value: value.toDouble(),
+              format: (v) => '${v.round()}',
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(width: 5),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style:
+                    const TextStyle(color: Color(0xFFD8EDE3), fontSize: 12.5),
+              ),
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      );
 
   void _checkBackup() {
     try {
@@ -3411,23 +3669,23 @@ class _PreviewPanelState extends State<_PreviewPanel> {
   }
 
   Widget _bubble(bool mine, String text) => Align(
-    alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
-    child: Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-      constraints: const BoxConstraints(maxWidth: 300),
-      decoration: BoxDecoration(
-        color: mine ? AppColors.amberLight : const Color(0xFF12594A),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          color: mine ? AppColors.emeraldDeep : Colors.white,
-          fontWeight: mine ? FontWeight.w600 : FontWeight.w400,
-          height: 1.35,
+        alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+          constraints: const BoxConstraints(maxWidth: 300),
+          decoration: BoxDecoration(
+            color: mine ? AppColors.amberLight : const Color(0xFF12594A),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Text(
+            text,
+            style: TextStyle(
+              color: mine ? AppColors.emeraldDeep : Colors.white,
+              fontWeight: mine ? FontWeight.w600 : FontWeight.w400,
+              height: 1.35,
+            ),
+          ),
         ),
-      ),
-    ),
-  );
+      );
 }
