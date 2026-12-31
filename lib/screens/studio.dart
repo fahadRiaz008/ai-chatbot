@@ -8,6 +8,7 @@ import '../brain/confusion_guard.dart';
 import '../brain/qa_import.dart';
 import '../brain/quick_questions.dart';
 import '../brain/readiness.dart';
+import '../brain/roman_urdu_bridge.dart';
 import '../brain/test_pack.dart';
 import '../core/theme.dart';
 import '../data/models.dart';
@@ -2097,6 +2098,8 @@ class _StudioScreenState extends State<StudioScreen> {
         const SizedBox(height: 14),
         _confusionGuard(),
         const SizedBox(height: 14),
+        _romanUrduBridge(),
+        const SizedBox(height: 14),
         Text(
           wide
               ? 'Use the live preview on the right. If an answer is wrong, tap "Fix this answer" and edit it in step 3.'
@@ -2918,6 +2921,269 @@ class _StudioScreenState extends State<StudioScreen> {
         content: Text(
           'Distinguishing words added, shared words trimmed from '
           'the other answer. Confusion Guard re-checked.',
+        ),
+      ),
+    );
+  }
+
+  /// Roman Urdu Bridge: visitors often ask in Roman Urdu even when
+  /// every answer was taught in English. One natural Roman Urdu
+  /// question per answer is asked to the real bot; answers it cannot
+  /// reach can be taught the everyday Roman Urdu words in one tap.
+  Widget _romanUrduBridge() {
+    final report = RomanUrduBridge.evaluate(business: b, knowledge: qa);
+    final problems = report.problems;
+    final gradeColor = report.score >= 80
+        ? AppColors.mint
+        : report.score >= 55
+            ? AppColors.amber
+            : AppColors.rust;
+    return ScrollReveal(
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.cardSoft,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.amber.withValues(alpha: 0.5)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                RingGauge(
+                  value: report.score / 100,
+                  label: 'Roman Urdu',
+                  size: 86,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Roman Urdu Bridge',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 15.5,
+                              ),
+                            ),
+                          ),
+                          LiveDot(),
+                        ],
+                      ),
+                      const SizedBox(height: 3),
+                      AnimatedCount(
+                        value: report.score.toDouble(),
+                        format: (v) => '${v.round()} / 100',
+                        style: AppColors.display(size: 24),
+                      ),
+                      Text(
+                        report.grade,
+                        style: TextStyle(
+                          color: gradeColor,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13.5,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        report.total == 0
+                            ? 'Teach the bot some answers in step 3 and this bridge will ask them in Roman Urdu, the way many visitors really type.'
+                            : '${report.understoodCount} of ${report.total} answers are understood when a visitor asks in Roman Urdu. '
+                                'Every answer was asked to the real bot.',
+                        style: const TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 12.5,
+                          height: 1.35,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 11),
+            // The bridge itself: English on one side, Roman Urdu on
+            // the other, typing dots travelling across.
+            const Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 10,
+              runSpacing: 6,
+              children: [
+                Pill(
+                  label: 'English',
+                  color: AppColors.emerald,
+                  icon: Icons.menu_book_rounded,
+                ),
+                TypingWave(),
+                Pill(
+                  label: 'Roman Urdu',
+                  color: AppColors.amber,
+                  icon: Icons.translate_rounded,
+                ),
+              ],
+            ),
+            const SizedBox(height: 11),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                Pill(
+                  label: '${report.understoodCount} understood',
+                  color: AppColors.mint,
+                  icon: Icons.check_circle_rounded,
+                ),
+                if (report.wrongCount > 0)
+                  Pill(
+                    label: '${report.wrongCount} reach the wrong answer',
+                    color: AppColors.rust,
+                    icon: Icons.swap_horiz_rounded,
+                  ),
+                if (report.lostCount > 0)
+                  Pill(
+                    label: '${report.lostCount} get no answer',
+                    color: AppColors.amber,
+                    icon: Icons.help_outline_rounded,
+                  ),
+                if (report.skippedCount > 0)
+                  Pill(
+                    label: '${report.skippedCount} not checked',
+                    color: AppColors.muted,
+                    icon: Icons.info_outline_rounded,
+                  ),
+              ],
+            ),
+            if (problems.isNotEmpty) ...[
+              const SizedBox(height: 13),
+              for (var i = 0; i < problems.length; i++)
+                ScrollReveal(
+                  key: ValueKey('bridge-${problems[i].entryId}'),
+                  delay: Duration(milliseconds: 45 * i),
+                  rise: 18,
+                  child: _bridgeRow(problems[i]),
+                ),
+            ] else if (report.total > 0) ...[
+              const SizedBox(height: 11),
+              const Text(
+                'Bridge complete — Roman Urdu questions reach the right answers.',
+                style: TextStyle(
+                  color: AppColors.mint,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _bridgeRow(BridgeProbe probe) {
+    final wrong = probe.outcome == BridgeOutcome.wrongAnswer;
+    final color = wrong ? AppColors.rust : AppColors.amber;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.translate_rounded, color: color, size: 19),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  '"${probe.romanQuestion}"',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13.5,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(left: 28, top: 2),
+            child: Text(
+              wrong
+                  ? 'A visitor asking about ${probe.topicLabel.toLowerCase()} '
+                      'gets the answer for "${probe.winnerQuestion}" instead of '
+                      '"${probe.question}".'
+                  : 'A visitor asking about ${probe.topicLabel.toLowerCase()} '
+                      'gets no answer yet — "${probe.question}" needs its '
+                      'Roman Urdu words.',
+              style: const TextStyle(
+                color: AppColors.muted,
+                fontSize: 12.5,
+                height: 1.35,
+              ),
+            ),
+          ),
+          if (probe.canFix) ...[
+            const SizedBox(height: 7),
+            Padding(
+              padding: const EdgeInsets.only(left: 28),
+              child: FilledButton.icon(
+                onPressed: () => _teachRomanUrdu(probe),
+                icon: const Icon(Icons.translate_rounded, size: 16),
+                label: Text(
+                  'Teach Roman Urdu words: ${probe.fixWords.join(', ')}',
+                ),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.emerald,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 13,
+                    vertical: 10,
+                  ),
+                ),
+              ),
+            ),
+          ] else if (probe.sharedTopic)
+            const Padding(
+              padding: EdgeInsets.only(left: 28, top: 5),
+              child: Text(
+                'Two answers share this topic, so one Roman Urdu question '
+                'cannot tell them apart — make their questions distinct '
+                'in step 3 first.',
+                style: TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 12.5,
+                  height: 1.35,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  void _teachRomanUrdu(BridgeProbe probe) {
+    final entry = qa.where((e) => e.id == probe.entryId).firstOrNull;
+    if (entry == null) return;
+    RomanUrduBridge.teach(entry: entry, probe: probe);
+    widget.store.updateKnowledge(entry);
+    _dirty.remove('alt-${entry.id}');
+    _c['alt-${entry.id}']?.text = entry.altPhrasings;
+    setState(() {});
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Roman Urdu words taught. The bridge re-checked your bot.',
         ),
       ),
     );

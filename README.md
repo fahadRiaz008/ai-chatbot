@@ -51,7 +51,14 @@ Built by [Fahad Riaz](https://github.com/fahadRiaz008).
    asked to the real bot and checked to land on its own answer, so
    answers that steal each other's questions are named with the
    shared words behind the mix-up, scored 0–100, and the words
-   that tell them apart can be added in one tap.
+   that tell them apart can be added in one tap. The same step
+   holds the **Roman Urdu Bridge**: every taught answer is asked
+   in Roman Urdu the way visitors really type ("Fees kitni hai?",
+   "Jagah kahan hai, pata bata dein?") and checked to land on its
+   own answer, scored 0–100 with understood / wrong-answer /
+   no-answer verdicts. Answers the bot cannot reach in Roman Urdu
+   can be taught the everyday Roman Urdu words in one tap, and the
+   bridge re-checks immediately.
 6. Choose your platform — Custom HTML, WordPress, Shopify, Wix,
    React, Next.js, Flutter Web or Other — follow only its numbered
    steps, copy the embed code, and paste it into your website.
