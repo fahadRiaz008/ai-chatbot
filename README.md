@@ -58,7 +58,16 @@ Built by [Fahad Riaz](https://github.com/fahadRiaz008).
    own answer, scored 0–100 with understood / wrong-answer /
    no-answer verdicts. Answers the bot cannot reach in Roman Urdu
    can be taught the everyday Roman Urdu words in one tap, and the
-   bridge re-checks immediately.
+   bridge re-checks immediately. The same step holds the **Privacy
+   Shield**: because answers travel inside the copied embed code, it
+   scans exactly what gets published for a CNIC/ID number, bank
+   IBAN, card number (Luhn-checked), a password or secret code, a
+   long account number, or an internal staff note — scored 0–100,
+   each risky item shown masked, never in full. Contact email,
+   phone and WhatsApp are meant to be public and are never flagged;
+   switched-off answers are not scanned. One tap hides an item from
+   visitors (an internal-note sentence is removed whole) and the
+   shield re-checks immediately.
 6. Choose your platform — Custom HTML, WordPress, Shopify, Wix,
    React, Next.js, Flutter Web or Other — follow only its numbered
    steps, copy the embed code, and paste it into your website.
