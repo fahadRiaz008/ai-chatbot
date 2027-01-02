@@ -5,6 +5,7 @@ import '../brain/answer_polish.dart';
 import '../brain/bot_backup.dart';
 import '../brain/chat_brain.dart';
 import '../brain/confusion_guard.dart';
+import '../brain/link_doctor.dart';
 import '../brain/privacy_guard.dart';
 import '../brain/qa_import.dart';
 import '../brain/quick_questions.dart';
@@ -2101,6 +2102,8 @@ class _StudioScreenState extends State<StudioScreen> {
         const SizedBox(height: 14),
         _privacyShield(),
         const SizedBox(height: 14),
+        _linkDoctor(),
+        const SizedBox(height: 14),
         Text(
           wide
               ? 'Use the live preview on the right. If an answer is wrong, tap "Fix this answer" and edit it in step 3.'
@@ -3431,6 +3434,265 @@ class _StudioScreenState extends State<StudioScreen> {
         content: Text(
           'Hidden from visitors. Privacy Shield re-checked your bot — '
           'copy the embed code again before publishing.',
+        ),
+      ),
+    );
+  }
+
+  /// Link Doctor: visitors tap the links inside answers, buttons
+  /// and contact details, and one mistyped or placeholder link
+  /// quietly loses them. It checks exactly what gets published,
+  /// names each problem in plain English, and fixes the certain
+  /// ones (missing https://, spaces, mistyped start) in one tap.
+  Widget _linkDoctor() {
+    final report = LinkDoctor.evaluate(business: b, knowledge: qa);
+    final gradeColor = report.checkedCount == 0
+        ? AppColors.muted
+        : report.findings.isEmpty
+        ? AppColors.mint
+        : report.brokenCount > 0
+        ? AppColors.rust
+        : AppColors.amber;
+    return ScrollReveal(
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.cardSoft,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: gradeColor.withValues(alpha: 0.5)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                RingGauge(value: report.score / 100, label: 'Links', size: 86),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Link Doctor',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 15.5,
+                              ),
+                            ),
+                          ),
+                          LiveDot(),
+                        ],
+                      ),
+                      const SizedBox(height: 3),
+                      AnimatedCount(
+                        value: report.score.toDouble(),
+                        format: (v) => '${v.round()} / 100',
+                        style: AppColors.display(size: 24),
+                      ),
+                      Text(
+                        report.grade,
+                        style: TextStyle(
+                          color: gradeColor,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13.5,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        report.checkedCount == 0
+                            ? 'Add your website address, contact email, '
+                                  'WhatsApp or a button link and Link '
+                                  'Doctor will check every tap a '
+                                  'visitor can make.'
+                            : 'Checked ${report.checkedCount} links and '
+                                  'contact details visitors can tap — '
+                                  'your website address, useful links, '
+                                  'email, WhatsApp, answers and their '
+                                  'buttons.',
+                        style: const TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 12.5,
+                          height: 1.35,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 11),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                if (report.checkedCount > 0 && report.findings.isEmpty)
+                  const Pill(
+                    label: 'All links look ready',
+                    color: AppColors.mint,
+                    icon: Icons.link_rounded,
+                  ),
+                if (report.brokenCount > 0)
+                  Pill(
+                    label: '${report.brokenCount} broken',
+                    color: AppColors.rust,
+                    icon: Icons.link_off_rounded,
+                  ),
+                if (report.warningCount > 0)
+                  Pill(
+                    label: '${report.warningCount} check first',
+                    color: AppColors.amber,
+                    icon: Icons.visibility_rounded,
+                  ),
+                if (report.fixableCount > 0)
+                  Pill(
+                    label: '${report.fixableCount} fixable in one tap',
+                    color: AppColors.emerald,
+                    icon: Icons.healing_rounded,
+                  ),
+              ],
+            ),
+            if (report.findings.isNotEmpty) ...[
+              const SizedBox(height: 13),
+              for (var i = 0; i < report.findings.length; i++)
+                ScrollReveal(
+                  key: ValueKey(
+                    'link-${report.findings[i].field}-'
+                    '${report.findings[i].found}-$i',
+                  ),
+                  delay: Duration(milliseconds: 45 * i),
+                  rise: 18,
+                  child: _linkRow(report.findings[i]),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _linkRow(LinkFinding finding) {
+    final broken = finding.severity == LinkSeverity.broken;
+    final color = broken ? AppColors.rust : AppColors.amber;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                broken ? Icons.link_off_rounded : Icons.link_rounded,
+                color: color,
+                size: 19,
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  '${finding.kind.label}: ${finding.found}',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13.5,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(left: 28, top: 2),
+            child: Text(
+              'Found in ${finding.sourceLabel}. ${finding.kind.advice}',
+              style: const TextStyle(
+                color: AppColors.muted,
+                fontSize: 12.5,
+                height: 1.35,
+              ),
+            ),
+          ),
+          if (finding.fixable) ...[
+            const SizedBox(height: 7),
+            Padding(
+              padding: const EdgeInsets.only(left: 28),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Will become: ${finding.fixed}',
+                    style: const TextStyle(
+                      color: AppColors.emerald,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12.5,
+                    ),
+                  ),
+                  const SizedBox(height: 7),
+                  FilledButton.icon(
+                    onPressed: () => _fixLink(finding),
+                    icon: const Icon(Icons.healing_rounded, size: 16),
+                    label: const Text('Fix this link'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.emerald,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 13,
+                        vertical: 10,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  void _fixLink(LinkFinding finding) {
+    final changed = LinkDoctor.fix(
+      business: b,
+      knowledge: qa,
+      finding: finding,
+    );
+    if (!changed) return;
+    if (finding.entryId != null) {
+      final entry = qa.where((e) => e.id == finding.entryId).firstOrNull;
+      if (entry != null) {
+        widget.store.updateKnowledge(entry);
+        _dirty.remove('a-${entry.id}');
+        _c['a-${entry.id}']?.text = entry.answer;
+        _dirty.remove('url-${entry.id}');
+        _c['url-${entry.id}']?.text = entry.buttonUrl;
+      }
+    } else {
+      _save();
+      final values = {
+        'websiteUrl': ('url', b.websiteUrl),
+        'links': ('links', b.links),
+        'contactEmail': ('email', b.contactEmail),
+      };
+      final target = values[finding.field];
+      if (target != null) {
+        _dirty.remove(target.$1);
+        _c[target.$1]?.text = target.$2;
+      }
+    }
+    setState(() {});
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Link fixed. Link Doctor re-checked your bot — copy the '
+          'embed code again before publishing.',
         ),
       ),
     );

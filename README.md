@@ -67,7 +67,14 @@ Built by [Fahad Riaz](https://github.com/fahadRiaz008).
    phone and WhatsApp are meant to be public and are never flagged;
    switched-off answers are not scanned. One tap hides an item from
    visitors (an internal-note sentence is removed whole) and the
-   shield re-checks immediately.
+   shield re-checks immediately. The same step holds **Link
+   Doctor**: every link a visitor can tap — website address, useful
+   links, contact email, WhatsApp, links inside answers and answer
+   buttons — is checked for placeholder addresses, a missing
+   https://, spaces, a mistyped start and insecure http, scored
+   0–100 with broken / check-first verdicts. Certain corrections
+   apply in one tap and re-check immediately; placeholder links and
+   wrong numbers are named for the owner to replace, never guessed.
 6. Choose your platform — Custom HTML, WordPress, Shopify, Wix,
    React, Next.js, Flutter Web or Other — follow only its numbered
    steps, copy the embed code, and paste it into your website.

@@ -168,6 +168,7 @@ const _sections = <_Section>[
       'Check Confusion Guard: every question you taught is asked to the real bot, and any answer that steals another answer\'s question is named with the shared words behind the mix-up. Tap "Add distinguishing words" to help the bot tell them apart.',
       'Check the Roman Urdu Bridge: each answer is asked in Roman Urdu the way visitors really type ("Fees kitni hai?"). If the bot cannot reach an answer, tap "Teach Roman Urdu words" and it learns them in one tap.',
       'Check the Privacy Shield: your answers travel inside the embed code, so a CNIC, bank IBAN, card number, password or internal staff note pasted into an answer could be read by visitors. Risky items are shown masked — tap "Hide this from visitors" to remove each one before publishing.',
+      'Check Link Doctor: every link a visitor can tap — website address, useful links, contact email, WhatsApp, answer links and buttons — is checked for placeholders, missing https://, spaces and mistyped starts. Tap "Fix this link" for the safe corrections; placeholder links and wrong numbers are named for you to replace.',
     ],
     stepsUr: [
       'تیاری کی فہرست دیکھیں: نام، ۳ جواب، واٹس ایپ، خوش آمدید پیغام۔',
@@ -177,6 +178,7 @@ const _sections = <_Section>[
       'کنفیوژن گارڈ دیکھیں: سکھایا گیا ہر سوال اصل بوٹ سے پوچھا جاتا ہے اور جو جواب دوسرے کا سوال چرا لے وہ مشترکہ الفاظ سمیت بتایا جاتا ہے۔ فرق واضح کرنے والے الفاظ ایک دباؤ میں شامل کریں۔',
       'رومن اردو برج دیکھیں: ہر جواب رومن اردو میں پوچھا جاتا ہے جیسے آنے والے واقعی لکھتے ہیں۔ جواب نہ ملے تو ایک دباؤ میں رومن اردو الفاظ سکھا دیں۔',
       'پرائیویسی شیلڈ دیکھیں: آپ کے جواب ایمبیڈ کوڈ کے اندر جاتے ہیں، اس لیے جواب میں لکھا شناختی کارڈ نمبر، بینک آئی بین، کارڈ نمبر، پاس ورڈ یا اندرونی نوٹ آنے والے پڑھ سکتے ہیں۔ خطرناک چیزیں چھپی ہوئی دکھائی جاتی ہیں — شائع کرنے سے پہلے ایک دباؤ میں چھپا دیں۔',
+      'لنک ڈاکٹر دیکھیں: ہر وہ لنک جسے آنے والا دبا سکتا ہے — ویب سائٹ کا پتہ، مفید لنک، رابطہ ای میل، واٹس ایپ، جوابوں کے لنک اور بٹن — مثال والے لنک، غائب https://، خالی جگہوں اور غلط آغاز کے لیے جانچا جاتا ہے۔ محفوظ درستگی ایک دباؤ میں کریں؛ مثال والے لنک اور غلط نمبر آپ کو خود بدلنے ہوں گے۔',
     ],
     exampleEn: 'Example: ask "price?" — if the bot gives your saved price answer, visitors will get the same.',
     exampleUr: 'مثال: پوچھیں "قیمت؟" — اگر بوٹ آپ کا محفوظ جواب دے تو آنے والوں کو بھی یہی ملے گا۔',
